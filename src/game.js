@@ -4,6 +4,7 @@ const DEMO = window.HE_DEMO || null, KEY = 'hash-empire-1', TC = [0, '#8fd16a', 
 const num = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }), fmt = n => { const a = Math.abs(n); return '$' + (a >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : a >= 1e5 ? num(Math.floor(n / 1e3)) + 'K' : a < 10 && a % 1 ? n.toFixed(1) : num(Math.floor(n))); };
 
 // ---------- DOM
+const fing = matchMedia('(pointer: coarse)').matches;
 const app = $('app');
 const line = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', met = (id, n) => `<div class="m" id="${id}"><span class="n">${n}</span><span class="v"></span><span class="bar"><i></i></span></div>`;
 if (window.top === window) document.body.classList.add('solo');
@@ -14,10 +15,14 @@ app.insertAdjacentHTML('beforeend', `<div id="rank"><b></b><span class="p"></spa
 <div id="goal"><span class="c"></span><span class="t"></span><span class="r"></span><span class="h"></span><i class="pg"></i></div>
 <div id="cross"></div><div id="hint"></div><div id="msg" role="status"></div>
 <div id="keys"></div><div id="fps"></div><div id="stick"><i></i></div>
-<div id="acts"><button id="oc" data-key="Hold Space" aria-label="Hold to overclock">Overclock<i></i></button><button id="pcb" data-key="B">Computer</button></div><div id="fade"></div>`);
+<div id="acts"><button id="oc" data-key="Hold Space" aria-label="Hold to overclock">Overclock<i></i></button><button id="pcb" data-key="B">Computer</button></div><div id="fade"></div><div id="turn"><i></i><b>Turn your phone sideways</b><span>Hash Empire plays in landscape. If nothing happens, turn off rotation lock.</span></div>`);
+// HP: sentuhan pertama membuka layar penuh dan mengunci arah mendatar; iPhone tidak mendukungnya, jadi layar #turn yang muncul
+const upright = matchMedia('(pointer: coarse) and (orientation: portrait)');
+let fsOff = false; if (fing) app.addEventListener('click', ev => { if (ev.target.closest('#full')) { fsOff = !!document.fullscreenElement; if (fsOff) return; } if (fsOff) return; const o = screen.orientation, e = document.documentElement; if (!o || !o.lock || !e.requestFullscreen || (document.fullscreenElement && !upright.matches)) return; (document.fullscreenElement ? Promise.resolve() : e.requestFullscreen()).then(() => o.lock('landscape')).catch(() => {}); });
 const SPK = 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', sndIc = () => { $('snd').innerHTML = line(SPK + (muted ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11')); };
 $('full').innerHTML = line('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'); $('rst').innerHTML = line('M5 5v5h5M5.6 10A7.5 7.5 0 1 1 4.6 14');
-let msgT = 0; const say = (m, t = 2.2) => { if (pc) toast(m); $('msg').textContent = m; $('msg').classList.add('show'); msgT = t; };
+const tapTx = m => fing ? m.replace(/press Q/g, 'tap Sell').replace(/\bclick\b/g, 'tap').replace(/\bClick\b/g, 'Tap') : m;
+let msgT = 0; const say = (m, t = 2.2) => { m = tapTx(m); if (pc) toast(m); $('msg').textContent = m; $('msg').classList.add('show'); msgT = t; };
 const pops = [], pop = (m, x = .5, y = .45) => { if (pops.length > 7) pops.shift().e.remove(); const e = document.createElement('div'); e.className = 'pop'; e.textContent = m; app.append(e); pops.push({ e, x, y, l: 1 }); };
 
 // ---------- suara
@@ -279,7 +284,7 @@ const BA = { rack: () => lvl(S.racks.length, S.racks.length + 1 + ' racks'), coo
 const pcEl = document.createElement('div'); pcEl.id = 'pc'; app.append(pcEl);
 pcEl.innerHTML = '<div class="win"><div class="tabs">' + Object.entries(SITES).map(([k, s]) => `<button data-site="${k}">${s.t}</button>`).join('') + '<button class="x" aria-label="Close computer">Close</button></div><div class="nav"><span class="url"></span><span class="cash"></span></div><div class="page"></div><div class="toast" role="status"></div></div>';
 const pq = s => pcEl.querySelector(s); let site = 'home', pc = 0, pcK = 0, toastT = 0, pcBtn = {}, pcC = null;
-const toast = m => { pq('.toast').textContent = m; pq('.toast').classList.add('on'); toastT = 2.4; };
+const toast = m => { m = tapTx(m); pq('.toast').textContent = m; pq('.toast').classList.add('on'); toastT = 2.4; };
 
 // foto produk dipotret dari model 3D yang sama
 const shots = {}; let shotR = null;
@@ -365,7 +370,7 @@ function order(k, n) {
 }
 function shopUp() {
   if (!pc) return; txt(pq('.cash'), fmt(S.cash));
-  if (PAGES[site]) { if (site === 'home') { const g = sim.GOALS[S.goal]; pcEl.querySelectorAll('[data-app]').forEach(b => txt(b.lastChild, appTx[b.dataset.app]())); if (pq('.ck')) { txt(pq('.ck'), clock()); txt(pq('.nxt b'), g ? g[0] : 'All goals done'); txt(pq('.nxt p'), g ? g[3] : ''); } } return; }
+  if (PAGES[site]) { if (site === 'home') { const g = sim.GOALS[S.goal]; pcEl.querySelectorAll('[data-app]').forEach(b => txt(b.lastChild, appTx[b.dataset.app]())); if (pq('.ck')) { txt(pq('.ck'), clock()); txt(pq('.nxt b'), g ? g[0] : 'All goals done'); txt(pq('.nxt p'), g ? tapTx(g[3]) : ''); } } return; }
   if (site === 'koin') { tradeChart(pcC); const q = s => pq('.page ' + s), i = sim.info(); txt(q('.big'), fmt(S.price)); q('.big').style.color = S.price >= 20 ? '#5cc998' : '#f0806c'; txt(q('.own'), S.coins.toFixed(1)); txt(q('.rt'), i.trip ? 'No power' : fmt(sim.rate()) + '/s');
     txt(q('.tip'), S.price > 60 ? 'The price is very high. Sell now.' : i.ev === 'moon' ? 'The price is climbing. Hold for now.' : i.ev === 'crash' ? 'The price just crashed. Wait for it to recover.' : S.price >= 20 ? 'Above the usual price of $20.' : 'Below the usual price of $20.'); txt(q('.go'), S.coins > 0 ? 'Sell all for ' + fmt(S.coins * S.price * sim.bonus()) : 'No coins yet'); q('.go').disabled = !(S.coins > 0); return; }
   if (site === 'pindah') { const i = tour.i, l = HELayout[i], next = i === S.stage + 1, p = next ? sim.cost('move') : 0, b = pq('.deal .go'), was = HELayout[S.stage].racks.length; txt(pq('.deal .d'), l.racks.length + ' rack spaces, ' + Math.round(l.x * l.z * 4) + ' m². ' + (i > S.stage ? 'You have ' + was + ' spaces now. Racks and cards move with you.' : i === S.stage ? S.racks.length + ' in use.' : 'Too small for what you run today.')); txt(b, next ? (S.cash < p ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Move for ' + fmt(p)) : i > S.stage ? 'Move to the garage first' : i === S.stage ? 'Your current place' : 'Not available'); b.disabled = !next || S.cash < p; return; }
@@ -394,7 +399,7 @@ function hud(dt) {
   shown += (S.cash - shown) * Math.min(1, dt * 9); if (Math.abs(S.cash - shown) < .5) shown = S.cash; txt($('cash'), fmt(shown)); if ((hudT -= dt) > 0) return; hudT = .12;
   const i = sim.info(), g = sim.GOALS[S.goal]; txt($('rate'), i.trip ? 'No power' : '+' + fmt(sim.rate()) + '/s'); { const g = S.gr[S.stage], e = document.querySelector('#rank'); txt(e.children[0], g ? HESim.LETTER[g] : '–'); txt(e.children[1], g ? 'Rig grade' : 'Not tested yet'); txt(e.children[2], '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1)); const b = sim.place(); if (seenPl && b < seenPl) { say('You passed ' + HESim.RIVALS[b - 1][0], 2.6); sfx.goal(); } seenPl = b; }
   txt($('coins'), (S.coins < 100 ? S.coins.toFixed(1) : num(Math.floor(S.coins))) + ' coins'); txt($('price'), fmt(S.price) + ' each'); $('price').className = S.price >= 20 ? 'up' : 'down';
-  txt($('sell'), 'Sell ' + fmt(S.coins * S.price * sim.bonus())); $('sell').classList.toggle('nil', S.coins < .01); $('rate').classList.toggle('off', i.trip); txt(gT, g ? g[0] : 'All goals done'); txt(gR, g && g[2] ? '+' + fmt(g[2]) : ''); { const q = g && g[4] && g[4](sim), e = document.querySelector('#goal .pg'); e.style.display = q ? '' : 'none'; if (q) e.style.setProperty('--w', clamp(q[0] / q[1], 0, 1) * 100 + '%'); txt(gH, !g ? 'Keep growing the rig' : q && q[1] <= 100 ? q[0] + ' of ' + q[1] + '. ' + g[3] : g[3]); }
+  txt($('sell'), 'Sell ' + fmt(S.coins * S.price * sim.bonus())); $('sell').classList.toggle('nil', S.coins < .01); $('rate').classList.toggle('off', i.trip); txt(gT, g ? g[0] : 'All goals done'); txt(gR, g && g[2] ? '+' + fmt(g[2]) : ''); { const q = g && g[4] && g[4](sim), e = document.querySelector('#goal .pg'); e.style.display = q ? '' : 'none'; if (q) e.style.setProperty('--w', clamp(q[0] / q[1], 0, 1) * 100 + '%'); txt(gH, tapTx(!g ? 'Keep growing the rig' : q && q[1] <= 100 ? q[0] + ' of ' + q[1] + '. ' + g[3] : g[3])); }
   meter('mPow', sim.load() / sim.powCap(), Math.round(sim.load()) + '/' + sim.powCap() + ' W'); meter('mHeat', i.temp / .95, Math.round(24 + i.temp * 40) + '°C'); oc.style.setProperty('--p', i.oc.toFixed(3)); oc.classList.toggle('on', i.ocOn); oc.classList.toggle('lock', i.ocLock > 0);
   shopUp(); if ((scrT -= .12) < 0) { scrT = .6; chart(sc2, 1); stx.needsUpdate = true; }
   if (pad) { const p = sim.cost('rack'), ok = S.cash >= p, s = p + '' + ok; if (s !== padS) { padS = s; const c = padC.getContext('2d'); c.clearRect(0, 0, 256, 128); c.textAlign = 'center'; c.fillStyle = ok ? '#ffc93c' : '#aeb9bf'; c.font = '800 34px system-ui'; c.fillText('New rack', 128, 48); c.font = '800 46px system-ui'; c.fillText(fmt(p), 128, 98); padT.needsUpdate = true; } }
@@ -442,7 +447,7 @@ const mark = (() => { const a = []; for (const x of [-.5, .5]) for (const y of [
 const markOn = o => { const h = o && !pc && !far(o) && hits.find(x => x.userData === o); mark.visible = !!h; if (h) { const q = h.geometry.parameters; mark.position.copy(h.position); mark.rotation.y = h.rotation.y; mark.scale.set(q.width, q.height, q.depth); } };
 function draw(dt) {
   cam.position.set(P.x + R(shakeV * .03), 1.6 + Math.abs(Math.sin(P.bob)) * .035 * Math.min(1, Math.hypot(P.vx, P.vz)) + R(shakeV * .03), P.z); cam.rotation.set(P.pitch - (calm ? 0 : kick * .012), P.yaw, R(shakeV * .012)); if (pcK > 0) { if (pc === 2 && !window.HE_STILL) return; const k = pcK * pcK * (3 - 2 * pcK); cam.position.lerp(to.p, k); cam.quaternion.slerp(to.q, k); if (held) held.visible = pcK < .15; } cam.updateMatrixWorld(); drawCards(time, dt); ropeStep();
-  const o = pick(...(mouse && !dn ? mouse : [0, 0])), h = o ? label(o) + (!touch && far(o) && (o.k !== 'rack' || S.hand.length || S.racks[o.i].smoke) ? ' (walk closer)' : '') : S.hand.length ? S.hand.length + (S.hand.length > 1 ? ' cards' : ' card') + ' in hand, click a rack' : ''; hintKey(h, o);  $('hint').classList.toggle('show', !!h && !pc); $('cross').classList.toggle('hot', !!o); markOn(o); cv.style.cursor = o ? 'pointer' : 'grab'; ren.render(sc, cam);
+  const o = pick(...(mouse && !dn ? mouse : [0, 0])), h = o ? label(o) + (!touch && far(o) && (o.k !== 'rack' || S.hand.length || S.racks[o.i].smoke) ? ' (walk closer)' : '') : S.hand.length ? S.hand.length + (S.hand.length > 1 ? ' cards' : ' card') + ' in hand, ' + (touch ? 'tap' : 'click') + ' a rack' : ''; hintKey(h, o);  $('hint').classList.toggle('show', !!h && !pc); $('cross').classList.toggle('hot', !!o); markOn(o); cv.style.cursor = o ? 'pointer' : 'grab'; ren.render(sc, cam);
 }
 build(); syncHand(); if (!DEMO) { setInterval(save, 4000); setInterval(() => cloud.save(), 60000); cloud.start(); const bye = () => { save(); cloud.save(false, true); }; addEventListener('pagehide', bye); document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); }); } const intro = () => { P.x = .6; P.z = -.3; P.yaw = 2.27; P.pitch = -.3; if (touch) say('Tap the box', 6); }; if (!saved) intro();
 if (DEMO) { try { DEMO({ cloud, sfx, sc, props, rackG, openPC, closePC, goPC, order, shop, pcEl, sim, S, P, act, go, step, draw, build, furnish, syncBoxes, syncHand, hits, pools, models, ren, label, reach, $ }); } catch (e) { console.log('DEMO GAGAL ' + e.stack); } }
@@ -451,7 +456,7 @@ let last = performance.now(), ema = 16, seen = 0, cool2 = 0, good = 0, fpsT = 0;
 addEventListener('keydown', e => { if (e.key === 'F3') { e.preventDefault(); fpsEl.style.display = fpsEl.style.display === 'block' ? 'none' : 'block'; } });
 if (!window.HE_STILL) requestAnimationFrame(function f(n) {
   if (n - last < 12.5 && !window.HE_NOADAPT) return void requestAnimationFrame(f); // batas 60 fps
-  const raw = Math.max(0, (n - last) / 1000), dt = Math.min(.05, raw); last = n; seen++; if (raw < .25) ema += (raw * 1000 - ema) * .06;
+  const raw = Math.max(0, (n - last) / 1000), dt = Math.min(.05, raw); last = n; if (upright.matches) return void requestAnimationFrame(f); seen++; if (raw < .25) ema += (raw * 1000 - ema) * .06;
   if (!window.HE_NOADAPT && seen > 90 && !pc && raw < .25 && (cool2 -= raw) < 0) { if (ema > 20.5 && scale > .5) { scale = Math.max(.5, scale * (ema > 30 ? .75 : .88)); fit(); cool2 = 1.2; good = 0; seen = 60; } else if (ema < 18.7 && scale < 1 && (good += raw) > 12) { scale = Math.min(1, scale * 1.08); fit(); cool2 = 1.5; good = -20; } }
   if ((fpsT -= raw) < 0) { fpsT = .5; if (fpsEl.style.display === 'block') fpsEl.textContent = Math.round(1000 / ema) + ' fps, sharpness ' + Math.round(scale * 100) + '%'; }
   step(dt); draw(dt); requestAnimationFrame(f);

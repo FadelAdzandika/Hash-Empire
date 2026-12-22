@@ -17,7 +17,7 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 | Esc | Free the cursor |
 | F3 | Show the frame rate |
 
-Touch screens get a joystick and drag-to-look.
+Touch screens get a joystick and drag-to-look, and play in landscape only.
 
 Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players.
 
@@ -45,6 +45,7 @@ node build.js            # bundle src/ into index.html
 node tests/test-sim.js   # economy simulation
 node tests/flow.js       # full playthrough in headless Chrome
 node tests/ctl.js        # mouse and keyboard controls in headless Chrome
+node tests/phone.js      # landscape layout on emulated phones
 node tests/play.js       # a first session with real clicks, from the first box to the garage
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180

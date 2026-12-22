@@ -4,7 +4,7 @@
 html, body { margin: 0; background: transparent; }
 #app, #app * { box-sizing: border-box; }
 #app { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 420px; overflow: hidden; background: var(--plate); color: var(--ink); font-family: var(--ui); outline: none; user-select: none; -webkit-user-select: none; isolation: isolate; container-type: inline-size; }
-body.solo { overflow: hidden; min-height: 455px; }
+body.solo { background: #15181b; overflow: hidden; min-height: 455px; }
 body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height: auto; aspect-ratio: auto; min-height: 0; }
 #app > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #app.playing > canvas { cursor: none !important; }
@@ -80,15 +80,6 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #stick > i { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: var(--ink); pointer-events: none; }
 #fade { position: absolute; inset: 0; z-index: 20; background: #0b0f12; opacity: 0; pointer-events: none; transition: opacity .55s; }
 #fade.on { opacity: 1; }
-@media (pointer: coarse) {
-  #stick { display: block; }
-  #keys { display: none; }
-  #acts button { height: 56px; }
-  #acts button::after, #sell::after { content: none; }
-  #wallet { left: 12px; top: 58px; bottom: auto; width: 250px; }
-  #cash { font-size: 28px; }
-  #msg { bottom: 128px; }
-}
 
 /* ===== komputer ===== */
 #pc { position: absolute; inset: 0; z-index: 30; background: #fff; color: #1d2023; opacity: 0; visibility: hidden; transition: opacity .16s, visibility .16s; cursor: default; }
@@ -292,3 +283,31 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .store { padding: 0 12px 24px; }
   #pc .store nav { margin: 0 -12px; }
 }
+
+/* layar sentuh: permainan selalu mendatar */
+#turn { display: none; position: absolute; inset: 0; z-index: 60; background: #15181b; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; }
+#turn b { font-size: 24px; }
+#turn span { font-size: 16px; line-height: 1.4; color: #cfd3d6; max-width: 290px; }
+#turn i { width: 54px; height: 92px; border: 4px solid #f1eee8; border-radius: 9px; animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 25% { transform: none; } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { #turn i { animation: none; transform: rotate(-90deg); } }
+@media (pointer: coarse) {
+  #stick { display: block; left: 20px; bottom: 18px; width: 112px; height: 112px; }
+  #keys { display: none; }
+  #acts button { height: 52px; padding: 0 16px; }
+  #acts button::after, #sell::after { content: none; }
+  #wallet { left: 12px; top: 10px; bottom: auto; width: 252px; }
+  #cash { font-size: 28px; }
+  #sell { height: 36px; }
+  #sys { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); }
+  #sys button { width: 42px; height: 40px; }
+  #rank { left: 278px; top: 12px; transform: none; }
+  #rank .p { display: none; }
+  #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
+  #msg { bottom: 72px; max-width: 46%; font-size: 16px; }
+  #pc .tabs .x::after { content: none; }
+  #pc .tabs button { padding: 0 13px; }
+}
+@media (pointer: coarse) and (orientation: portrait) { #turn { display: grid; } }
+/* jendela komputer yang sempit dan tinggi: gambar tetap 16:10 */
+@media (pointer: fine) and (orientation: portrait) { body.solo { background: #15181b; } body.solo #app { inset: 0; margin: auto; height: 62.5vw; } }
