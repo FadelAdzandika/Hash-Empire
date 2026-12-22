@@ -8,7 +8,7 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 
 | Input | Action |
 | --- | --- |
-| Click | Lock the cursor, then use whatever you are looking at |
+| Click | Lock the cursor, then use whatever you are looking at: boxes, racks, cables, sockets |
 | WASD | Walk |
 | Mouse | Look around |
 | Hold Space or right mouse | Overclock |
@@ -19,6 +19,23 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 
 Touch screens get a joystick and drag-to-look.
 
+Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players.
+
+## Online saves
+
+The page works on its own. When it is hosted with the `api/` folder and a Redis database, it also saves online:
+
+- The game makes a random 16-character save code. Entering it on another device continues the game there.
+- A player appears on the Top rigs board only after choosing a name.
+- The database holds the save, the chosen name and a hash of the code. No email, no account. "Delete online save" removes all of it.
+- Scores come from the player's browser, so a determined cheater can fake one. The server only checks that a save has a valid shape.
+
+### Deploy on Vercel
+
+1. Import this repository at [vercel.com/new](https://vercel.com/new) and press Deploy. `vercel.json` already has the settings.
+2. In the project, open Storage, create an Upstash for Redis database and connect it to the project. This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. Redeploy once so the API picks them up.
+
 ## Develop
 
 Needs Node 22 or newer. There are no packages to install.
@@ -28,6 +45,9 @@ node build.js            # bundle src/ into index.html
 node tests/test-sim.js   # economy simulation
 node tests/flow.js       # full playthrough in headless Chrome
 node tests/ctl.js        # mouse and keyboard controls in headless Chrome
+node tests/play.js       # a first session with real clicks, from the first box to the garage
+node tests/api.js        # save API and online saving, with an in-memory database
+node tests/server.js     # run the online version locally on port 5180
 ```
 
 The browser tests look for Chrome at its default Windows path. Set `CHROME` to use another one.
@@ -39,5 +59,9 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/world.js` | Rooms, lighting, textures |
 | `src/models.js` | Racks, cards, props |
 | `src/layout.js` | Room sizes and object positions |
+| `src/sound.js` | Synthesized sound |
+| `src/clutter.js` | Cables, boxes, mugs and notes that grow with the rig |
+| `src/cloud.js` | Online saves, browser side |
+| `api/`, `server/db.js` | Online saves and board, server side |
 
 3D rendering uses [three.js](https://threejs.org) r160 (MIT), included in `vendor/`.

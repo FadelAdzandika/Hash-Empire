@@ -1,0 +1,39 @@
+// Redis over HTTP (Upstash). Vercel sets the two variables when the database is connected to the project.
+const crypto = require('crypto');
+const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const CODE = /^[A-HJ-NP-Z2-9]{16}$/, MAX = 40000, KEEP = 60 * 60 * 24 * 365;
+
+async function redis(...cmds) {
+  const r = await fetch(url() + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + token(), 'content-type': 'application/json' }, body: JSON.stringify(cmds) });
+  if (!r.ok) throw Error('database ' + r.status);
+  return (await r.json()).map(x => { if (x.error) throw Error(x.error); return x.result; });
+}
+const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 32);
+const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+const cleanName = n => String(n || '').normalize('NFKC').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+
+// only the shape the game writes is stored
+function cleanSave(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  if (!num(s.cash, 0, 1e13) || !num(s.coins, 0, 1e12) || !num(s.earned, 0, 1e13) || ![0, 1, 2].includes(s.stage) || !num(s.goal, 0, 99)) return null;
+  const card = c => c === null || (c && num(c.t, 1, 5)), list = (a, n, f) => Array.isArray(a) && a.length <= n && a.every(f);
+  if (!list(s.racks, 24, r => r && list(r.c, 6, card)) || !s.racks.length || !list(s.boxes, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6)) || !list(s.hand, 6, c => c && card(c))) return null;
+  return JSON.stringify(s).length <= MAX ? s : null;
+}
+
+// wraps an endpoint: POST and JSON only, checks the code, limits requests per address
+function endpoint(fn) {
+  return async (req, res) => {
+    const send = (status, body) => { res.statusCode = status; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(body)); };
+    if (req.method !== 'POST') return send(405, { error: 'POST only' });
+    if (!url() || !token()) return send(503, { error: 'No database connected' });
+    try {
+      let b = req.body; if (typeof b === 'string') b = JSON.parse(b);
+      if (!b || !CODE.test(b.code || '')) return send(400, { error: 'Bad code' });
+      const key = 'rl:' + hash(String(req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '')) + ':' + Math.floor(Date.now() / 60000), [n] = await redis(['INCR', key], ['EXPIRE', key, 120]);
+      if (n > 60) return send(429, { error: 'Too many requests' });
+      const [status, body] = await fn(b, hash(b.code)); send(status, body);
+    } catch (e) { if (e instanceof SyntaxError) return send(400, { error: 'Bad JSON' }); console.error(e.message); send(500, { error: 'Database error' }); }
+  };
+}
+module.exports = { redis, endpoint, cleanSave, cleanName, KEEP };

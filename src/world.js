@@ -608,6 +608,7 @@
       // Night / dusk city skyline outside windows
       skyline(kind) {
         return get('skyline_' + kind, () => {
+          const noon = kind === 'dayA' || kind === 'dayB'; if (noon) kind = kind === 'dayA' ? 'dusk' : 'night';
           const rng = makeRng(kind === 'dusk' ? 601 : 602);
           const c = makeCanvas(512, 256);
           const g = c.getContext('2d');
@@ -625,12 +626,12 @@
             sky.addColorStop(0.86, '#1c3354');
             sky.addColorStop(1, '#263f5e');
           }
-          g.fillStyle = sky;
+          if (noon) { const d = g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, '#5f97c9'); d.addColorStop(0.7, '#b4d0df'); d.addColorStop(1, '#e3e2d2'); g.fillStyle = d; } else g.fillStyle = sky;
           g.fillRect(0, 0, 512, 256);
 
           // Stars
           for (let i = 0; i < 75; i++) {
-            g.fillStyle = `rgba(235,244,255,${0.25 + rng() * 0.65})`;
+            g.fillStyle = `rgba(235,244,255,${(0.25 + rng() * 0.65) * (noon ? 0 : 1)})`;
             const sz = rng() > 0.85 ? 2 : 1.2;
             g.fillRect(rng() * 512, rng() * 110, sz, sz);
           }
@@ -642,6 +643,9 @@
           mg.addColorStop(0, 'rgba(255,245,214,0.85)');
           mg.addColorStop(0.35, 'rgba(210,228,255,0.22)');
           mg.addColorStop(1, 'rgba(0,0,0,0)');
+          if (noon) { // clouds instead of the moon
+            for (let i = 0; i < 26; i++) { const k = i % 4, x = [70, 210, 330, 460][k] + (i * 37 % 70) - 35, y = [44, 74, 34, 88][k] + (i * 13 % 18); g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(x, y, 26 + i % 5 * 5, 7 + i % 3 * 3, 0, 0, Math.PI * 2); g.fill(); }
+          } else {
           g.fillStyle = mg;
           g.beginPath();
           g.arc(mx, my, 42, 0, Math.PI * 2);
@@ -650,6 +654,7 @@
           g.beginPath();
           g.arc(mx, my, 11, 0, Math.PI * 2);
           g.fill();
+          }
 
           // Distant silhouette buildings
           let bx = 0;
@@ -657,7 +662,7 @@
             const bw = 20 + Math.floor(rng() * 34);
             const bh = (kind === 'dusk' ? 50 : 65) + Math.floor(rng() * (kind === 'dusk' ? 95 : 125));
             const by = 256 - bh;
-            g.fillStyle = kind === 'dusk' ? '#161b29' : '#0b1220';
+            g.fillStyle = noon ? ['#7f8d98', '#93897f', '#6f8190', '#a09b92'][(bx * 7 | 0) % 4] : kind === 'dusk' ? '#161b29' : '#0b1220';
             g.fillRect(bx, by, bw - 2, bh);
 
             // Lit windows
@@ -665,7 +670,7 @@
               for (let wx = bx + 4; wx < bx + bw - 8; wx += 7) {
                 if (rng() > 0.52) {
                   const warm = rng() > 0.3;
-                  g.fillStyle = warm ? 'rgba(255,208,125,0.85)' : 'rgba(125,215,255,0.72)';
+                  g.fillStyle = noon ? 'rgba(52,70,86,0.55)' : warm ? 'rgba(255,208,125,0.85)' : 'rgba(125,215,255,0.72)';
                   g.fillRect(wx, wy, 4, 5);
                 }
               }
@@ -674,7 +679,7 @@
           }
 
           // Foreground low silhouettes
-          g.fillStyle = '#090d14';
+          g.fillStyle = noon ? '#4c5650' : '#090d14';
           for (let i = 0; i < 14; i++) {
             const fx = i * 40 - 10;
             const fh = 24 + rng() * 36;
@@ -1111,6 +1116,14 @@
         return { pts, geo, mat, positions, speeds, phases, count, L };
       }
 
+      // Daytime sky fades in over the night sky on the same plane
+      let daySky = null;
+      function dayMat(kind) {
+        if (!daySky) daySky = new THREE.MeshBasicMaterial({ map: textures.skyline(kind), transparent: true, opacity: 0, depthWrite: false });
+        return daySky;
+      }
+      const cSun = new THREE.Color(0xfff4e2), cDawn = new THREE.Color(0xffb27a), cDay = new THREE.Color(), cOut = new THREE.Color(0x8b9486);
+
       function updateDust(dust, time, dt, heat, moon, power) {
         const arr = dust.positions;
         const speedMult = 1 + heat * 2.8 + moon * 1.4;
@@ -1234,7 +1247,7 @@
 
         // Exterior Dusk Skyline Box (real parallax behind window!)
         const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('dusk') });
-        addTexturedPlane(root, 3.6, 2.3, skyMat, -W - 1.45, wcy + 0.1, wcz, 0, Math.PI / 2, 0, false);
+        for (const m of [skyMat, dayMat('dayA')]) addTexturedPlane(root, 3.6, 2.3, m, -W - 1.45, wcy + 0.1, wcz, 0, Math.PI / 2, 0, false);
         // Side enclosures for exterior diorama (strictly outside x = -W so they never poke into room)
         const darkOutMat = new THREE.MeshBasicMaterial({ color: 0x131b2c });
         addTexturedPlane(root, 1.42, 2.3, darkOutMat, -W - 0.76, wcy + 0.1, wcz - 1.5, 0, 0, 0, false);
@@ -1242,7 +1255,7 @@
         addTexturedPlane(root, 1.42, 3.0, darkOutMat, -W - 0.76, wcy + 1.15, wcz, Math.PI / 2, 0, 0, false);
         addTexturedPlane(root, 1.42, 3.0, darkOutMat, -W - 0.76, wcy - 0.95, wcz, -Math.PI / 2, 0, 0, false);
         // Silhouetted neighboring rooftop & utility wire right outside window
-        b.box('matte', 0.4, 0.9, 1.4, -W - 0.85, 0.72, wcz + 0.55, 0x1c2230);
+        b.box('matte', 0.4, 0.9, 1.4, -W - 0.85, 0.72, wcz + 0.55, 0x6a5b55);
         b.cyl('metal', 0.025, 0.032, 2.2, 6, -W - 0.65, 1.65, wcz - 0.52, 0x1e2532);
 
         // --- Baseboards, Crown Moulding & Ceiling Wooden Trim ---
@@ -1354,8 +1367,6 @@
         // Wall clock & light switch near door on +z wall
         b.cyl('wood', 0.14, 0.14, 0.04, 16, -0.68, 1.92, D - 0.02, 0x5c3a24, Math.PI / 2, 0, 0);
         b.cyl('matte', 0.115, 0.115, 0.044, 16, -0.68, 1.92, D - 0.022, 0xf2e8d4, Math.PI / 2, 0, 0);
-        b.box('matte', 0.012, 0.07, 0.01, -0.68, 1.94, D - 0.048, 0x1d2328);
-        b.box('matte', 0.05, 0.012, 0.01, -0.66, 1.92, D - 0.048, 0x1d2328);
         b.box('matte', 0.08, 0.11, 0.02, -0.95, 1.25, D - 0.012, 0xe8dcc6); // Light switch plate
 
         // Emergency little red nightlight LED indicator near breaker (-x wall)
@@ -1547,7 +1558,11 @@
             lampHaloMat.opacity = (0.22 * p) + moon * 0.20;
 
             winShaftMat.color.copy(cMoonBlue).lerp(cGold, moon * 0.75);
-            winShaftMat.opacity = 0.065 + blackout * 0.12 + moon * 0.10;
+            winShaftMat.opacity = 0.065 + blackout * 0.12 + moon * 0.10 + st.day * 0.15;
+            winShaftMat.color.lerp(cDay, st.day);
+            spillB.color.lerp(cDay, st.day * 0.85);
+            spillB.intensity += st.day * 5.5;
+            darkOutMat.color.setHex(0x131b2c).lerp(cOut, st.day);
             redGlowMat.opacity = blackout * 0.52 * pulse;
 
             // Fog atmosphere
@@ -1617,7 +1632,7 @@
 
         // Skylight recessed shaft & night sky above
         const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night') });
-        addTexturedPlane(root, skX * 2 + 0.4, skZ * 2 + 0.4, skyMat, 0, H + 0.55, 0, Math.PI / 2, 0, 0, false);
+        for (const m of [skyMat, dayMat('dayB')]) addTexturedPlane(root, skX * 2 + 0.4, skZ * 2 + 0.4, m, 0, H + 0.55, 0, Math.PI / 2, 0, 0, false);
         b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, -skZ, 0x2a3238);
         b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, skZ, 0x2a3238);
         b.box('metal', 0.08, 0.56, skZ * 2, -skX, H + 0.28, 0, 0x2a3238);
@@ -1891,8 +1906,8 @@
 
             mats.tubeLed.emissiveIntensity = 2.4 * p * hum + moon * 1.1;
             mats.tubeLed.emissive.setHex(0xfff1d6).lerp(cGold, moon * 0.7);
-            mats.frostedWin.emissiveIntensity = 0.55 + blackout * 0.35 + moon * 0.45;
-            mats.frostedWin.emissive.setHex(0x4a7ab5).lerp(cGold, moon * 0.6);
+            mats.frostedWin.emissiveIntensity = 0.55 + blackout * 0.35 + moon * 0.45 + st.day * 0.12;
+            mats.frostedWin.emissive.setHex(0x4a7ab5).lerp(cGold, moon * 0.6).lerp(cDay, st.day * 0.85);
             mats.emergRed.emissiveIntensity = 0.2 + blackout * 4.2 * pulse;
 
             spillMat.color.copy(cHue).lerp(cGold, moon * 0.35);
@@ -1979,7 +1994,7 @@
           addTexturedPlane(root, endW, wY1 - wY0, wallMat, wx, (wY0 + wY1) / 2, (wZ + D) / 2, 0, ry, 0, false);
 
           // Exterior night skyline backdrop & mullions
-          addTexturedPlane(root, 15.6, 2.4, skyMat, side * (W + 1.8), (wY0 + wY1) / 2 + 0.1, 0, 0, ry, 0, false);
+          for (const m of [skyMat, dayMat('dayB')]) addTexturedPlane(root, 15.6, 2.4, m, side * (W + 1.8), (wY0 + wY1) / 2 + 0.1, 0, 0, ry, 0, false);
           addTexturedPlane(root, 1.9, 15.6, darkOutMat, side * (W + 0.95), wY1 + 0.55, 0, Math.PI / 2, 0, 0, false);
           addTexturedPlane(root, 1.9, 15.6, darkOutMat, side * (W + 0.95), wY0 - 0.45, 0, -Math.PI / 2, 0, 0, false);
 
@@ -2311,6 +2326,7 @@
       return {
         stage(index) {
           clearRoom();
+          if (daySky) { daySky.dispose(); daySky = null; }
           const layouts = window.HELayout;
           if (!layouts || !layouts.length) throw new Error('window.HELayout not loaded');
           const idx = Math.max(0, Math.min(layouts.length - 1, index | 0));
@@ -2341,7 +2357,13 @@
           const load = s.load == null ? 0.35 : clamp01(s.load);
           const hue = typeof s.hue === 'string' && s.hue ? s.hue : '#38bdf8';
 
-          currentCtrl.update(time || 0, cleanDt, { power, heat, moon, load, hue });
+          const day = clamp01(s.day || 0), low = 1 - Math.abs(day * 2 - 1);
+          cDay.copy(cSun).lerp(cDawn, low * 0.8);
+          currentCtrl.update(time || 0, cleanDt, { power, heat, moon, load, hue, day });
+          if (daySky) { daySky.opacity = day; daySky.color.setRGB(1, 1, 1).lerp(cDawn, low * 0.55); }
+          if (!currentRoot.userData.hemi) currentRoot.traverse((o) => { if (o.isHemisphereLight) currentRoot.userData.hemi = o; });
+          const sky = currentRoot.userData.hemi;
+          if (sky && day > 0) { sky.intensity += day * 0.75; sky.color.lerp(cDay, day * 0.6); }
 
           if (renderer) {
             renderer.toneMappingExposure = 1.08 + power * 0.05 + moon * 0.14 - heat * 0.04;

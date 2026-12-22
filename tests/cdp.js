@@ -8,7 +8,7 @@ exports.run=async(file,{w=1920,h=1080,until=/HASIL/,timeout=40000,shot,script}={
  let id=0;const wait={},logs=[];let hit;const done=new Promise(r=>hit=r);
  const send=(m,q={})=>new Promise(r=>{wait[++id]=r;ws.send(JSON.stringify({id,method:m,params:q}))});
  ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait[d.id](d.result||d.error);return}let s=d.method==='Runtime.consoleAPICalled'?d.params.args.map(a=>a.value).join(' '):d.method==='Runtime.exceptionThrown'?'ERROR '+(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text):null;if(s){logs.push(s);if(until&&until.test(s))hit()}};
- await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:'file:///'+file.replace(/\\/g,'/')});
+ await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:/^http/.test(file)?file:'file:///'+file.replace(/\\/g,'/')});
  await Promise.race([done,new Promise(r=>setTimeout(r,timeout))]);
  const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.exceptionDetails?'ERR '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text):r.result?.value};
  const pic=async f=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(f,Buffer.from(r.data,'base64'))};
