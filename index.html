@@ -208,7 +208,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #dlg h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
 #dlg p { margin: 0; line-height: 1.45; color: #cfd4d7; }
 #dlg .sum { margin: 10px 0 2px; font: 700 38px/1.1 var(--num); color: var(--gold); }
-#dlg img { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 6px; margin-bottom: 12px; }
+#dlg img { display: block; width: 100%; max-height: 380px; object-fit: contain; border-radius: 6px; margin-bottom: 12px; }
 #dlg label { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; margin-bottom: 12px; }
 #dlg output { font-family: var(--num); color: #cfd4d7; }
 #dlg input { grid-column: 1 / -1; width: 100%; height: 22px; margin: 0; accent-color: var(--gold); cursor: pointer; }
@@ -382,6 +382,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #rank .n, #rank b { display: none; }
   #goal { width: 246px; }
 }
+@media (max-height: 560px) { #dlg img { max-height: 180px; } }
 
 </style></head><body>
 <div id="app"></div>
