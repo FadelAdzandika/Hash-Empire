@@ -1,0 +1,3 @@
+// Plays the whole loop in headless Chrome.  Usage: node tests/flow.js
+const { run } = require('./cdp.js'), { execFileSync } = require('child_process'), p = require('path'), fs = require('fs'), T = require('os').tmpdir();
+(async () => { let bad = 0; for (const d of ['demo-flow', 'demo-all']) { const o = p.join(T, d + '.html'); execFileSync('node', [p.join(__dirname, '..', 'build.js'), o, p.join(__dirname, d + '.js')]); const l = (await run(o, { w: 1100, h: 700, until: /draw calls/, timeout: 60000 })).filter(x => !/deprecated/.test(x)); console.log('== ' + d + '\n' + l.join('\n')); if (/GAGAL|ERROR/.test(l.join()) || !/OK/.test(l.join())) bad = 1; fs.rmSync(o); } process.exit(bad); })();

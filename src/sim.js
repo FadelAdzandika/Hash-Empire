@@ -1,0 +1,61 @@
+// Logika murni Hash Empire (tanpa gambar), supaya bisa diuji di node.
+(() => {
+  const CARD = [null,
+    { n: 'Spud', c: 25, h: 1, w: 1 },
+    { n: 'Nitro', c: 130, h: 4, w: 2 },
+    { n: 'Ember', c: 700, h: 16, w: 4 },
+    { n: 'Plasma', c: 4200, h: 64, w: 7, st: 1 },
+    { n: 'Quantum', c: 26000, h: 260, w: 12, st: 2 }];
+  const SLOTS = [4, 10, 24], POW = [10, 26, 60, 150, 380, 900, 2700], POWC = [90, 420, 2400, 14000, 70000, 260000],
+    COOL = [12, 32, 80, 220, 560, 2700], COOLC = [110, 650, 5000, 32000, 180000], MOVEC = [5000, 260000], RACKLC = [1800, 45000], DESKC = [900, 30000], ROBOTC = 6500, AUTOC = 1600, WIN = 5e6;
+  const GOALS = [['Open the box by the door', s => s.st.open > 0, 20], ['Install the card in a rack', s => s.st.inst > 0, 30], ['Sell your coins', s => s.st.sold > 0, 40], ['Have 6 cards running', s => s.cards() >= 6, 80], ['Buy a second rack', s => s.rackN() > 1, 120], ['Install cooling', s => s.S.cool > 0, 150], ['Open a mystery box', s => s.st.myst > 0, 250], ['Sell while the price is above $40', s => s.st.high > 0, 600], ['Move to the garage', s => s.S.stage > 0, 1500], ['Hire the technician robot', s => s.S.robot > 0, 2500], ['Install a Plasma card', s => s.has(4), 5000], ['Move to the data hall', s => s.S.stage > 1, 40000], ['Install a Quantum card', s => s.has(5), 60000], ['Have 100 cards running', s => s.cards() >= 100, 200000], ['Earn $5 million in total', s => s.S.earned >= WIN, 0]];
+  function create(saved, on = () => {}, rnd = Math.random) {
+    const S = Object.assign({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0 }, saved || {});
+    const st = { open: 0, inst: 0, sold: 0, myst: 0, high: 0, trips: 0, smokes: 0, booms: 0, moons: 0 }, hist = Array(90).fill(20);
+    let trip = false, over = 0, oc = 0, ocOn = false, ocLock = 0, temp = 0, ev = null, evT = 70, base = 20, ht = 0, smokeT = 45, robT = 0, noise = 0, autoT = 0;
+    const me = { S, st, hist, CARD, GOALS };
+    const slots = () => SLOTS[S.stage], rack = () => S.racks;
+    const each = f => S.racks.forEach((r, i) => r.c.forEach((c, j) => c && f(c, r, i, j)));
+    const hashOf = c => CARD[c.t].h * (c.g ? 4 : 1);
+    me.cards = () => { let n = 0; each(() => n++); return n; }; me.rackN = () => S.racks.length; me.slots = slots;
+    me.has = t => { let v = false; each(c => v = v || c.t >= t); return v; };
+    me.load = () => { let w = 0; each((c, r) => { if (!r.smoke) w += CARD[c.t].w; }); return w * (ocOn ? 1.4 : 1); };
+    me.hash = () => { if (trip) return 0; let h = 0; each((c, r) => { if (!r.smoke) h += hashOf(c); }); return h * (1 + (S.rackLv - 1) * .25) * (ocOn ? 3 : 1); };
+    me.powCap = () => POW[S.pow]; me.coolCap = () => COOL[S.cool]; me.bonus = () => 1 + (S.desk - 1) * .15; me.rate = () => me.hash() * .05 * S.price * me.bonus();
+    me.hashOf = hashOf; me.info = () => ({ trip, oc, ocOn, ocLock, temp, ev: ev && ev.k, over });
+    me.maxT = () => 3 + S.stage; me.best = () => { let b = 1; each(c => b = Math.max(b, c.t)); return Math.min(b, me.maxT()); };
+    const cost = me.cost = k => k.startsWith('card') ? CARD[+k[4]].c : ({ mystery: () => Math.round(CARD[me.best()].c * 1.25), rack: () => S.racks.length >= slots() ? null : Math.round(60 * Math.pow(1.42, S.racks.length - 1) / 5) * 5, power: () => POWC[S.pow] ?? null, cooler: () => COOLC[S.cool] ?? null, racklv: () => RACKLC[S.rackLv - 1] ?? null, desk: () => DESKC[S.desk - 1] ?? null, robot: () => S.robot ? null : ROBOTC, autosell: () => S.auto ? null : AUTOC, move: () => MOVEC[S.stage] ?? null })[k]();
+    me.locked = k => (k.startsWith('card') && (CARD[+k[4]].st || 0) > S.stage) || (k === 'robot' && S.stage < 1) || (k === 'racklv' && S.stage < 1 && S.racks.length < 3);
+    const boxN = () => S.boxes.length;
+    me.buy = k => { const c = cost(k); if (c === null || me.locked(k) || S.cash < c) { on('no', k); return false; }
+      if (k.startsWith('card')) { const t = +k[4], b = S.boxes.find(b => b.k === 'card' && b.t === t && b.n < 6); if (b) b.n++; else if (boxN() >= 8) { on('full'); return false; } else S.boxes.push({ k: 'card', t, g: 0, n: 1 }); }
+      else if (k === 'mystery') { if (boxN() >= 8) { on('full'); return false; } const m = me.best(), r = rnd(); let t = m, g = 0; if (r < .25) t = Math.max(1, m - 1); else if (r < .37) t = Math.min(5, m + 1); else if (r < .43) g = 1; S.boxes.push({ k: 'mystery', t, g, n: 1 }); }
+      else if (k === 'rack') S.racks.push({ c: Array(6).fill(null) });
+      else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'move') { S.stage++; }
+      S.cash -= c; on('buy', k); return true; };
+    me.open = i => { const b = S.boxes[i]; if (!b) return null; const room = 6 - S.hand.length; if (room <= 0) { on('handfull'); return null; } const n = Math.min(room, b.n); for (let j = 0; j < n; j++) S.hand.push({ t: b.t, g: b.g }); b.n -= n; if (b.n <= 0) S.boxes.splice(i, 1); st.open++; if (b.k === 'mystery') st.myst++; on('open', b, n); return b; };
+    // satu kartu ke satu rak: isi yang kosong, atau ganti yang lebih lemah
+    me.install = i => { const r = S.racks[i]; if (!r || !S.hand.length) return -1; S.hand.sort((a, b) => hashOf(a) - hashOf(b)); const c = S.hand[S.hand.length - 1]; let j = r.c.findIndex(x => !x); if (j < 0) { let w = 0; for (let k = 1; k < 6; k++) if (hashOf(r.c[k]) < hashOf(r.c[w])) w = k; if (hashOf(r.c[w]) >= hashOf(c)) return -1; const back = Math.round(CARD[r.c[w].t].c * .4); S.cash += back; on('swap', i, w, back); j = w; } S.hand.pop(); r.c[j] = c; st.inst++; on('install', i, j, c); return j; };
+    me.sell = () => { if (S.coins < .01) return 0; const v = S.coins * S.price * me.bonus(); S.cash += v; S.earned += v; S.coins = 0; st.sold++; if (S.price > 40) st.high++; on('sell', v); return v; };
+    me.reset = () => { if (!trip) return; trip = false; over = 0; on('power', true); };
+    me.spray = i => { const r = S.racks[i]; if (!r || !r.smoke) return false; r.smoke = 0; const v = Math.max(5, me.hash() * .05 * 20 * 4); S.cash += v; S.earned += v; on('cooled', i, v); return true; };
+    me.oc = v => { ocOn = !!v && !trip && ocLock <= 0; return ocOn; };
+    me.step = dt => { const load = me.load(), rel = load / me.powCap();
+      S.coins += me.hash() * .05 * dt;
+      if (!trip && rel > 1) { over += dt * (.6 + rel); if (over > 9) { trip = true; ocOn = false; st.trips++; on('power', false); } } else over = Math.max(0, over - dt);
+      const hr = load / me.coolCap(); temp += ((trip ? 0 : Math.min(1.35, hr * .75)) - temp) * dt * .25;
+      if (ocLock > 0) ocLock -= dt; if (ocOn) { oc += dt / 7; if (oc >= 1) { oc = 1; ocOn = false; ocLock = 9; st.booms++; const g = S.racks.map((r, i) => i).filter(i => S.racks[i].c.some(Boolean)); for (let k = 0; k < 2 && g.length; k++) { const i = g.splice(Math.floor(rnd() * g.length), 1)[0]; S.racks[i].smoke = 1; } on('boom'); } } else oc = Math.max(0, oc - dt / 5);
+      smokeT -= dt * (temp < .55 ? .6 : temp < .8 ? 1.2 : 1 + (temp - .8) * 14); if (smokeT <= 0 && !trip) { smokeT = 50 + rnd() * 40; const g = S.racks.filter(r => !r.smoke && r.c.filter(Boolean).length > 1); if (g.length && me.cards() > 3) { const r = g[Math.floor(rnd() * g.length)]; r.smoke = 1; st.smokes++; on('smoke', S.racks.indexOf(r)); } }
+      evT -= dt; if (!ev && evT <= 0) { ev = { k: rnd() < .72 ? 'moon' : 'crash', t: 0 }; if (ev.k === 'moon') st.moons++; on(ev.k); }
+      noise += (rnd() - .5) * dt * 9; noise *= 1 - dt * .12; base = 20 + noise * 2.4; let tgt = Math.max(9, Math.min(34, base));
+      if (ev) { ev.t += dt; if (ev.k === 'moon') { const u = ev.t / 20; tgt = u < .6 ? 20 + 80 * Math.pow(u / .6, 1.6) : 100 - 80 * ((u - .6) / .4); if (u >= 1) { ev = null; evT = 95 + rnd() * 60; on('evend'); } } else { tgt = 7; if (ev.t > 12) { ev = null; evT = 40 + rnd() * 40; on('evend'); } } }
+      S.price += (tgt - S.price) * Math.min(1, dt * 1.6) + (rnd() - .5) * dt * 5; S.price = Math.max(4, S.price);
+      ht += dt; if (ht > .5) { ht = 0; hist.push(S.price); hist.shift(); }
+      if (S.auto) { autoT += dt; if (autoT > 2) { autoT = 0; if (S.price >= 21 && (!ev || ev.k !== 'moon' || ev.t > 11)) me.sell(); } }
+      if (S.robot) { robT += dt; if (robT > 1.1) { robT = 0; me.robotStep(); } }
+      const g = GOALS[S.goal]; if (g && g[1](me)) { S.goal++; S.cash += g[2]; on('goal', g, S.goal >= GOALS.length); } };
+    me.robotStep = () => { if (!S.boxes.length) return; const b = S.boxes[0], c = { t: b.t, g: b.g }; let best = -1, bj = -1, bv = hashOf(c); S.racks.forEach((r, i) => r.c.forEach((x, j) => { const v = x ? hashOf(x) : 0; if (v < bv) { bv = v; best = i; bj = j; } })); if (best < 0) return; const old = S.racks[best].c[bj]; if (old) S.cash += Math.round(CARD[old.t].c * .4); S.racks[best].c[bj] = c; st.inst++; st.open++; if (b.k === 'mystery') st.myst++; if (--b.n <= 0) S.boxes.shift(); on('robot', best, bj, c, b); };
+    return me;
+  }
+  const api = { create, CARD, SLOTS, GOALS, POW }; if (typeof window !== 'undefined') window.HESim = api; if (typeof module !== 'undefined') module.exports = api;
+})();
