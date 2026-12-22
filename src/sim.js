@@ -8,7 +8,7 @@
     { n: 'Quantum', c: 26000, h: 260, w: 12, st: 2 }];
   // coins to mine: usual price, coins per unit of output (price x yield is always 20), power cost, how far the price drifts
   const COIN = [
-    { n: 'Hash', p: 20, y: 1, e: .5, sd: .17, d: 'Average price moves, average power' },
+    { n: 'Hash', p: 20, y: 1, e: .5, sd: .17, d: 'Average moves and power' },
     { n: 'Pebble', p: .5, y: 40, e: .45, sd: .05, d: 'Hardly moves, light on power' },
     { n: 'Comet', p: 250, y: .08, e: .95, sd: .55, d: 'Wild swings, heavy on power' },
     { n: 'Moth', p: 4, y: 5, e: .6, sd: .07, d: 'High at night, low by day' }], GAIN = 1.5;
@@ -27,7 +27,7 @@
     ['Buy a second rack', s => s.rackN() > 1, 120, 'RigMart, in the Racks section'],
     ['Install cooling', s => s.S.cool > 0, 150, 'RigMart, in Power and cooling'],
     ['Open a mystery box', s => s.st.myst > 0, 250, 'RigMart, at the end of Mining cards'],
-    ['Mine a different coin', s => s.st.swap > 0, 400, 'HashMarket on the computer, pick the greenest one'],
+    ['Mine a different coin', s => s.st.swap > 0, 400, 'Press C and pick the greenest one'],
     ['Sell at double the usual price', s => s.st.high > 0, 600, 'Hold your coins until the price rallies'],
     ['Get an S grade', s => s.S.gr.some(g => g > 4), 900, 'Run RigTest on the computer and fix what fails', s => [s.checks().filter(c => c[1]).length, 5]],
     ['Move to the loft', s => s.S.stage > 0, 1500, 'BigSpace on the computer, $5,000', s => [s.S.cash, 5000]],
@@ -101,7 +101,7 @@
     { const px = S.px.slice(), own = S.price; for (let i = 0; i < 90; i++) { for (let n = 0; n < 5; n++) drift(.1); hists.forEach((h, k) => h[i] = S.px[k]); } if (saved) { hists.forEach((h, k) => { const m = px[k] / h[89]; for (let i = 0; i < 90; i++) h[i] *= m; }); S.px = px; S.price = own; } }
     me.step = dt => { const load = me.load(), rel = load / me.powCap();
       const h0 = Math.floor(me.time() / HOUR), d0 = me.day(); if (boot > 0) boot -= dt; else { S.coins += me.hash() * .05 * GAIN * COIN[S.mine].y * dt; due += me.power() * dt; }
-      S.clk += dt; if (Math.floor(me.time() / HOUR) !== h0) { pay(due); due = 0; } if (me.day() !== d0) { S.yd = S.led; S.led = { in: 0, pw: 0 }; on('day', date(d0), S.yd); }
+      S.clk += dt; if (Math.floor(me.time() / HOUR) !== h0) { pay(due); due = 0; } if (me.day() !== d0) { S.yd = S.led; S.log = [...(Array.isArray(S.log) ? S.log : []), S.led].slice(-6); S.led = { in: 0, pw: 0 }; on('day', date(d0), S.yd); }
       if (!trip && rel > 1) { over += dt * (.6 + rel); if (over > 9) { trip = true; ocOn = false; st.trips++; on('power', false); } } else over = Math.max(0, over - dt);
       const hr = load / me.coolCap(); temp += ((trip ? 0 : Math.min(1.35, hr * .75)) - temp) * dt * .25;
       if (ocLock > 0) ocLock -= dt; if (ocOn) { oc += dt / 7; if (oc >= 1) { oc = 1; ocOn = false; ocLock = 9; st.booms++; const g = S.racks.map((r, i) => i).filter(i => live(S.racks[i]) && S.racks[i].c.some(Boolean)); for (let k = 0; k < 2 && g.length; k++) { const i = g.splice(Math.floor(rnd() * g.length), 1)[0]; S.racks[i].smoke = 1; } on('boom'); } } else oc = Math.max(0, oc - dt / 5);
@@ -122,6 +122,9 @@
     me.grade = () => Math.max(1, me.checks().filter(c => c[1]).length);
     me.test = () => { const g = me.grade(), old = S.gr[S.stage] || 0, pay = g > old ? (STEP[g - 1] - STEP[Math.max(0, old - 1)]) * PRIZE[S.stage] : 0; if (g > old) S.gr[S.stage] = g; S.cash += pay; return { g, pay }; };
     me.place = () => 1 + RIVALS.filter(r => r[1] > S.earned).length;
+    // what a purchase adds per in-game hour while the coin sits at its usual price; null when it does not add income
+    me.gain = k => { let b = 0, low = Infinity; S.racks.forEach(r => r.c.forEach(c => { const h = c ? hashOf(c) : 0; b += h; low = Math.min(low, h); })); const net = (GAIN * me.bonus() - COIN[S.mine].e * me.tariff()) * HOUR;
+      if (k.startsWith('card')) return Math.max(0, CARD[+k[4]].h - low) * boost() * net; if (k === 'tune') return b * boost() * .25 * net; if (k === 'racklv') return b * .25 * Math.pow(1.25, S.tune || 0) * net; if (k === 'desk') return b * boost() * .15 * GAIN * HOUR; return null; };
     me.robotStep = () => { const u = S.racks.findIndex(r => !plugged(r)); if (u >= 0) { S.racks[u].p = 2; on('plug', u, 2, true); return; } if (!S.boxes.length) return; const b = S.boxes[0], c = { t: b.t, g: b.g }; let best = -1, bj = -1, bv = hashOf(c); S.racks.forEach((r, i) => r.c.forEach((x, j) => { const v = x ? hashOf(x) : 0; if (v < bv) { bv = v; best = i; bj = j; } })); if (best < 0) return; const old = S.racks[best].c[bj]; if (old) S.cash += Math.round(CARD[old.t].c * .4); S.racks[best].c[bj] = c; st.inst++; st.open++; if (b.k === 'mystery') st.myst++; if (--b.n <= 0) S.boxes.shift(); on('robot', best, bj, c, b); };
     return me;
   }

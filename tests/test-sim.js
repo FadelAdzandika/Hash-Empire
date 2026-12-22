@@ -33,3 +33,8 @@ run(1); run(2); run(3, 1); run(4, 1);
   const h = create(base(), () => {}, seed(1)); for (let i = 0; i < 50; i++) h.step(.1); const c = h.S.cash, v = h.S.coins * h.S.price; a.ok(h.mine(2)); a.ok(Math.abs(h.S.cash - c - v) < .01 && h.S.coins === 0 && h.S.price === h.S.px[2]); a.equal(h.mine(2), false); a.equal(h.mine(9), false); h.step(1); a.equal(h.S.coins, 0); for (let i = 0; i < 40; i++) h.step(.1); a.ok(h.S.coins > 0);
   const p = create({ ...base(), cash: 0 }, () => {}, seed(2)); for (let i = 0; i < 4000; i++) { p.step(.1); a.ok(p.S.cash >= 0 && p.S.coins >= 0); } const q = create({ ...base(), mine: 7, px: [1, 'x'], price: 33 }); a.equal(q.S.mine, 0); a.equal(q.S.price, 33);
   const w = create({ ...base(), stage: 1, swt: 1, auto: 1 }, () => {}, seed(3)); w.S.goal = 99; for (let i = 0; i < 36000; i++) { w.step(.1); w.S.racks[0].smoke = 0; if (w.info().trip) w.reset(); } a.ok(w.st.swap > 3); console.log('auto-switch: ' + w.st.swap + ' switches in an hour, earned ' + Math.round(w.S.earned)); console.log('OK coins and calendar'); }
+
+// the promised gain matches what the rig really earns afterwards
+{ const a = require('assert'), g = create({ v: 3, cash: 1e9, stage: 2, rackLv: 2, pow: 6, cool: 5, racks: [{ c: [{ t: 3 }, { t: 3 }, { t: 2 }, { t: 3 }, { t: 3 }, null] }], boxes: [] }), at = () => { g.S.price = g.S.px[0] = 20; return g.rate() * 15; };
+  for (const k of ['card4', 'racklv', 'desk']) { const r0 = at(), want = g.gain(k); g.buy(k); while (g.S.boxes.length) { g.open(0); g.install(0); } a.ok(Math.abs(at() - r0 - want) < .01, k + ' ' + want + ' ' + (at() - r0)); }
+  a.equal(create({ v: 3, racks: [{ c: Array(6).fill().map(() => ({ t: 3 })) }] }).gain('card2'), 0); a.equal(g.gain('power'), null); console.log('OK gains'); }
