@@ -11,6 +11,6 @@ window.HE_DEMO = a => {
   }
   const js = JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v), s2 = HESim.create(JSON.parse(js), () => {}, Math.random); ok('muat simpanan', s2.S.stage === 2 && s2.S.racks.length === S.racks.length && Math.abs(s2.S.cash - S.cash) < 1); for (let i = 0; i < 100; i++) s2.step(.1); ok('simpanan jalan', isFinite(s2.S.coins)); ok('ukuran simpanan ' + js.length, js.length < 60000);
   $('sell').click();
-  $('rst').click(); $('rst').click(); ok('mulai ulang', S.stage === 0 && S.cash === 30 && S.racks.length === 1);
+  $('gear').click(); $('rst').click(); $('rst').click(); ok('mulai ulang', S.stage === 0 && S.cash === 30 && S.racks.length === 1);
   for (let i = 0; i < 90; i++) step(1 / 60); console.log(out.join('\n'));
 };

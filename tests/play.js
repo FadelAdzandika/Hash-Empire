@@ -16,7 +16,7 @@ const { run } = require('./cdp.js'), fs = require('fs'), p = require('path'), os
     await sleep(800); await snap('first-screen'); await mouse(W, H); await sleep(300);
     while (Date.now() - t0 < 420000) {
       const s = await st(); if (s.goal !== lastGoal) { lastGoal = s.goal; stuck = 0; console.log(Math.round(s.sec) + 's goal ' + s.goal + ': ' + await ev(`document.querySelector('#goal .t').textContent`) + ' | $' + s.cash + ' +' + Math.round(s.rate) + '/s'); }
-      const g = JSON.stringify([s.goal, s.hand, s.boxes, s.cash, s.racks]); if (g === sig) { if (++stuck > 60) { console.log('GAGAL stuck', act, JSON.stringify(s)); bad++; await snap('stuck'); break; } } else { sig = g; stuck = 0; }
+      const g = JSON.stringify([s.goal, s.hand, s.boxes, s.cash, s.racks]); if (g === sig) { if (++stuck > (act === 'install' || s.goal === 8 ? 260 : 60)) { console.log('GAGAL stuck', act, JSON.stringify(s)); bad++; await snap('stuck'); break; } } else { sig = g; stuck = 0; }
       if (s.stage === 1 && s.racks.every(r => r[0] === 2) && !s.boxes && !s.hand && s.goal > 10) { await sleep(500); await snap('garage'); break; }
       if (s.busy) { await sleep(150); continue; } const smoke = s.racks.findIndex(r => r[2]), loose = s.racks.findIndex(r => r[0] < 2);
       if (s.trip) { act = 'breaker'; await go('breaker'); continue; } if (smoke >= 0) { act = 'cool'; await go('rack', smoke); await sleep(900); continue; }

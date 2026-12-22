@@ -30,8 +30,8 @@
     const tone = ctx.createGain(), tf = ctx.createBiquadFilter(); tf.type = 'lowpass'; tf.frequency.value = 260; tone.gain.value = .02; n2.connect(tf).connect(tone).connect(dry);
     const ease = (p, v, k = .12) => p.setTargetAtTime(v, ctx.currentTime, k);
 
-    const me = {
-      mute: m => ease(master.gain, m ? 0 : .9, .02), room,
+    let off = false, vol = 1; const me = {
+      mute: m => { off = m; ease(master.gain, off ? 0 : .9 * vol, .02); }, volume: v => { vol = v * v; ease(master.gain, off ? 0 : .9 * vol, .02); }, room,
       // near: cards weighted by distance; speed: 0 stopped, 1 normal, 2 overclocked
       bed({ cards, near, pan, speed, place, muffled }) {
         const load = Math.log2(1 + near) * .03 + cards * .0006;

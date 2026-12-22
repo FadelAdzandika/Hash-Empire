@@ -7,7 +7,7 @@ exports.start = async (port = 0) => {
   const db = http.createServer(async (q, s) => { const c = JSON.parse(await body(q)); s.end(JSON.stringify(c.map(x => ({ result: run(x) })))); }); await new Promise(r => db.listen(0, '127.0.0.1', r));
   process.env.KV_REST_API_URL = 'http://127.0.0.1:' + db.address().port; process.env.KV_REST_API_TOKEN = 'local';
   const out = p.join(require('os').tmpdir(), 'he-' + process.pid + '.html'); execFileSync('node', [p.join(D, 'build.js'), out]); const page = fs.readFileSync(out); fs.rmSync(out);
-  const web = http.createServer(async (q, s) => { const m = /^\/api\/(save|load|top|forget)$/.exec(q.url); if (m) { q.body = await body(q); return require('../api/' + m[1] + '.js')(q, s); } if (q.url !== '/') { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'text/html'); s.end(page); });
+  const web = http.createServer(async (q, s) => { const m = /^\/api\/(save|load|top|visit|forget)$/.exec(q.url); if (m) { q.body = await body(q); return require('../api/' + m[1] + '.js')(q, s); } if (q.url.split('?')[0] !== '/') { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'text/html'); s.end(page); });
   await new Promise(r => web.listen(port, '127.0.0.1', r)); return { url: 'http://127.0.0.1:' + web.address().port, kv, z, h, stop() { web.close(); db.close(); web.closeAllConnections(); db.closeAllConnections(); } };
 };
 if (require.main === module) exports.start(+process.argv[2] || 5180).then(s => console.log('Hash Empire on ' + s.url));

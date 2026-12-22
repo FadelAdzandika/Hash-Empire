@@ -22,7 +22,7 @@
         try {
           let r = await post('save', { code: me.code, name: me.name, rev: me.rev, force: !!force, save }, alive);
           if (r.status === 409) { if ((r.save.sec || 0) > (save.sec || 0)) { me.rev = r.rev; keep(); apply(r.save); return set('ok'); } r = await post('save', { code: me.code, name: me.name, rev: r.rev, save }); }
-          if (!r.ok) return set('err'); me.rev = r.rev; st.rank = r.rank || 0; last = s; keep(); set('ok');
+          if (!r.ok) return set('err'); me.rev = r.rev; st.rank = r.rank || 0; st.id = r.id; last = s; keep(); set('ok');
         } catch (e) { set('err'); } finally { busy = false; }
       },
       async use(code) { // continue a game from another device
@@ -31,6 +31,7 @@
       async rename(n) { me.name = n.trim().slice(0, 14); keep(); await api.save(true); await api.top(); },
       async forget() { try { const r = await post('forget', { code: me.code }); if (!r.ok) return false; } catch (e) { return false; } Object.assign(me, { code: '', name: '', rev: 0, off: true }); keep(); st.board = []; st.rank = 0; set('off'); return true; },
       async on() { me.off = false; keep(); st.state = 'wait'; await api.start(); },
+      async visit(id) { if (!web || !me.code) return null; try { const r = await post('visit', { code: me.code, id }); return r.ok ? r.rig : null; } catch (e) { return null; } },
       async top() { if (st.state === 'off') return; try { const r = await post('top', { code: me.code }); if (r.ok) { st.board = r.rows; change(); } } catch (e) {} }
     };
     return api;

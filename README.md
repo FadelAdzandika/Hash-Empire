@@ -19,7 +19,9 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 
 Touch screens get a joystick and drag-to-look, and play in landscape only.
 
-Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players.
+Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players. Any rig on the board can be visited and walked through.
+
+After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
 ## Online saves
 
@@ -28,6 +30,7 @@ The page works on its own. When it is hosted with the `api/` folder and a Redis 
 - The game makes a random 16-character save code. Entering it on another device continues the game there.
 - A player appears on the Top rigs board only after choosing a name.
 - The database holds the save, the chosen name and a hash of the code. No email, no account. "Delete online save" removes all of it.
+- Visitors see the room, name, grade and total earned. They never see cash, coins or the code. The "Copy link" button opens that player's rig directly.
 - Scores come from the player's browser, so a determined cheater can fake one. The server only checks that a save has a valid shape.
 
 ### Deploy on Vercel
@@ -46,6 +49,7 @@ node tests/test-sim.js   # economy simulation
 node tests/flow.js       # full playthrough in headless Chrome
 node tests/ctl.js        # mouse and keyboard controls in headless Chrome
 node tests/phone.js      # landscape layout on emulated phones
+node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the garage
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
