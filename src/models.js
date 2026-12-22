@@ -31,6 +31,7 @@ window.HEModels = {create(T) {
     function cyl(c,x,y,z,r,d,n=12,rx=pi/2,rz=0,r2=r){
       put(new T.CylinderGeometry(r,r2,d,n),c,x,y,z,rx,0,rz);
     }
+    function ball(c,x,y,z,w,h,d,rx=0,rz=0){put(new T.SphereGeometry(1,16,11).scale(w,h,d),c,x,y,z,rx,0,rz)}
     function wire(c,r,points,n=10,s=5){
       put(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new V(...p))),n,r,s,false),c,0,0,0);
     }
@@ -55,7 +56,7 @@ window.HEModels = {create(T) {
       const mesh=add(parent,new T.Mesh(geo(),m),0,0,0,name);
       mesh.castShadow=mesh.receiveShadow=m!==glow; return mesh;
     }
-    return {b,cyl,wire,profile,plate,ring,geo,finish};
+    return {b,cyl,ball,wire,profile,plate,ring,geo,finish};
   }
   function rotor(r,cap,blade){
     const a=batch();
@@ -328,6 +329,36 @@ window.HEModels = {create(T) {
     a.b(orange,0,.405,.145,.128,.039,.012);
     a.finish(g);e.finish(g,glow);return g;
   }
+  // coat: 0 orange tabby, 1 black, 2 grey tabby, 3 white with patches. Faces +z
+  function cat(coat){
+    const g=new T.Group(),[fur,dark,pale]=[[0xe08a3c,0xb8612a,0xf7e3c4],[0x2b2b31,0x1c1c21,0x3c3c44],[0x8b929a,0x5f666e,0xd9dde0],[0xf1ece2,0xd98a45,0xffffff]][coat],eye=[0x3f6b2a,0xe8c23a,0x4d8a3a,0x3a78b8][coat],pink=0xe79a94,
+      up=group(g),body=group(up,0,.165,0),head=group(up,0,.292,.185),legs=[],tail=group(up,0,.2,-.165);
+    const face=(a,x,y,z,shut)=>{
+      a.ball(fur,x,y,z,.081,.071,.07);a.ball(pale,x,y-.022,z+.052,.036,.026,.028);a.ball(pink,x,y-.008,z+.078,.009,.006,.006);
+      for(const s of both){
+        a.cyl(fur,x+s*.047,y+.069,z-.004,.003,.066,5,0,-s*.24,.033);a.cyl(pink,x+s*.046,y+.064,z+.012,.002,.046,5,0,-s*.24,.019);
+        if(shut)a.b(dark,x+s*.034,y+.006,z+.066,.026,.005,.006,s*.18);
+        else{a.ball(eye,x+s*.034,y+.009,z+.056,.0165,.018,.012);a.ball(0x0c0d10,x+s*.034,y+.009,z+.0645,.007,.014,.006);a.ball(0xffffff,x+s*.034+.005,y+.015,z+.069,.004,.004,.003);}
+        for(const k of both)a.b(coat===3?0x9a948a:0xf4f0e6,x+s*.068,y-.02+k*.006,z+.056,.05,.0016,.0016,s*k*.16);
+      }
+      if(coat===0||coat===2)for(const k of [-1,0,1])a.ball(dark,x+k*.02,y+.06,z+.026,.006,.012,.026);
+      if(coat===3)a.ball(dark,x+.036,y+.036,z-.008,.047,.039,.055);
+    };
+    {const a=batch();a.ball(fur,0,0,-.01,.083,.082,.178);a.ball(fur,0,.012,.1,.072,.079,.083);a.ball(pale,0,-.012,.128,.05,.058,.062);a.ball(fur,0,.004,-.108,.084,.082,.088);
+      if(coat===0||coat===2)for(let i=0;i<5;i++)a.ball(dark,0,.016,.07-i*.052,.0795,.0725,.0095);
+      if(coat===3){a.ball(dark,.03,.03,-.07,.064,.06,.075);a.ball(dark,-.035,.034,.05,.048,.05,.05);}
+      a.finish(body,matte);}
+    {const a=batch();a.ball(fur,0,-.052,-.036,.05,.062,.05);face(a,0,0,0,false);a.finish(head,matte);}
+    for(const z of [.095,-.115])for(const s of both){const l=group(up,s*.046,.142,z),a=batch();a.ball(fur,0,-.05,0,.027,.082,.031);a.ball(coat===1?fur:pale,0,-.126,.012,.026,.017,.036);a.finish(l,matte);legs.push(l);}
+    {const a=batch();a.wire(fur,.0175,[[0,-.01,.02],[0,.02,-.06],[0,.09,-.11],[0,.19,-.12],[0,.25,-.09]],16,8);a.ball(coat===1?fur:coat===3?dark:dark,0,.25,-.09,.019,.024,.019);a.finish(tail,matte);}
+    const nap=group(g),n=batch(); // curled up asleep
+    n.ball(fur,0,.078,0,.178,.082,.142);n.ball(fur,-.075,.088,-.02,.1,.083,.104);
+    if(coat===0||coat===2)for(let i=0;i<5;i++)n.ball(dark,-.12+i*.052,.084,-.012,.0085,.081,.118+.018*Math.sin(i*.8));
+    if(coat===3)n.ball(dark,-.055,.1,-.03,.085,.071,.09);
+    n.wire(fur,.021,[[-.15,.04,-.03],[-.16,.035,.09],[-.06,.032,.155],[.05,.03,.17],[.13,.03,.14]],20,8);n.ball(coat===1?fur:dark,.135,.03,.137,.024,.021,.021);
+    face(n,.106,.082,.072,true);n.finish(nap,matte);nap.visible=false;
+    Object.assign(g.userData,{up,body,head,legs,tail,nap});return g;
+  }
   function coin(){
     const g=new T.Group(),a=batch();
     a.cyl(brass,0,0,0,.08,.026,32);
@@ -385,7 +416,7 @@ window.HEModels = {create(T) {
     a.finish(h);glove(h,1,.076,-.033,.037,true);
     g.userData.nozzle=h.localToWorld(new V(0,.183,-.162));return g;
   }
-  return {rack,cardParts,box,breaker,desk,cooler,robot,held,spray,coin};
+  return {rack,cardParts,cat,box,breaker,desk,cooler,robot,held,spray,coin};
 }};
 })();
 

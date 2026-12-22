@@ -59,6 +59,8 @@
       coins(n) { for (let i = 0; i < Math.min(14, n); i++) hit(r(2300, 4300), COIN, r(.02, .05), i * r(.024, .046) + (i > 5 ? .04 : 0), r(-.3, .3)); air({ f: 300, d: .09, v: .14, type: 'lowpass' }); },
       trip() { air({ f: 1900, q: 1.2, d: .03, v: .8 }); hit(130, STEEL, .38); me.thud(.8, .01); glide(220, 34, 1.5, .09, .03, 'triangle'); },
       reset() { hit(155, STEEL, .3); air({ f: 1500, q: 1.3, d: .025, v: .6 }); me.thud(.45, .02); glide(42, 118, .8, .05, .1, 'triangle'); },
+      purr() { for (let i = 0; i < 26; i++) air({ f: i % 2 ? 150 : 120, type: 'lowpass', d: .035, a: .012, v: .5 * Math.sin((i + 1) / 27 * Math.PI), t: i * .042 }); },
+      meow() { glide(560, 880, .13, .035, 0, 'triangle'); glide(880, 520, .26, .035, .12, 'triangle'); air({ f: 1600, to: 1100, q: 3, d: .3, a: .05, v: .05 }); },
       alarm() { for (let i = 0; i < 2; i++) { air({ f: 3100, q: 9, d: .07, v: .3, t: i * .16 }); hit(1040, [[1, 1, .09], [2, .3, .06]], .07, i * .16); } for (let i = 0; i < 6; i++) air({ f: r(2500, 6000), d: r(.008, .02), v: r(.06, .16), t: .3 + R() * .5 }); },
       spray(d) { air({ f: 5200, q: .5, a: .03, d, v: .2 }); air({ f: 1300, q: .6, a: .05, d, v: .05 }); },
       hiss() { air({ f: 3800, to: 900, q: .5, d: .5, v: .1 }); },

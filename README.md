@@ -29,6 +29,10 @@ Mystery boxes can hold special cards with twice the output. There are four sets 
 
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
+The cat that moves in after the second rack can be petted, and brings a present once a day. Its name is set in Save.
+
+After $5 million in one city the company can be sold in BigSpace. Everything restarts in a new city with other views and colours, and each star earned adds 50% output for good. The album, the cat and the place on the board stay.
+
 ## Online saves
 
 The page works on its own. When it is hosted with the `api/` folder and a Redis database, it also saves online:
@@ -57,6 +61,7 @@ node tests/ctl.js        # mouse and keyboard controls in headless Chrome
 node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the loft
+node tests/city.js       # selling the company and moving to a new city
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
 ```
@@ -68,7 +73,8 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/sim.js` | Economy and rules, no graphics |
 | `src/game.js` | Rendering, controls, HUD, in-game computer |
 | `src/world.js` | Rooms, lighting, textures |
-| `src/models.js` | Racks, cards, props |
+| `src/cities.js` | Views and colours of the cities |
+| `src/models.js` | Racks, cards, cat, props |
 | `src/layout.js` | Room sizes and object positions |
 | `src/sound.js` | Synthesized sound |
 | `src/clutter.js` | Cables, boxes, mugs and notes that grow with the rig |

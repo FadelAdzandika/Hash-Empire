@@ -655,9 +655,10 @@
       },
 
       // Night / dusk city skyline outside windows
-      skyline(kind) {
-        return get('skyline_' + kind, () => {
-          const noon = kind === 'dayA' || kind === 'dayB'; if (noon) kind = kind === 'dayA' ? 'dusk' : 'night';
+      skyline(kind, city) {
+        return get('skyline_' + kind + (city || 0), () => {
+          const noon = kind === 'dayA' || kind === 'dayB';
+          if (city) { const c = makeCanvas(512, 256); window.HECity.paint(c.getContext('2d'), city, makeRng(610 + city), noon); return wrapTex(c, 1, 1); } if (noon) kind = kind === 'dayA' ? 'dusk' : 'night';
           const rng = makeRng(kind === 'dusk' ? 601 : 602);
           const c = makeCanvas(512, 256);
           const g = c.getContext('2d');
@@ -1206,9 +1207,9 @@
       }
 
       // Daytime sky fades in over the night sky on the same plane
-      let daySky = null;
+      let daySky = null, city = 0, snow = null;
       function dayMat(kind) {
-        if (!daySky) daySky = new THREE.MeshBasicMaterial({ map: textures.skyline(kind), transparent: true, opacity: 0, depthWrite: false });
+        if (!daySky) daySky = new THREE.MeshBasicMaterial({ map: textures.skyline(kind, city), transparent: true, opacity: 0, depthWrite: false });
         return daySky;
       }
       const cSun = new THREE.Color(0xfff4e2), cDawn = new THREE.Color(0xffb27a), cDay = new THREE.Color(), cOut = new THREE.Color(0x8b9486);
@@ -1329,7 +1330,7 @@
         b.sphere('matte', 0.048, 8, 6, -W + 0.06, winY0 + 0.15, winZ0 + 0.23, 0x62a460);
 
         // Exterior Dusk Skyline Box (real parallax behind window!)
-        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('dusk') });
+        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('dusk', city) });
         for (const m of [skyMat, dayMat('dayA')]) addTexturedPlane(root, 3.6, 2.3, m, -W - 1.45, wcy + 0.1, wcz, 0, Math.PI / 2, 0, false);
         // Side enclosures for exterior diorama (strictly outside x = -W so they never poke into room)
         const darkOutMat = new THREE.MeshBasicMaterial({ color: 0x131b2c });
@@ -1649,7 +1650,7 @@
         for (const [x0, x1] of [[-W, -5.45], [-2.45, -1.5], [1.5, 2.45], [5.45, W]]) panel(root, wallMat, x1 - x0, wy1 - wy0, (x0 + x1) / 2, (wy0 + wy1) / 2, -D, 0, T, x0 + W, wy0);
 
         // City outside, two layers so the day can fade in; three tiles, the middle one mirrored
-        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night') });
+        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night', city) });
         for (const m of [skyMat, dayMat('dayB')]) for (let k = -1; k < 2; k++) {
           const o = addTexturedPlane(root, 9, 4.6, m, k * 9, 2.55, -D - 2.2 + (m === skyMat ? 0 : 0.01), 0, 0, 0, false);
           if (!k) { const u = o.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
@@ -1923,7 +1924,7 @@
         // Left (-x) and Right (+x) walls split around high clerestory skyline windows:
         // z in [-6.6, 6.6], y in [4.75, 6.15]
         const wZ = 6.6, wY0 = 4.75, wY1 = 6.15;
-        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night') });
+        const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night', city) });
         const darkOutMat = new THREE.MeshBasicMaterial({ color: 0x070d18 });
 
         for (const side of [-1, 1]) {
@@ -2269,8 +2270,8 @@
       const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
       return {
-        stage(index) {
-          clearRoom();
+        stage(index, where) {
+          city = where || 0; snow = null; clearRoom();
           if (daySky) { daySky.dispose(); daySky = null; }
           const layouts = window.HELayout;
           if (!layouts || !layouts.length) throw new Error('window.HELayout not loaded');
@@ -2285,6 +2286,15 @@
           if (idx === 0) currentCtrl = buildKamar(root, L);
           else if (idx === 1) currentCtrl = buildGarasi(root, L);
           else currentCtrl = buildGudang(root, L);
+
+          const look = window.HECity.CITY[city];
+          if (look.tint) { const t = look.tint[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor()], seen = new Set(); root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? t.wall : floors.includes(m.map) ? t.floor : null; if (!k) return; seen.add(m); m.color.setRGB(m.color.r * k[0], m.color.g * k[1], m.color.b * k[2]); }); }
+          if (look.snow) { // flakes between the glass and the view
+            const n = idx === 2 ? 260 : 170, p = new Float32Array(n * 3), spot = (i) => { const u = Math.random(), v = Math.random(); if (idx === 0) { p[i] = -L.x - 0.2 - u * 1.1; p[i + 2] = 0.4 + v * 2.4; } else if (idx === 1) { p[i] = (u * 2 - 1) * L.x; p[i + 2] = -L.z - 0.3 - v * 1.7; } else { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.3 + u * 1.3); p[i + 2] = (v * 2 - 1) * 6.6; } }, lo = [0.8, 0.7, 4.5][idx], hi = [2.5, 4.3, 6.4][idx];
+            for (let i = 0; i < n * 3; i += 3) { spot(i); p[i + 1] = lo + Math.random() * (hi - lo); }
+            const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: textures.dot(), color: 0xf4f9ff, size: idx ? 0.06 : 0.035, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); pts.frustumCulled = false; root.add(pts);
+            snow = (time, dt) => { for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.35 + (i % 7) * 0.05); p[i] += Math.sin(time + i) * dt * 0.08; if (p[i + 1] < lo) { spot(i); p[i + 1] = hi; } } geo.attributes.position.needsUpdate = true; };
+          }
 
           // Apply initial default normal lighting immediately
           this.update(0, 0.016, { power: 1, heat: 0, moon: 0, hue: '#38bdf8', load: 0.35 });
@@ -2304,6 +2314,7 @@
 
           const day = clamp01(s.day || 0), low = 1 - Math.abs(day * 2 - 1);
           cDay.copy(cSun).lerp(cDawn, low * 0.8);
+          if (snow) snow(time || 0, cleanDt);
           currentCtrl.update(time || 0, cleanDt, { power, heat, moon, load, hue, day });
           if (daySky) { daySky.opacity = day; daySky.color.setRGB(1, 1, 1).lerp(cDawn, low * 0.55); }
           if (!currentRoot.userData.hemi) currentRoot.traverse((o) => { if (o.isHemisphereLight) currentRoot.userData.hemi = o; });
