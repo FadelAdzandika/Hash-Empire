@@ -66,11 +66,11 @@ window.HEModels = {create(T) {
     return a.geo();
   }
   function cardParts(t,gold=false){
-    const key=t+(gold?10:0);
+    const v=+gold,sp=v>1?window.HESim.special(v-1):null,key='card'+t+'-'+v;gold=v===1;
     if(cache.has(key))return cache.get(key);
     const a=batch(),l=batch(),n=t===1?1:t<4?2:3,r=[0,.088,.084,.09,.060,.061][t],
-      shell=gold?0xedae37:[0,0x746b57,0x385370,0x922f20,0x49344e,0xc2d9db][t],
-      trim=gold?0xffe598:[0,0xaca28d,0x93aebe,0xf37b37,0xd68dbd,0xf0ffff][t], pivots=[];
+      shell=sp?sp.shell:gold?0xedae37:[0,0x746b57,0x385370,0x922f20,0x49344e,0xc2d9db][t],
+      trim=sp?sp.trim:gold?0xffe598:[0,0xaca28d,0x93aebe,0xf37b37,0xd68dbd,0xf0ffff][t], pivots=[];
     a.b(t===1?0x355738:black,0,0,-.041,.408,.213,.012);
     a.b(brass,-.032,-.112,-.041,.237,.016,.006);
     a.b(grey,-.205,0,-.003,.01,.224,.091);
@@ -107,6 +107,7 @@ window.HEModels = {create(T) {
         if(t===2)a.b(trim,s*.191,0,.032,.009,.118,.009);
       }
     }
+    if(sp){l.b(white,0,.112,.01,.37,.006,.02);l.b(white,.198,0,.012,.006,.17,.02);}
     for(const s of both)for(const j of both)a.cyl(grey,s*.185,j*.067,.034,.004,.004,6);
     const parts={body:{geometry:a.geo(),material:metal},led:{geometry:l.geo()},fan:{geometry:rotor(r,trim,t===1?0x766e5a:t===5?0x537b8e:0x53616d),material:metal},pivots};
     cache.set(key,parts);return parts;
@@ -366,7 +367,7 @@ window.HEModels = {create(T) {
     const g=new T.Group(),h=group(g,0,-.312,-.75),p=cardParts(t,gold);
     h.rotation.x=-.19;
     add(h,new T.Mesh(p.body.geometry,p.body.material));
-    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:colors[gold?6:t],toneMapped:false})));
+    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:+gold>1?window.HESim.special(gold-1).led:colors[gold?6:t],toneMapped:false})));
     for(const v of p.pivots)add(h,new T.Mesh(p.fan.geometry,p.fan.material),v.x,v.y,v.z);
     for(const s of both)glove(h,s,s*.237,-.111,.022);
     return g;

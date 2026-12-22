@@ -23,6 +23,10 @@ Every rack needs a power cable and a network cable before it mines. RigTest on t
 
 There are four coins to mine, picked in HashMarket. Each has its own price and power cost, so at any moment some pay well and some lose money. An hour in the game takes 15 seconds. The power bill is paid every hour and costs half at the weekend, and HashMarket keeps the totals for today and yesterday.
 
+Shortly before a price moves there is often a story about it. Coin Ledger is usually right, Night Owl Forum about half the time. HashMarket keeps the last stories and shows which came true.
+
+Mystery boxes can hold special cards with twice the output. There are four sets of four, and the set in the boxes changes every game day. Each full set in the Album gives a lasting bonus, even after the cards are replaced: better sale prices, lower power use, more output or a slower overclock. All 16 add another 25% output.
+
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
 ## Online saves

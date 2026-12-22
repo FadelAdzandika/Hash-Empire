@@ -32,6 +32,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pick i { width: 19px; height: 19px; border-radius: 3px; background: #30363b; color: #cfd3d6; font: 600 13px/19px var(--num); text-align: center; }
 #pick b { font-weight: 600; }
 #pick .on b { color: var(--gold); }
+#pick em { font: 13px var(--ui); color: var(--gold); }
 #pick span { margin-left: auto; font: 600 15px var(--num); font-variant-numeric: tabular-nums; }
 #price { margin-left: 5px; color: var(--dim); }
 #price.up { color: var(--up); }
@@ -230,7 +231,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 /* layar utama komputer */
 #pc[data-on=home] .page { display: grid; color: #fff; }
 #pc .home { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; width: 100%; padding: 26px 30px; }
-#pc .apps { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 146px)); gap: 10px; }
+#pc .apps { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0, 146px)); gap: 10px; }
 #pc .apps button { display: grid; justify-items: center; align-content: start; min-height: 128px; border: 0; border-radius: 8px; padding: 10px 8px; background: rgba(18, 22, 25, .74); text-align: center; color: #fff; }
 #pc .apps button:hover { background: rgba(52, 62, 68, .92); }
 #pc .apps .im { position: relative; }
@@ -330,14 +331,55 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .acc input:focus { outline: 2px solid #6aa9ea; outline-offset: 0; border-color: #6aa9ea; }
 #pc .del { margin-top: 26px; padding: 0; border: 0; background: none; color: #ff9c8a !important; font-size: 14px !important; text-decoration: underline; }
 
+/* album */
+#pc .alb { padding: 18px 22px 24px; }
+#pc .alb .hd { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#pc .alb .sub { color: #cfd3d6; }
+#pc .alb .hd .go { height: 38px; padding: 0 14px; flex: none; }
+#pc .sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px; margin-top: 16px; }
+#pc .sets section { padding: 12px 14px 14px; border-radius: 8px; background: #242b30; }
+#pc .sets .sh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+#pc .sets .sh b { font-size: 17px; font-weight: 600; }
+#pc .sets .sh span { font: 600 14px var(--num); color: #a5abaf; }
+#pc .sets .now .sh span { color: var(--gold); }
+#pc .sets p { margin: 1px 0 10px; font-size: 13.5px; color: #a5abaf; }
+#pc .sets .done p, #pc .sets .done .sh span { color: #5cc998; }
+#pc .cs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#pc .cs figure { margin: 0; padding: 8px 4px 7px; border-radius: 6px; background: #1d2327; text-align: center; }
+#pc .cs img { display: block; width: 100%; height: 82px; object-fit: contain; filter: brightness(0) invert(.3); }
+#pc .cs figcaption { margin-top: 5px; font-size: 13px; color: #858e94; }
+#pc .cs .got { background: radial-gradient(70% 80% at 50% 40%, #46525a, #2b3439); }
+#pc .cs .got img { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .45)); }
+#pc .cs .got figcaption { color: #f1eee8; }
+/* berita koin */
+#pc .trade .tip.hot { color: var(--gold); }
+#pc .low, #pc .nws { display: none; }
+@media (min-height: 640px) {
+  #pc .low { display: grid; min-height: 150px; margin-top: 10px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 262px; gap: 10px; }
+  #pc .low .bigc { margin: 0; }
+  #pc .nws { display: block; overflow: hidden; padding: 12px 14px; border-radius: 8px; background: #14181b; }
+  #pc .trade .tip { display: none; }
+}
+#pc .nws h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+#pc .nws p { margin: 6px 0; font-size: 13.5px; line-height: 1.4; color: #a5abaf; }
+#pc .nws div { padding: 7px 0; border-top: 1px solid #2b3135; font-size: 13px; line-height: 1.3; }
+#pc .nws h3 + div { border: 0; }
+#pc .nws b { display: block; font-weight: 600; color: #cfd3d6; }
+#pc .nws .wait b { color: #f1eee8; font-size: 14px; }
+#pc .nws span { color: #a5abaf; }
+#pc .nws i { display: block; font-style: normal; font-weight: 600; color: var(--gold); }
+#pc .nws .yes i { color: #5cc998; }
+#pc .nws .no i { color: #f0806c; }
+
 #stick.off { visibility: hidden; }
-@container (max-width: 1080px) {
+@container (max-width: 1160px) {
   #pc .tabs button { padding: 0 8px; }
   #pc .tabs button:not(.on) .tt { display: none; }
 }
 /* sempit: panel kecil dan HP */
 @container (max-width: 900px) {
   #wallet { left: 12px; bottom: 12px; width: 264px; }
+  #msg { left: 288px; right: 12px; bottom: 64px; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   #cash { font-size: 27px; }
   #acts { bottom: 12px; right: 12px; }
   #goal { width: 272px; right: 12px; padding: 11px 11px 9px; }
@@ -355,8 +397,18 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .bar { display: none; }
   #pc .grid { grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); }
   #pc .home { padding: 18px 16px; }
-  #pc .apps { grid-template-columns: repeat(3, minmax(0, 134px)); }
-  #pc .wid { width: 222px; }
+  #pc .low { grid-template-columns: minmax(0, 1fr); }
+  #pc .nws { display: none; }
+  #pc .trade .tip { display: block; }
+  #pc .alb { padding: 14px 16px 18px; }
+  #pc .sets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  #pc .sets section { padding: 10px; }
+  #pc .cs { gap: 5px; }
+  #pc .cs img { height: 50px; }
+  #pc .cs figcaption { font-size: 12px; line-height: 1.2; }
+  #pc .home { gap: 16px; }
+  #pc .apps { flex: 1; grid-template-columns: repeat(4, minmax(0, 118px)); gap: 7px; }
+  #pc .wid { width: 206px; }
   #pc .store { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #pc .store nav { display: flex; z-index: 2; margin: 0 -20px; padding: 0 12px; background: #1a1f23; border-bottom: 1px solid #323b41; overflow-x: auto; scrollbar-width: none; }
   #pc .store nav button { border-left: 0; border-bottom: 3px solid transparent; padding: 9px 10px 7px; }
@@ -370,7 +422,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #acts { left: 12px; }
   #acts button { flex: 1; }
   #keys { left: 50%; right: auto; transform: translateX(-50%); gap: 10px; font-size: 13px; bottom: 200px; }
-  #msg { bottom: 200px; }
+  #msg { left: 12px; bottom: 200px; }
   #msg { font-size: 16px; }
   #acts button { padding: 0 11px; font-size: 14px; }
   #pc .tabs { padding: 0 4px; }
@@ -420,7 +472,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #sys button { width: 42px; height: 40px; }
   #rank { left: 278px; top: 12px; transform: none; }
   #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
-  #msg { bottom: 72px; max-width: 46%; font-size: 16px; }
+  #msg { bottom: 78px; font-size: 16px; }
   #pc .tabs .x::after { content: none; }
 }
 @media (pointer: coarse) and (orientation: portrait) { #turn { display: grid; } }
