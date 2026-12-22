@@ -1,19 +1,22 @@
 // Denah bersama Hash Empire. Satuan meter, y ke atas. `ry` = rotasi y; ry 0 berarti depan menghadap +z.
+// `solid` = perabot tetap ruangan: [x, z, setengah lebar, setengah dalam].
 // Rak: lebar 1.5, dalam 0.6, tinggi 2.1.
 (() => {
   const P = Math.PI, row = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   window.HELayout = [
-    { id: 'kamar', name: 'Bedroom', x: 3.4, z: 2.6, h: 2.7,
+    { id: 'kamar', name: 'Garage', x: 3.4, z: 2.6, h: 2.7,
       racks: row(4, i => ({ x: -2.4 + i * 1.6, z: -2.2, ry: 0 })),
       desk: { x: 2.95, z: 0.7, ry: -P / 2 }, breaker: { x: -3.38, y: 1.5, z: 0.2, ry: P / 2 },
-      delivery: { x: -1.7, z: 1.5 }, door: { wall: '+z', x: -1.7, w: 1.0, h: 2.1 },
-      ac: { x: 1.6, y: 2.3, z: -2.58, ry: 0 }, spawn: { x: 0.3, z: 1.9, ry: 0 } },
-    { id: 'garasi', name: 'Garage', x: 6, z: 4, h: 3.4,
+      delivery: { x: -1.7, z: 1.5 }, door: { wall: '+z', x: -1.7, w: 2.1, h: 2.1 },
+      ac: { x: 1.6, y: 2.3, z: -2.58, ry: 0 }, spawn: { x: 0.3, z: 1.9, ry: 0 },
+      solid: [[2.32, 2.32, 1.02, 0.25], [3.2, -0.86, 0.19, 0.46], [-3.18, 1.62, 0.22, 0.37], [3.12, 1.74, 0.18, 0.18]] },
+    { id: 'garasi', name: 'Loft', x: 6, z: 4, h: 4.4,
       racks: [...row(5, i => ({ x: -4 + i * 2, z: -3.6, ry: 0 })),
         ...row(2, i => ({ x: -5.6, z: -1.5 + i * 2, ry: P / 2 })), ...row(3, i => ({ x: 5.6, z: -1.6 + i * 1.8, ry: -P / 2 }))],
       desk: { x: 2.4, z: 3.5, ry: P }, breaker: { x: -5.98, y: 1.5, z: 2.5, ry: P / 2 },
       delivery: { x: -2.4, z: 2.4 }, door: { wall: '+z', x: -2.4, w: 3.2, h: 2.5 },
-      ac: { x: 0, y: 2.9, z: -3.98, ry: 0 }, spawn: { x: 0.2, z: 3.0, ry: 0 } },
+      ac: { x: 5.98, y: 3.5, z: 0.2, ry: -P / 2 }, spawn: { x: 0.2, z: 3.0, ry: 0 },
+      solid: [[4.78, 3.62, 1.0, 0.31], [-5.22, 3.44, 0.48, 0.42], [-4.42, 3.62, 0.18, 0.18]] },
     { id: 'gudang', name: 'Data hall', x: 12, z: 8, h: 7,
       racks: [...row(7, i => ({ x: -2.7, z: -6.8 + i * 1.7, ry: P / 2 })), ...row(7, i => ({ x: 2.7, z: -6.8 + i * 1.7, ry: -P / 2 })),
         ...row(5, i => ({ x: -11.5, z: -6.2 + i * 2.2, ry: P / 2 })), ...row(5, i => ({ x: 11.5, z: -6.2 + i * 2.2, ry: -P / 2 }))],

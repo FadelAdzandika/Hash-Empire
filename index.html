@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hash Empire</title>
-<meta name="description" content="Build a mining rig by hand, plug it in, and grow it from a bedroom to a data hall. Free, plays in the browser."><meta property="og:title" content="Hash Empire"><meta property="og:description" content="Build a mining rig by hand, plug it in, and grow it from a bedroom to a data hall. Free, plays in the browser."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f2bd3d'/%3E%3Cpath d='M10 8h4v6h4V8h4v16h-4v-6h-4v6h-4z' fill='%231d1604'/%3E%3C/svg%3E">
+<meta name="description" content="Build a mining rig by hand, plug it in, and grow it from a garage to a data hall. Free, plays in the browser."><meta property="og:title" content="Hash Empire"><meta property="og:description" content="Build a mining rig by hand, plug it in, and grow it from a garage to a data hall. Free, plays in the browser."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f2bd3d'/%3E%3Cpath d='M10 8h4v6h4V8h4v16h-4v-6h-4v6h-4z' fill='%231d1604'/%3E%3C/svg%3E">
 <style>
 /* Hash Empire. Satu bilah instrumen di atas, sisanya untuk ruangannya. Emas hanya untuk uang. */
 :root { --plate: #15181b; --line: #30363b; --ink: #f1eee8; --dim: #a5abaf; --gold: #f2bd3d; --up: #5cc998; --down: #f0806c;
@@ -19,6 +19,9 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #wallet { position: absolute; left: 16px; bottom: 16px; z-index: 10; width: 276px; font-family: var(--num); font-variant-numeric: tabular-nums; }
 #wallet .money { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .75); }
 #cash { font-size: 30px; font-weight: 700; line-height: 1; }
+#cash { position: relative; }
+#cash.bill::after { content: attr(data-b); position: absolute; left: 0; bottom: 100%; font-size: 16px; color: #ff9c8a; opacity: 0; animation: bill 1.5s ease-out; }
+@keyframes bill { 0% { opacity: 0; transform: translateY(8px); } 20%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 #rate { font-size: 15px; font-weight: 600; color: #7be0b3; }
 #rate.off { color: #ff9c8a; }
 .plate { padding: 8px 10px 10px 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); }
@@ -47,6 +50,9 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #sys svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #rank { position: absolute; left: 50%; top: 12px; z-index: 9; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); font-size: 14px; white-space: nowrap; pointer-events: none; }
 #rank b { font: 700 19px var(--num); color: var(--gold); }
+#rank .d, #rank .ck { font-family: var(--num); }
+#rank .ck { min-width: 40px; }
+#rank b:empty { display: none; }
 #rank .n { font-family: var(--num); color: var(--dim); }
 
 /* catatan tugas dari kertas, ditempel selotip */
@@ -136,21 +142,31 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .ba { font-size: 15px; color: #565e64; }
 #pc .ba strong { color: #1d2023; font-weight: 600; font-size: 15px; }
 /* PasarKoin: bursa */
-#pc[data-on=koin] .page { background: #121619; color: #e7eaec; overflow: hidden; }
-#pc .trade { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 232px; }
-#pc .trade .l { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px 0 10px 18px; }
-#pc .trade .hp { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: #a5abaf; }
-#pc .trade .big { font: 600 36px var(--num); font-variant-numeric: tabular-nums; }
-#pc .trade .cv { position: relative; flex: 1; min-height: 120px; margin-top: 8px; }
-#pc .trade canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#pc[data-on=koin] .page { background: #121619; color: #e7eaec; }
+#pc .trade { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 232px; }
+#pc .trade .l { display: grid; grid-template-rows: auto auto repeat(4, minmax(54px, 1fr)); max-height: 600px; min-width: 0; padding: 14px 18px 8px; }
+#pc .trade .hp { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; font-size: 13.5px; color: #a5abaf; }
+#pc .trade .hp b { font: 600 17px var(--num); color: #e7eaec; }
+#pc .cn { display: grid; grid-template-columns: minmax(150px, 1.25fr) minmax(70px, 1fr) 74px 84px 78px; align-items: center; column-gap: 14px; border-top: 1px solid #2b3135; }
+#pc .cn.th { border: 0; padding: 4px 0 6px; font-size: 13px; color: #a5abaf; }
+#pc .cn b { display: block; font-size: 15px; font-weight: 600; }
+#pc .cn div span { font-size: 13px; color: #a5abaf; }
+#pc .cn.on b { color: var(--gold); }
+#pc .cn canvas { width: 100%; height: 44px; display: block; }
+#pc .cn .p, #pc .cn .h { font-size: 15px; font-weight: 600; text-align: right; }
+#pc .cn.th span:nth-child(3), #pc .cn.th span:nth-child(4) { text-align: right; }
+#pc .cn .go { height: 32px; min-width: 0; padding: 0; background: #2f373c; color: #e7eaec; }
+#pc .cn .go:disabled { background: none; color: var(--gold); font-weight: 600; }
+#pc .trade .pos { color: var(--up); }
+#pc .trade .neg { color: var(--down); }
 #pc .trade .side { display: flex; flex-direction: column; padding: 18px; border-left: 1px solid #2b3135; }
 #pc .trade dl { margin: 0; font-size: 14px; }
-#pc .trade dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #2b3135; }
+#pc .trade dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #2b3135; }
 #pc .trade dt { color: #a5abaf; }
 #pc .trade dd { margin: 0; font: 600 16px var(--num); }
-#pc .trade .tip { margin: 14px 0; font-size: 14px; line-height: 1.4; min-height: 40px; }
-#pc .trade .go { height: 46px; font-size: 16px; background: var(--gold); color: #1d1604; }
-#pc .trade .go:disabled { background: #2b3135; color: #a5abaf; }
+#pc .trade .tip { margin: 12px 0; font-size: 13.5px; line-height: 1.4; min-height: 38px; color: #cfd3d6; }
+#pc .trade .sel { height: 42px; margin-top: auto; font-size: 16px; background: var(--gold); color: #1d1604; }
+#pc .trade .sel:disabled { background: #2b3135; color: #a5abaf; }
 /* BigSpace: tur ruangan */
 #pc[data-on=pindah] { --c: #2c6a48; }
 #pc[data-on=pindah] .page { display: flex; flex-direction: column; overflow: hidden; }
@@ -173,6 +189,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .home { width: min(100%, 780px); margin: auto; padding: 24px 20px; }
 #pc .info { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
 #pc .ck { font: 600 42px/1 var(--num); font-variant-numeric: tabular-nums; }
+#pc .dt { margin-top: 4px; font-size: 13.5px; color: #b9c0c4; white-space: nowrap; }
 #pc .nxt { padding-left: 22px; border-left: 1px solid #3b454b; }
 #pc .nxt b { display: block; font-size: 16px; font-weight: 600; }
 #pc .nxt p { margin: 1px 0 0; font-size: 13.5px; color: #b9c0c4; }
@@ -267,6 +284,12 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #goal .t { font-size: 14px; }
   #rank { left: 126px; transform: none; }
   #keys { left: auto; right: 12px; bottom: 60px; transform: none; gap: 13px; padding: 0 12px; }
+  #pc .trade { grid-template-columns: minmax(0, 1fr) 196px; }
+  #pc .trade .l { padding: 12px 14px 6px; }
+  #pc .trade .side { padding: 12px 14px; }
+  #pc .cn { grid-template-columns: minmax(118px, 1.5fr) minmax(40px, .8fr) 58px 74px 62px; column-gap: 10px; }
+  #pc .cn canvas { height: 32px; }
+  #pc .cn div span { display: block; line-height: 1.25; }
   #pc .store { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #pc .store nav { display: flex; z-index: 2; margin: 0 -20px; padding: 0 12px; background: #fff; border-bottom: 1px solid #dcdfe1; overflow-x: auto; scrollbar-width: none; }
   #pc .store nav button { border-left: 0; border-bottom: 3px solid transparent; padding: 9px 10px 7px; }
@@ -278,7 +301,6 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 }
 @container (max-width: 640px) {
   #full { display: none !important; }
-  #rank .p { display: none; }
   #rank { left: 92px; }
   #goal { top: 60px; width: auto; left: 12px; }
   #wallet { bottom: 64px; }
@@ -305,6 +327,8 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 
   #pc .item .pr { grid-row: 1; grid-column: 3; }
   #pc .trade { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  #pc .cn { grid-template-columns: minmax(0, 1fr) 70px 84px 70px; }
+  #pc .cn canvas, #pc .cn.th span:nth-child(2) { display: none; }
   #pc .trade .l { padding: 10px 12px; }
   #pc .trade .side { border: 0; padding: 0 12px 12px; }
   #pc .trade .tip { margin: 8px 0; min-height: 0; }
@@ -333,7 +357,6 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #sys { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); }
   #sys button { width: 42px; height: 40px; }
   #rank { left: 278px; top: 12px; transform: none; }
-  #rank .p { display: none; }
   #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
   #msg { bottom: 72px; max-width: 46%; font-size: 16px; }
   #pc .tabs .x::after { content: none; }
@@ -354,6 +377,11 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .let { font-size: 88px; }
   #pc .row { min-height: 42px; }
 }
+@media (pointer: coarse) and (max-width: 720px) {
+  #rank { padding: 0 9px; gap: 8px; font-size: 13px; }
+  #rank .n, #rank b { display: none; }
+  #goal { width: 246px; }
+}
 
 </style></head><body>
 <div id="app"></div>
@@ -369,21 +397,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script>
 <script>
 // Denah bersama Hash Empire. Satuan meter, y ke atas. `ry` = rotasi y; ry 0 berarti depan menghadap +z.
+// `solid` = perabot tetap ruangan: [x, z, setengah lebar, setengah dalam].
 // Rak: lebar 1.5, dalam 0.6, tinggi 2.1.
 (() => {
   const P = Math.PI, row = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   window.HELayout = [
-    { id: 'kamar', name: 'Bedroom', x: 3.4, z: 2.6, h: 2.7,
+    { id: 'kamar', name: 'Garage', x: 3.4, z: 2.6, h: 2.7,
       racks: row(4, i => ({ x: -2.4 + i * 1.6, z: -2.2, ry: 0 })),
       desk: { x: 2.95, z: 0.7, ry: -P / 2 }, breaker: { x: -3.38, y: 1.5, z: 0.2, ry: P / 2 },
-      delivery: { x: -1.7, z: 1.5 }, door: { wall: '+z', x: -1.7, w: 1.0, h: 2.1 },
-      ac: { x: 1.6, y: 2.3, z: -2.58, ry: 0 }, spawn: { x: 0.3, z: 1.9, ry: 0 } },
-    { id: 'garasi', name: 'Garage', x: 6, z: 4, h: 3.4,
+      delivery: { x: -1.7, z: 1.5 }, door: { wall: '+z', x: -1.7, w: 2.1, h: 2.1 },
+      ac: { x: 1.6, y: 2.3, z: -2.58, ry: 0 }, spawn: { x: 0.3, z: 1.9, ry: 0 },
+      solid: [[2.32, 2.32, 1.02, 0.25], [3.2, -0.86, 0.19, 0.46], [-3.18, 1.62, 0.22, 0.37], [3.12, 1.74, 0.18, 0.18]] },
+    { id: 'garasi', name: 'Loft', x: 6, z: 4, h: 4.4,
       racks: [...row(5, i => ({ x: -4 + i * 2, z: -3.6, ry: 0 })),
         ...row(2, i => ({ x: -5.6, z: -1.5 + i * 2, ry: P / 2 })), ...row(3, i => ({ x: 5.6, z: -1.6 + i * 1.8, ry: -P / 2 }))],
       desk: { x: 2.4, z: 3.5, ry: P }, breaker: { x: -5.98, y: 1.5, z: 2.5, ry: P / 2 },
       delivery: { x: -2.4, z: 2.4 }, door: { wall: '+z', x: -2.4, w: 3.2, h: 2.5 },
-      ac: { x: 0, y: 2.9, z: -3.98, ry: 0 }, spawn: { x: 0.2, z: 3.0, ry: 0 } },
+      ac: { x: 5.98, y: 3.5, z: 0.2, ry: -P / 2 }, spawn: { x: 0.2, z: 3.0, ry: 0 },
+      solid: [[4.78, 3.62, 1.0, 0.31], [-5.22, 3.44, 0.48, 0.42], [-4.42, 3.62, 0.18, 0.18]] },
     { id: 'gudang', name: 'Data hall', x: 12, z: 8, h: 7,
       racks: [...row(7, i => ({ x: -2.7, z: -6.8 + i * 1.7, ry: P / 2 })), ...row(7, i => ({ x: 2.7, z: -6.8 + i * 1.7, ry: -P / 2 })),
         ...row(5, i => ({ x: -11.5, z: -6.2 + i * 2.2, ry: P / 2 })), ...row(5, i => ({ x: 11.5, z: -6.2 + i * 2.2, ry: -P / 2 }))],
@@ -403,8 +434,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { n: 'Ember', c: 700, h: 16, w: 4 },
     { n: 'Plasma', c: 4200, h: 64, w: 7, st: 1 },
     { n: 'Quantum', c: 26000, h: 260, w: 12, st: 2 }];
+  // coins to mine: usual price, coins per unit of output (price x yield is always 20), power cost, how far the price drifts
+  const COIN = [
+    { n: 'Hash', p: 20, y: 1, e: .5, sd: .17, d: 'Average price moves, average power' },
+    { n: 'Pebble', p: .5, y: 40, e: .45, sd: .05, d: 'Hardly moves, light on power' },
+    { n: 'Comet', p: 250, y: .08, e: .95, sd: .55, d: 'Wild swings, heavy on power' },
+    { n: 'Moth', p: 4, y: 5, e: .6, sd: .07, d: 'High at night, low by day' }], GAIN = 1.5;
+  // the game calendar: 15 seconds an hour, starting Monday 1 January 2029 at 19:36
+  const HOUR = 15, START = 19.6 * HOUR, DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const date = d => { const t = new Date(Date.UTC(2029, 0, 1 + d)); return { w: t.getUTCDay(), s: DN[t.getUTCDay()] + ' ' + t.getUTCDate() + ' ' + MN[t.getUTCMonth()], y: t.getUTCFullYear() }; };
   const SLOTS = [4, 10, 24], POW = [10, 26, 60, 150, 380, 900, 2700], POWC = [90, 420, 2400, 14000, 70000, 260000],
-    COOL = [12, 32, 80, 220, 560, 2700], COOLC = [110, 650, 5000, 32000, 180000], MOVEC = [5000, 260000], RACKLC = [1800, 45000], DESKC = [900, 30000], ROBOTC = 6500, AUTOC = 1600, WIN = 5e6;
+    COOL = [12, 32, 80, 220, 560, 2700], COOLC = [110, 650, 5000, 32000, 180000], MOVEC = [5000, 260000], RACKLC = [1800, 45000], DESKC = [900, 30000], ROBOTC = 6500, SWITCHC = 24000, AUTOC = 1600, WIN = 5e6;
   // [title, done?, reward, how to do it]
   const GOALS = [
     ['Open the box by the door', s => s.st.open > 0, 20, 'Aim at the box, then click'],
@@ -415,11 +455,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ['Buy a second rack', s => s.rackN() > 1, 120, 'RigMart, in the Racks section'],
     ['Install cooling', s => s.S.cool > 0, 150, 'RigMart, in Power and cooling'],
     ['Open a mystery box', s => s.st.myst > 0, 250, 'RigMart, at the end of Mining cards'],
-    ['Sell while the price is above $40', s => s.st.high > 0, 600, 'Hold your coins until the price rallies'],
+    ['Mine a different coin', s => s.st.swap > 0, 400, 'HashMarket on the computer, pick the greenest one'],
+    ['Sell at double the usual price', s => s.st.high > 0, 600, 'Hold your coins until the price rallies'],
     ['Get an S grade', s => s.S.gr.some(g => g > 4), 900, 'Run RigTest on the computer and fix what fails', s => [s.checks().filter(c => c[1]).length, 5]],
-    ['Move to the garage', s => s.S.stage > 0, 1500, 'BigSpace on the computer, $5,000', s => [s.S.cash, 5000]],
+    ['Move to the loft', s => s.S.stage > 0, 1500, 'BigSpace on the computer, $5,000', s => [s.S.cash, 5000]],
     ['Hire the technician robot', s => s.S.robot > 0, 2500, 'RigMart, in Automation'],
-    ['Install a Plasma card', s => s.has(4), 5000, 'RigMart sells them in the garage'],
+    ['Install a Plasma card', s => s.has(4), 5000, 'RigMart sells them in the loft'],
     ['Move to the data hall', s => s.S.stage > 1, 40000, 'BigSpace on the computer, $260,000', s => [s.S.cash, 26e4]],
     ['Install a Quantum card', s => s.has(5), 60000, 'RigMart sells them in the data hall'],
     ['Have 100 cards running', s => s.cards() >= 100, 200000, 'Fill 17 racks', s => [s.cards(), 100]],
@@ -432,11 +473,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // a believable rig for each house player, from what they earned
   const house = i => { const [n, e] = RIVALS[i], stage = e < 5e3 ? 0 : e < 26e4 ? 1 : 2, lo = [60, 5e3, 26e4][stage], hi = [5e3, 26e4, 1e8][stage], u = Math.min(1, Math.log(e / lo) / Math.log(hi / lo)), racks = Math.max(1, Math.round(SLOTS[stage] * (.25 + .75 * u))), top = stage ? 2 + stage + Math.round(u) : 1 + Math.round(2 * u); return { name: n, stage, earned: e, grade: 2 + Math.round(3 * u), house: 1, rackLv: stage + 1, desk: stage + 1, cool: stage * 2 + 1, robot: stage, tune: 0, racks: Array.from({ length: racks }, (_, r) => ({ c: Array.from({ length: 6 }, (_, j) => r === racks - 1 && j > 3 ? null : { t: Math.max(1, top - ((r * 3 + j * 2 + i) % 5 === 0 ? 1 : 0)), g: (r * 7 + j + i) % 23 === 0 ? 1 : 0 }) })) }; };
   function create(saved, on = () => {}, rnd = Math.random) {
-    const S = Object.assign({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], tune: 0, v: 2 }, saved || {});
-    if (saved && saved.v !== 2) { const g = saved.goal || 0; S.goal = g + (g >= 2) + (g >= 9); S.v = 2; } // two goals were added in version 2
-    const st = { open: 0, inst: 0, sold: 0, myst: 0, high: 0, trips: 0, smokes: 0, booms: 0, moons: 0 }, hist = Array(90).fill(20);
-    let trip = false, over = 0, oc = 0, ocOn = false, ocLock = 0, temp = 0, ev = null, evT = 70, base = 20, ht = 0, smokeT = 45, robT = 0, noise = 0, autoT = 0;
-    const me = { S, st, hist, CARD, GOALS };
+    const S = Object.assign({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], tune: 0, mine: 0, clk: 0, v: 3 }, saved || {});
+    // two goals were added in version 2, one more in version 3
+    if (saved && !(saved.v >= 2)) { const g = saved.goal || 0; S.goal = g + (g >= 2) + (g >= 9); } if (saved && !(saved.v >= 3)) S.goal += S.goal >= 8; S.v = 3;
+    if (!COIN[S.mine]) S.mine = 0; if (!Array.isArray(S.px) || S.px.length !== COIN.length || !S.px.every(v => v > 0 && isFinite(v))) { S.px = COIN.map(c => c.p); if (!S.mine && S.price > 0) S.px[0] = S.price; } S.price = S.px[S.mine]; if (!S.led) S.led = { in: 0, pw: 0 };
+    const st = { open: 0, inst: 0, sold: 0, myst: 0, high: 0, swap: 0, trips: 0, smokes: 0, booms: 0, moons: 0 }, hists = COIN.map((c, k) => Array(90).fill(S.px[k]));
+    let trip = false, over = 0, oc = 0, ocOn = false, ocLock = 0, temp = 0, ev = null, evT = 70, ht = 0, smokeT = 45, robT = 0, autoT = 0, boot = 0, swT = 0, due = 0; const noise = COIN.map(() => 0);
+    const me = { S, st, hists, get hist() { return hists[S.mine]; }, CARD, GOALS };
     const plugged = r => (r.p ?? 2) > 1, live = r => !r.smoke && plugged(r); // p: 0 no cable, 1 power, 2 power and network
     const slots = () => SLOTS[S.stage], rack = () => S.racks;
     const each = f => S.racks.forEach((r, i) => r.c.forEach((c, j) => c && f(c, r, i, j)));
@@ -453,37 +496,50 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const x = [1e7, 2.5e7, 5e7][m % 3] * Math.pow(10, m / 3 | 0); return ['Earn $' + short(x) + ' in total', () => S.earned >= x, pay, 'Sell coins at a high price', () => [S.earned, x]]; };
     // time away counts at low power: 20 seconds of income plus 0.5% of the time, two minutes at most, so it never skips the game
     me.away = sec => { if (!(sec > 300) || trip) return 0; const v = Math.floor(calm() * Math.min(120, 20 + sec * .005)); S.cash += v; S.earned += v; return v; };
-    me.powCap = () => POW[S.pow]; me.coolCap = () => COOL[S.cool]; me.bonus = () => 1 + (S.desk - 1) * .15; me.rate = () => me.hash() * .05 * S.price * me.bonus();
-    me.hashOf = hashOf; me.info = () => ({ trip, oc, ocOn, ocLock, temp, ev: ev && ev.k, over });
+    me.powCap = () => POW[S.pow]; me.coolCap = () => COOL[S.cool]; me.bonus = () => 1 + (S.desk - 1) * .15; 
+    // money per second for any coin: what it sells for, and the power it takes. Power is half price at the weekend
+    me.coin = () => COIN[S.mine]; me.rel = (k = S.mine) => S.px[k] / COIN[k].p; me.tariff = () => date(me.day()).w % 6 ? 1 : .5; me.time = () => START + S.clk; me.day = () => Math.floor(me.time() / HOUR / 24); me.hour = () => me.time() / HOUR % 24; me.date = () => date(me.day());
+    me.power = (k = S.mine) => me.hash() * COIN[k].e * me.tariff(); me.rate = (k = S.mine) => me.hash() * GAIN * me.rel(k) * me.bonus() - me.power(k); me.booting = () => boot > 0;
+    // switching sells what you hold, then the rigs need four seconds to restart
+    me.mine = k => { if (!COIN[k] || k === S.mine) return false; me.sell(); S.mine = k; S.coins = 0; S.price = S.px[k]; boot = 4; swT = 45; st.swap++; on('mine', k); return true; };
+    const pay = v => { if (v < .01) return; S.led.pw += v; const r = v - S.cash; S.cash = Math.max(0, S.cash - v); if (r > 0) S.coins = Math.max(0, S.coins - r / (S.price * me.bonus())); on('bill', v); };
+    me.hashOf = hashOf; me.info = () => ({ trip, oc, ocOn, ocLock, temp, ev: ev && ev.c === S.mine ? ev.k : null, any: ev && ev.k, evc: ev && ev.c, over });
     me.maxT = () => 3 + S.stage; me.best = () => { let b = 1; each(c => b = Math.max(b, c.t)); return Math.min(b, me.maxT()); };
-    const cost = me.cost = k => k.startsWith('card') ? CARD[+k[4]].c : ({ mystery: () => Math.round(CARD[me.best()].c * 1.25), rack: () => S.racks.length >= slots() ? null : Math.round(60 * Math.pow(1.42, S.racks.length - 1) / 5) * 5, power: () => POWC[S.pow] ?? null, cooler: () => COOLC[S.cool] ?? null, racklv: () => RACKLC[S.rackLv - 1] ?? null, tune: () => Math.round(2e6 * Math.pow(1.4, S.tune || 0)), desk: () => DESKC[S.desk - 1] ?? null, robot: () => S.robot ? null : ROBOTC, autosell: () => S.auto ? null : AUTOC, move: () => MOVEC[S.stage] ?? null })[k]();
-    me.locked = k => (k.startsWith('card') && (CARD[+k[4]].st || 0) > S.stage) || (k === 'robot' && S.stage < 1) || (k === 'racklv' && S.stage < 1 && S.racks.length < 3) || (k === 'tune' && (S.stage < 2 || S.rackLv < 3));
+    const cost = me.cost = k => k.startsWith('card') ? CARD[+k[4]].c : ({ mystery: () => Math.round(CARD[me.best()].c * 1.25), rack: () => S.racks.length >= slots() ? null : Math.round(60 * Math.pow(1.42, S.racks.length - 1) / 5) * 5, power: () => POWC[S.pow] ?? null, cooler: () => COOLC[S.cool] ?? null, racklv: () => RACKLC[S.rackLv - 1] ?? null, tune: () => Math.round(2e6 * Math.pow(1.4, S.tune || 0)), desk: () => DESKC[S.desk - 1] ?? null, robot: () => S.robot ? null : ROBOTC, autosell: () => S.auto ? null : AUTOC, autoswitch: () => S.swt ? null : SWITCHC, move: () => MOVEC[S.stage] ?? null })[k]();
+    me.locked = k => (k.startsWith('card') && (CARD[+k[4]].st || 0) > S.stage) || ((k === 'robot' || k === 'autoswitch') && S.stage < 1) || (k === 'racklv' && S.stage < 1 && S.racks.length < 3) || (k === 'tune' && (S.stage < 2 || S.rackLv < 3));
     const boxN = () => S.boxes.length;
     me.buy = k => { const c = cost(k); if (c === null || me.locked(k) || S.cash < c) { on('no', k); return false; }
       if (k.startsWith('card')) { const t = +k[4], b = S.boxes.find(b => b.k === 'card' && b.t === t && b.n < 6); if (b) b.n++; else if (boxN() >= 8) { on('full'); return false; } else S.boxes.push({ k: 'card', t, g: 0, n: 1 }); }
       else if (k === 'mystery') { if (boxN() >= 8) { on('full'); return false; } const m = me.best(), r = rnd(); let t = m, g = 0; if (r < .25) t = Math.max(1, m - 1); else if (r < .37) t = Math.min(5, m + 1); else if (r < .43) g = 1; S.boxes.push({ k: 'mystery', t, g, n: 1 }); }
       else if (k === 'rack') S.racks.push({ p: 0, c: Array(6).fill(null) });
-      else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'tune') S.tune = (S.tune || 0) + 1; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'move') { S.stage++; }
+      else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'tune') S.tune = (S.tune || 0) + 1; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'autoswitch') S.swt = 1; else if (k === 'move') { S.stage++; }
       S.cash -= c; on('buy', k); return true; };
     me.open = i => { const b = S.boxes[i]; if (!b) return null; const room = 6 - S.hand.length; if (room <= 0) { on('handfull'); return null; } const n = Math.min(room, b.n); for (let j = 0; j < n; j++) S.hand.push({ t: b.t, g: b.g }); b.n -= n; if (b.n <= 0) S.boxes.splice(i, 1); st.open++; if (b.k === 'mystery') st.myst++; on('open', b, n); return b; };
     // satu kartu ke satu rak: isi yang kosong, atau ganti yang lebih lemah
     me.install = i => { const r = S.racks[i]; if (!r || !S.hand.length) return -1; S.hand.sort((a, b) => hashOf(a) - hashOf(b)); const c = S.hand[S.hand.length - 1]; let j = r.c.findIndex(x => !x); if (j < 0) { let w = 0; for (let k = 1; k < 6; k++) if (hashOf(r.c[k]) < hashOf(r.c[w])) w = k; if (hashOf(r.c[w]) >= hashOf(c)) return -1; const back = Math.round(CARD[r.c[w].t].c * .4); S.cash += back; on('swap', i, w, back); j = w; } S.hand.pop(); r.c[j] = c; st.inst++; on('install', i, j, c); return j; };
-    me.sell = () => { if (S.coins < .01) return 0; const v = S.coins * S.price * me.bonus(); S.cash += v; S.earned += v; S.coins = 0; st.sold++; if (S.price > 40) st.high++; on('sell', v); return v; };
+    me.sell = () => { if (S.coins < .01) return 0; const v = S.coins * S.price * me.bonus(); S.cash += v; S.earned += v; S.led.in += v; S.coins = 0; st.sold++; if (me.rel() > 2) st.high++; on('sell', v); return v; };
     me.reset = () => { if (!trip) return; trip = false; over = 0; on('power', true); };
     me.spray = i => { const r = S.racks[i]; if (!r || !r.smoke) return false; r.smoke = 0; const v = Math.max(5, me.hash() * .05 * 20 * 4); S.cash += v; S.earned += v; on('cooled', i, v); return true; };
     me.oc = v => { ocOn = !!v && !trip && ocLock <= 0; return ocOn; };
+    const drift = dt => {
+      const sq = Math.sqrt(dt); COIN.forEach((c, k) => { noise[k] += (rnd() - .5) * sq * c.sd * 1.1 - noise[k] * dt * .05; let r = 1 + noise[k] + (k === 2 ? .15 : 0); if (k === 3) r += .8 * Math.cos((me.hour() - 1) / 12 * Math.PI) - .05; r = Math.max(.15, Math.min(2.6, r));
+        if (ev && ev.c === k) { const u = ev.t / 20; r = ev.k === 'crash' ? .22 : u < .6 ? 1 + 4 * Math.pow(u / .6, 1.6) : 5 - 4 * ((u - .6) / .4); }
+        S.px[k] = Math.max(.1 * c.p, S.px[k] + (r * c.p - S.px[k]) * Math.min(1, dt * 1.6) + (rnd() - .5) * sq * c.p * c.sd * .12); }); S.price = S.px[S.mine]; };
+    // three hours of earlier prices, so the charts are never empty; a loaded game ends at its saved price
+    { const px = S.px.slice(), own = S.price; for (let i = 0; i < 90; i++) { for (let n = 0; n < 5; n++) drift(.1); hists.forEach((h, k) => h[i] = S.px[k]); } if (saved) { hists.forEach((h, k) => { const m = px[k] / h[89]; for (let i = 0; i < 90; i++) h[i] *= m; }); S.px = px; S.price = own; } }
     me.step = dt => { const load = me.load(), rel = load / me.powCap();
-      S.coins += me.hash() * .05 * dt;
+      const h0 = Math.floor(me.time() / HOUR), d0 = me.day(); if (boot > 0) boot -= dt; else { S.coins += me.hash() * .05 * GAIN * COIN[S.mine].y * dt; due += me.power() * dt; }
+      S.clk += dt; if (Math.floor(me.time() / HOUR) !== h0) { pay(due); due = 0; } if (me.day() !== d0) { S.yd = S.led; S.led = { in: 0, pw: 0 }; on('day', date(d0), S.yd); }
       if (!trip && rel > 1) { over += dt * (.6 + rel); if (over > 9) { trip = true; ocOn = false; st.trips++; on('power', false); } } else over = Math.max(0, over - dt);
       const hr = load / me.coolCap(); temp += ((trip ? 0 : Math.min(1.35, hr * .75)) - temp) * dt * .25;
       if (ocLock > 0) ocLock -= dt; if (ocOn) { oc += dt / 7; if (oc >= 1) { oc = 1; ocOn = false; ocLock = 9; st.booms++; const g = S.racks.map((r, i) => i).filter(i => live(S.racks[i]) && S.racks[i].c.some(Boolean)); for (let k = 0; k < 2 && g.length; k++) { const i = g.splice(Math.floor(rnd() * g.length), 1)[0]; S.racks[i].smoke = 1; } on('boom'); } } else oc = Math.max(0, oc - dt / 5);
       smokeT -= dt * (temp < .55 ? .6 : temp < .8 ? 1.2 : 1 + (temp - .8) * 14); if (smokeT <= 0 && !trip) { smokeT = 50 + rnd() * 40; const g = S.racks.filter(r => live(r) && r.c.filter(Boolean).length > 1); if (g.length && me.cards() > 3) { const r = g[Math.floor(rnd() * g.length)]; r.smoke = 1; st.smokes++; on('smoke', S.racks.indexOf(r)); } }
-      evT -= dt; if (!ev && evT <= 0) { ev = { k: rnd() < .72 ? 'moon' : 'crash', t: 0 }; if (ev.k === 'moon') st.moons++; on(ev.k); }
-      noise += (rnd() - .5) * dt * 9; noise *= 1 - dt * .12; base = 20 + noise * 2.4; let tgt = Math.max(9, Math.min(34, base));
-      if (ev) { ev.t += dt; if (ev.k === 'moon') { const u = ev.t / 20; tgt = u < .6 ? 20 + 80 * Math.pow(u / .6, 1.6) : 100 - 80 * ((u - .6) / .4); if (u >= 1) { ev = null; evT = 95 + rnd() * 60; on('evend'); } } else { tgt = 7; if (ev.t > 12) { ev = null; evT = 40 + rnd() * 40; on('evend'); } } }
-      S.price += (tgt - S.price) * Math.min(1, dt * 1.6) + (rnd() - .5) * dt * 5; S.price = Math.max(4, S.price);
-      ht += dt; if (ht > .5) { ht = 0; hist.push(S.price); hist.shift(); }
-      if (S.auto) { autoT += dt; if (autoT > 2) { autoT = 0; if (S.price >= 21 && (!ev || ev.k !== 'moon' || ev.t > 11)) me.sell(); } }
+      evT -= dt; if (!ev && evT <= 0) { ev = { k: rnd() < .72 ? 'moon' : 'crash', t: 0, c: rnd() < .6 ? S.mine : Math.floor(rnd() * COIN.length) }; if (ev.k === 'moon') st.moons++; on(ev.k, ev.c); }
+      if (ev) { ev.t += dt; if (ev.t > (ev.k === 'moon' ? 20 : 12)) { evT = ev.k === 'moon' ? 95 + rnd() * 60 : 40 + rnd() * 40; ev = null; on('evend'); } }
+      drift(dt);
+      ht += dt; if (ht > .5) { ht = 0; hists.forEach((h, k) => { h.push(S.px[k]); h.shift(); }); }
+      if (S.auto) { autoT += dt; if (autoT > 2) { autoT = 0; if (me.rel() >= 1 && (!ev || ev.c !== S.mine || ev.k !== 'moon' || ev.t > 11)) me.sell(); } }
+      if (S.swt && !trip) { swT -= dt; if (swT <= 0) { swT = 2; let b = S.mine; COIN.forEach((_, k) => { if (me.rate(k) > me.rate(b)) b = k; }); if (me.rate(b) - me.rate() > me.hash() * .35) me.mine(b); } }
       if (S.robot) { robT += dt; if (robT > 1.1) { robT = 0; me.robotStep(); } }
       const g = me.goal(); if (g[1](me)) { S.goal++; S.cash += g[2]; on('goal', g, S.goal === GOALS.length); } };
     me.plug = i => { const r = S.racks[i]; if (!r || plugged(r)) return false; r.p = (r.p || 0) + 1; on('plug', i, r.p); return true; };
@@ -497,7 +553,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     me.robotStep = () => { const u = S.racks.findIndex(r => !plugged(r)); if (u >= 0) { S.racks[u].p = 2; on('plug', u, 2, true); return; } if (!S.boxes.length) return; const b = S.boxes[0], c = { t: b.t, g: b.g }; let best = -1, bj = -1, bv = hashOf(c); S.racks.forEach((r, i) => r.c.forEach((x, j) => { const v = x ? hashOf(x) : 0; if (v < bv) { bv = v; best = i; bj = j; } })); if (best < 0) return; const old = S.racks[best].c[bj]; if (old) S.cash += Math.round(CARD[old.t].c * .4); S.racks[best].c[bj] = c; st.inst++; st.open++; if (b.k === 'mystery') st.myst++; if (--b.n <= 0) S.boxes.shift(); on('robot', best, bj, c, b); };
     return me;
   }
-  const api = { create, CARD, SLOTS, GOALS, POW, MOVEC, RIVALS, LETTER, short, house }; if (typeof window !== 'undefined') window.HESim = api; if (typeof module !== 'undefined') module.exports = api;
+  const api = { create, date, CARD, COIN, SLOTS, GOALS, POW, MOVEC, RIVALS, LETTER, short, house }; if (typeof window !== 'undefined') window.HESim = api; if (typeof module !== 'undefined') module.exports = api;
 })();
 
 </script>
@@ -1455,20 +1511,17 @@ window.HEModels = {create(T) {
         return get('pegboard', () => {
           const c = makeCanvas(256, 256);
           const g = c.getContext('2d');
-          g.fillStyle = '#8b5e36';
+          g.fillStyle = '#cda673';
           g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = '#4e331c';
-          g.lineWidth = 8;
-          g.strokeRect(4, 4, 248, 248);
-          g.fillStyle = '#23170d';
-          for (let y = 18; y < 244; y += 16) {
-            for (let x = 18; x < 244; x += 16) {
+          g.fillStyle = '#5a4022';
+          for (let y = 8; y < 256; y += 16) {
+            for (let x = 8; x < 256; x += 16) {
               g.beginPath();
-              g.arc(x, y, 2.4, 0, Math.PI * 2);
+              g.arc(x, y, 2.6, 0, Math.PI * 2);
               g.fill();
             }
           }
-          return wrapTex(c, 1, 1);
+          return wrapTex(c, 3.6, 2);
         });
       },
 
@@ -1499,6 +1552,58 @@ window.HEModels = {create(T) {
             g.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
             g.fillRect(rng() * 256, rng() * 256, 2, 2);
           }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Red brick, one tile is about a metre
+      brick() {
+        return get('brick', () => {
+          const rng = makeRng(515), c = makeCanvas(512, 512), g = c.getContext('2d'), tones = ['#9c4a36', '#a85440', '#8c4030', '#b0604a', '#96503e', '#7d3a2c'];
+          g.fillStyle = '#6d5a50'; g.fillRect(0, 0, 512, 512);
+          for (let r = 0; r < 12; r++) for (let k = -1; k < 5; k++) {
+            const y = r * 512 / 12, x = k * 128 + (r % 2) * 64, q = (k + 4) % 4 + r * 4; g.fillStyle = tones[(q * 7 + (q * q % 5)) % 6]; g.fillRect(x + 3, y + 3, 122, 37);
+            g.fillStyle = 'rgba(255,220,190,0.10)'; g.fillRect(x + 3, y + 3, 122, 4); g.fillStyle = 'rgba(30,12,8,0.18)'; g.fillRect(x + 3, y + 35, 122, 5);
+          }
+          for (let i = 0; i < 2600; i++) { g.fillStyle = rng() > 0.5 ? 'rgba(255,225,200,0.07)' : 'rgba(30,14,10,0.12)'; g.fillRect(rng() * 512, rng() * 512, 3, 2); }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Sectional garage door with a row of small windows
+      sectional() {
+        return get('sectional', () => {
+          const c = makeCanvas(512, 512), g = c.getContext('2d'); g.fillStyle = '#d9d0bd'; g.fillRect(0, 0, 512, 512);
+          for (let r = 0; r < 4; r++) {
+            const y = r * 128; g.fillStyle = '#8f8674'; g.fillRect(0, y + 124, 512, 4); g.fillStyle = '#efe8d8'; g.fillRect(0, y, 512, 3);
+            for (let k = 0; k < 4; k++) {
+              const x = 16 + k * 124;
+              if (!r) { g.fillStyle = '#5f5a50'; g.fillRect(x, y + 28, 108, 72); const sky = g.createLinearGradient(0, y + 32, 0, y + 96); sky.addColorStop(0, '#2b3f5e'); sky.addColorStop(1, '#6c6a78'); g.fillStyle = sky; g.fillRect(x + 6, y + 34, 96, 60); g.fillStyle = '#5f5a50'; g.fillRect(x + 52, y + 34, 5, 60); }
+              else { g.fillStyle = '#b3a992'; g.fillRect(x, y + 24, 108, 80); g.fillStyle = '#e2dac8'; g.fillRect(x + 5, y + 29, 103, 75); g.fillStyle = '#d3cab6'; g.fillRect(x + 12, y + 36, 88, 60); }
+            }
+          }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Whiteboard with the plan for the rig
+      whiteboard() {
+        return get('whiteboard', () => {
+          const c = makeCanvas(512, 340), g = c.getContext('2d'); g.fillStyle = '#eef0ec'; g.fillRect(0, 0, 512, 340); g.lineCap = 'round'; g.lineWidth = 4;
+          const F = (z) => { g.font = z + 'px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; }, L = (col, ...p) => { g.strokeStyle = col; g.beginPath(); p.forEach((v, i) => i ? g.lineTo(...v) : g.moveTo(...v)); g.stroke(); };
+          g.fillStyle = '#23406e'; F(34); g.fillText('the plan', 26, 50); L('#23406e', [26, 62], [170, 60]); F(24);
+          ['garage', 'loft', 'data hall'].forEach((t, i) => { g.strokeStyle = '#2f3338'; g.strokeRect(28 + i * 158, 92, 132, 54); g.fillStyle = '#2f3338'; g.fillText(t, 42 + i * 158, 128); if (i < 2) { L('#c33b2e', [164 + i * 158, 119], [182 + i * 158, 119]); L('#c33b2e', [176 + i * 158, 112], [183 + i * 158, 119], [176 + i * 158, 126]); } });
+          L('#2f3338', [34, 180], [34, 310], [250, 310]); L('#2c8a57', [40, 296], [80, 282], [112, 290], [150, 246], [186, 256], [238, 190]); F(22); g.fillStyle = '#c33b2e'; g.fillText('hold!', 172, 206); g.fillStyle = '#2f3338';
+          ['cards', 'cables', 'cooling'].forEach((t, i) => { g.strokeStyle = '#2f3338'; g.strokeRect(300, 184 + i * 44, 20, 20); if (i < 2) L('#2c8a57', [303, 194 + i * 44], [309, 202 + i * 44], [324, 182 + i * 44]); g.fillText(t, 336, 202 + i * 44); });
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Neon lettering, drawn as glow plus a white core
+      neon() {
+        return get('neon', () => {
+          const c = makeCanvas(1024, 256), g = c.getContext('2d'); g.font = '700 118px "Segoe Script","Brush Script MT","Comic Sans MS",cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+          g.shadowColor = '#ff9a3c'; g.shadowBlur = 38; g.strokeStyle = '#ff9a3c'; g.lineWidth = 9; g.strokeText('mine all night', 512, 124); g.strokeText('mine all night', 512, 124); g.shadowBlur = 0; g.strokeStyle = '#fff0d6'; g.lineWidth = 3.5; g.strokeText('mine all night', 512, 124);
           return wrapTex(c, 1, 1);
         });
       },
@@ -1926,6 +2031,46 @@ window.HEModels = {create(T) {
         return m;
       }
 
+      // Wall piece with texture coordinates in metres, so pieces line up around openings
+      function panel(root, mat, w, h, x, y, z, ry, tile, u0, v0) {
+        const m = addTexturedPlane(root, w, h, mat, x, y, z, 0, ry, 0, true), uv = m.geometry.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * w) / tile, (v0 + uv.getY(i) * h) / tile);
+        return m;
+      }
+      // Potted plant: leaves are flattened spheres around a stem. Hanging ones trail down
+      function plant(b, x, y, z, r, seed, hang) {
+        const q = makeRng(seed), G = [0x3f7d46, 0x4f9152, 0x356b3f, 0x68a55c];
+        b.cyl('matte', r * 0.5, r * 0.38, r * 0.7, 12, x, y + r * 0.35, z, hang ? 0xe5ded0 : 0xb5603f);
+        if (hang) b.cyl('metal', 0.004, 0.004, hang, 5, x, y + r * 0.7 + hang / 2, z, 0x2a2d30);
+        for (let i = 0; i < 16; i++) { const a = q() * 6.28, d = r * (0.25 + q() * 0.6), up = hang ? 0.6 - q() * 1.7 : 0.8 + q() * 1.5; b.sphere('matte', r * 0.3, 6, 4, x + Math.cos(a) * d, y + r * up, z + Math.sin(a) * d, G[i % 4], 1, 0.45 + q() * 0.6, 1); }
+      }
+      // Tools hung on a board that faces -z, listed from left to right as seen in the room
+      function hangTools(b, cx, y, z) {
+        const X = (d) => cx - d;
+        for (let k = 0; k < 5; k++) { const h = 0.17 + k * 0.03; b.box('metal', 0.024, h, 0.014, X(-0.80 + k * 0.075), y + 0.34 - h / 2, z, 0x9aa6b0); b.torus('metal', 0.021, 0.008, 5, 9, X(-0.80 + k * 0.075), y + 0.34, z, 0x9aa6b0); }
+        [0xc8352b, 0xc8352b, 0x2f6fb5].forEach((c, k) => { const x = X(-0.34 + k * 0.11); b.box('metal', 0.03, 0.10, 0.016, x, y + 0.33, z, 0x4b535a); b.box('matte', 0.018, 0.15, 0.018, x - 0.016, y + 0.21, z, c, 0, 0, 0.12); b.box('matte', 0.018, 0.15, 0.018, x + 0.016, y + 0.21, z, c, 0, 0, -0.12); });
+        for (let k = 0; k < 4; k++) { const x = X(0.04 + k * 0.07); b.cyl('matte', 0.015, 0.013, 0.09, 8, x, y + 0.34, z, [0xe0b63a, 0xc8352b, 0x2c2f33, 0x2f6fb5][k]); b.cyl('metal', 0.005, 0.005, 0.13, 6, x, y + 0.23, z, 0xb0bcc6); }
+        b.box('wood', 0.028, 0.30, 0.022, X(0.44), y + 0.20, z, 0xb97f4b); b.bevel('metal', 0.13, 0.05, 0.04, 0.01, X(0.44), y + 0.36, z, 0x363e45);
+        b.box('wood', 0.028, 0.28, 0.022, X(0.62), y + 0.21, z, 0x2c2f33); b.bevel('metal', 0.12, 0.05, 0.04, 0.01, X(0.62), y + 0.36, z, 0x8a959d);
+        b.torus('matte', 0.11, 0.022, 7, 18, X(0.76), y - 0.05, z - 0.01, 0x2f6fb5); b.torus('matte', 0.095, 0.02, 7, 18, X(0.75), y - 0.06, z - 0.03, 0x2f6fb5);
+        // drill, drawer cabinet, saw, spirit level
+        b.cyl('matte', 0.045, 0.05, 0.17, 10, X(0.34), y - 0.02, z - 0.03, 0x2c7a55, 0, 0, Math.PI / 2); b.box('matte', 0.05, 0.15, 0.05, X(0.39), y - 0.11, z - 0.03, 0x2c7a55, 0, 0, 0.15); b.box('matte', 0.09, 0.05, 0.06, X(0.41), y - 0.20, z - 0.03, 0x23282c); b.cyl('metal', 0.012, 0.012, 0.10, 6, X(0.21), y - 0.02, z - 0.03, 0x7d8890, 0, 0, Math.PI / 2);
+        b.box('matte', 0.38, 0.32, 0.09, X(-0.08), y - 0.12, z - 0.03, 0x4d575e);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { b.box('matte', 0.082, 0.065, 0.012, X(-0.215 + k * 0.09), y - 0.235 + r * 0.076, z - 0.079, 0xc4cbcd); b.box('matte', 0.03, 0.01, 0.01, X(-0.215 + k * 0.09), y - 0.243 + r * 0.076, z - 0.087, 0x3a4349); }
+        b.box('metal', 0.40, 0.075, 0.008, X(-0.60), y - 0.10, z, 0xa9b4bc, 0, 0, 0.05); b.bevel('wood', 0.11, 0.11, 0.024, 0.01, X(-0.84), y - 0.12, z, 0x99582c);
+        b.box('matte', 0.46, 0.05, 0.022, X(-0.60), y - 0.27, z, 0xe0b63a); b.box('matte', 0.05, 0.028, 0.024, X(-0.60), y - 0.27, z, 0xc9f08a);
+      }
+      // Long timber bench with dark drawers and an open shelf, front facing -z
+      function bench(b, x, z, w, d) {
+        b.bevel('wood', w, 0.07, d, 0.014, x, 0.87, z, 0xa9683a); b.box('wood', w - 0.02, 0.02, 0.03, x, 0.915, z + d / 2 - 0.02, 0x8a5430);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('metal', 0.06, 0.84, 0.06, x + sx * (w / 2 - 0.05), 0.42, z + sz * (d / 2 - 0.05), 0x3a4147);
+        b.box('metal', w - 0.1, 0.05, 0.04, x, 0.80, z - d / 2 + 0.06, 0x3a4147); b.box('wood', w - 0.12, 0.03, d - 0.08, x, 0.22, z, 0xb98a55);
+        b.box('metal', 0.62, 0.50, d - 0.12, x + w / 2 - 0.42, 0.53, z, 0x30363b);
+        for (let k = 0; k < 4; k++) { b.box('metal', 0.57, 0.105, 0.015, x + w / 2 - 0.42, 0.345 + k * 0.122, z - d / 2 + 0.055, 0x454d53); b.box('metal', 0.16, 0.014, 0.02, x + w / 2 - 0.42, 0.375 + k * 0.122, z - d / 2 + 0.042, 0xb9c2c8); }
+        b.bevel('metal', 0.42, 0.20, 0.24, 0.02, x - w / 2 + 0.42, 0.335, z - 0.04, 0xc0281f); b.box('metal', 0.40, 0.012, 0.245, x - w / 2 + 0.42, 0.36, z - 0.04, 0x7d1712); b.box('metal', 0.16, 0.025, 0.025, x - w / 2 + 0.42, 0.455, z - 0.04, 0x22272b);
+      }
+      function outlet(b, x, y, z) { b.box('matte', 0.075, 0.12, 0.012, x, y, z, 0xe6dfcf); for (const o of [-0.026, 0.026]) b.box('matte', 0.034, 0.03, 0.014, x, y + o, z, 0x8b8577); }
+
       // Helper: build rack floor markings & additive LED floor/wall spill planes
       function addRackMarkingsAndSpills(root, L, matStyle, spillMat, wallSpillMat) {
         const rmMat = new THREE.MeshStandardMaterial({
@@ -1970,7 +2115,7 @@ window.HEModels = {create(T) {
             root.add(sp);
 
             // Back-wall LED wash for wall-backed racks
-            if (L.id !== 'gudang' || Math.abs(r.x) > 8) {
+            if (L.id === 'kamar' || (L.id === 'garasi' ? r.ry : Math.abs(r.x) > 8)) {
               const wsp = new THREE.Mesh(wallGeo.clone(), wallSpillMat);
               wsp.position.set(r.x - fx * 0.34, 1.12, r.z - fz * 0.34);
               wsp.rotation.set(0, r.ry, 0);
@@ -2043,7 +2188,7 @@ window.HEModels = {create(T) {
       }
 
       // ================================================================
-      // ROOM 0: KAMAR KOS (3.4 x 2.6 x 2.7 m)
+      // ROOM 0: GARAGE WORKSHOP (3.4 x 2.6 x 2.7 m)
       // ================================================================
       function buildKamar(root, L) {
         const b = geomTools.createBatcher();
@@ -2065,10 +2210,7 @@ window.HEModels = {create(T) {
             vertexColors: true, roughness: 0.25, metalness: 0.0,
             emissive: new THREE.Color(0xffd28a), emissiveIntensity: 2.2
           }),
-          stringLed: new THREE.MeshStandardMaterial({
-            vertexColors: true, roughness: 0.3,
-            emissive: new THREE.Color(0xffc773), emissiveIntensity: 1.9
-          }),
+          benchLamp: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, emissive: new THREE.Color(0x1c6a40), emissiveIntensity: 0.5 }),
           emergRed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.3,
             emissive: new THREE.Color(0xff3024), emissiveIntensity: 0.1
@@ -2077,13 +2219,14 @@ window.HEModels = {create(T) {
 
         // --- Architectural Shell (Floor, Ceiling, 4 Walls with true window cutout on -x) ---
         const floorMat = new THREE.MeshStandardMaterial({
-          map: textures.woodFloor(), roughness: 0.62, metalness: 0.05
+          map: textures.garageFloor(), roughness: 0.8, metalness: 0.02
         });
+        floorMat.color.setRGB(1.55, 1.42, 1.25);
         const wallMat = new THREE.MeshStandardMaterial({
-          map: textures.plaster(), roughness: 0.90, metalness: 0.02
+          map: textures.plaster(), color: 0xe2b884, roughness: 0.90, metalness: 0.02
         });
         const ceilMat = new THREE.MeshStandardMaterial({
-          color: 0xd9cdb8, roughness: 0.94, metalness: 0.0
+          map: textures.woodFloor(), color: 0x9a7a5c, roughness: 0.94, metalness: 0.0
         });
 
         // Helper to apply seamless world-scale UVs to split wall segments
@@ -2104,7 +2247,7 @@ window.HEModels = {create(T) {
         }
 
         // Floor & Ceiling
-        addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true);
+        { const f = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true), u = f.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.55 + 0.1, u.getY(i) * 0.6); }
         addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, Math.PI / 2, 0, 0, false);
 
         // Back wall (-z), Front wall (+z), Right wall (+x)
@@ -2134,10 +2277,6 @@ window.HEModels = {create(T) {
         b.box('wood', 0.04, wh, 0.04, -W - 0.06, wcy, wcz, 0x5f3d28);
         b.box('wood', 0.04, 0.035, ww, -W - 0.06, wcy + 0.18, wcz, 0x5f3d28);
 
-        // Curtain rod & pulled-back warm cloth drapes
-        b.cyl('metal', 0.012, 0.012, ww + 0.36, 8, -W + 0.06, winY1 + 0.11, wcz, 0x3b434a, Math.PI / 2, 0, 0);
-        b.bevel('fabric', 0.06, wh + 0.28, 0.22, 0.02, -W + 0.06, wcy - 0.04, winZ0 - 0.04, 0xb56b4d);
-        b.bevel('fabric', 0.06, wh + 0.28, 0.22, 0.02, -W + 0.06, wcy - 0.04, winZ1 + 0.04, 0xb56b4d);
         // Small terracotta pot + plant on window sill
         b.cyl('matte', 0.055, 0.04, 0.09, 10, -W + 0.05, winY0 + 0.055, winZ0 + 0.18, 0xb85c3c);
         b.sphere('matte', 0.065, 8, 6, -W + 0.05, winY0 + 0.13, winZ0 + 0.18, 0x4e8c54, 1, 1.2, 1);
@@ -2157,143 +2296,92 @@ window.HEModels = {create(T) {
         b.cyl('metal', 0.025, 0.032, 2.2, 6, -W - 0.65, 1.65, wcz - 0.52, 0x1e2532);
 
         // --- Baseboards, Crown Moulding & Ceiling Wooden Trim ---
-        // Baseboards around perimeter (skipping door opening x in [-2.2, -1.2] on +z)
+        // Baseboards around the room, open at the garage door
         b.box('wood', W * 2, 0.10, 0.025, 0, 0.05, -D + 0.013, 0x6c462c);
         b.box('wood', 0.025, 0.10, D * 2, -W + 0.013, 0.05, 0, 0x6c462c);
         b.box('wood', 0.025, 0.10, D * 2, W - 0.013, 0.05, 0, 0x6c462c);
-        b.box('wood', 1.2, 0.10, 0.025, -2.8, 0.05, D - 0.013, 0x6c462c);
-        b.box('wood', 4.6, 0.10, 0.025, 1.1, 0.05, D - 0.013, 0x6c462c);
+        b.box('wood', 0.5, 0.10, 0.025, -3.14, 0.05, D - 0.013, 0x6c462c);
+        b.box('wood', 3.9, 0.10, 0.025, 1.44, 0.05, D - 0.013, 0x6c462c);
 
         // Crown moulding & ceiling cross-beams
         b.box('wood', W * 2, 0.07, 0.06, 0, H - 0.035, -D + 0.03, 0x7b5336);
         b.box('wood', W * 2, 0.07, 0.06, 0, H - 0.035, D - 0.03, 0x7b5336);
         b.box('wood', 0.06, 0.07, D * 2, -W + 0.03, H - 0.035, 0, 0x7b5336);
         b.box('wood', 0.06, 0.07, D * 2, W - 0.03, H - 0.035, 0, 0x7b5336);
-        for (let bx = -1.7; bx <= 1.7; bx += 1.7) {
+        for (let bx = -2.55; bx <= 2.6; bx += 0.85) {
           b.box('wood', 0.11, 0.09, D * 2, bx, H - 0.045, 0, 0x6b462d);
         }
 
-        // --- Door on +z wall at x = -1.7 (w = 1.0, h = 2.1) ---
-        const dx = L.door.x;
-        // Door frame
-        b.bevel('wood', 0.08, 2.16, 0.09, 0.012, dx - 0.52, 1.08, D - 0.03, 0x5c3a24);
-        b.bevel('wood', 0.08, 2.16, 0.09, 0.012, dx + 0.52, 1.08, D - 0.03, 0x5c3a24);
-        b.bevel('wood', 1.12, 0.09, 0.09, 0.012, dx, 2.14, D - 0.03, 0x5c3a24);
-        // Recessed wood door leaf with raised panels
-        b.box('wood', 0.96, 2.08, 0.04, dx, 1.04, D - 0.02, 0x855534);
-        b.bevel('wood', 0.68, 0.72, 0.025, 0.012, dx, 1.52, D - 0.045, 0x99653f);
-        b.bevel('wood', 0.68, 0.62, 0.025, 0.012, dx, 0.62, D - 0.045, 0x99653f);
-        // Brass knob & deadbolt
-        b.sphere('metal', 0.032, 10, 8, dx + 0.37, 0.98, D - 0.07, 0xd8a84a);
-        b.box('metal', 0.05, 0.14, 0.015, dx + 0.37, 1.01, D - 0.048, 0xb88c38);
-        // Room plaque "KOS 04" above door
-        const doorSignMat = new THREE.MeshStandardMaterial({
-          map: textures.sign('kos04', '#3d281a', '#f3e5c8', '#ffc93c', 'ROOM 04', 'PRIVATE'),
-          roughness: 0.65
-        });
-        addTexturedPlane(root, 0.42, 0.21, doorSignMat, dx, 2.34, D - 0.015, 0, Math.PI, 0, false);
+        // --- Sectional garage door on the +z wall ---
+        const dx = L.door.x, dw = L.door.w, dh = L.door.h;
+        addTexturedPlane(root, dw, dh, new THREE.MeshStandardMaterial({ map: textures.sectional(), roughness: 0.7 }), dx, dh / 2, D - 0.02, 0, Math.PI, 0, true);
+        for (const k of [-1, 1]) b.bevel('wood', 0.10, dh + 0.06, 0.07, 0.012, dx + k * (dw / 2 + 0.05), dh / 2, D - 0.03, 0x6a4a30);
+        b.bevel('wood', dw + 0.2, 0.11, 0.07, 0.012, dx, dh + 0.05, D - 0.03, 0x6a4a30);
+        for (const k of [-1, 1]) b.box('metal', 0.04, 0.05, 1.5, dx + k * (dw / 2 - 0.03), H - 0.16, D - 0.78, 0x8b959c);
+        b.bevel('metal', 0.30, 0.18, 0.42, 0.02, dx, H - 0.20, D - 1.35, 0x3b444b); b.box('metal', 0.05, 0.03, 1.2, dx, H - 0.15, D - 0.65, 0x8b959c); b.box('metal', 0.24, 0.035, 0.03, dx, 0.32, D - 0.045, 0x30363b);
 
-        // --- Cosy Single Bed in Front-Right Corner (x: 1.48..3.34, z: 1.72..2.54) ---
-        // Safely clear of desk (z <= 1.55) and spawn (0.3, 1.9)
-        const bedX = 2.41, bedZ = 2.13;
-        // Oak bed frame & 4 chunky legs
-        b.bevel('wood', 1.88, 0.16, 0.84, 0.02, bedX, 0.25, bedZ, 0x8e5c36);
-        b.bevel('wood', 0.09, 0.86, 0.86, 0.02, 3.31, 0.43, bedZ, 0x7a4d2c); // Headboard against +x
-        b.bevel('wood', 0.07, 0.46, 0.86, 0.018, 1.50, 0.23, bedZ, 0x7a4d2c); // Footboard
-        // Mattress & warm striped blanket
-        b.bevel('fabric', 1.76, 0.18, 0.78, 0.04, bedX - 0.02, 0.41, bedZ, 0xe8dfd0);
-        b.bevel('fabric', 1.24, 0.20, 0.81, 0.05, bedX - 0.26, 0.43, bedZ, 0x456775); // Teal-slate quilt
-        b.bevel('fabric', 0.28, 0.21, 0.81, 0.04, bedX + 0.34, 0.43, bedZ, 0xc9734c); // Folded warm terracotta cuff
-        // Plump pillow against headboard
-        b.bevel('fabric', 0.34, 0.14, 0.56, 0.055, 3.06, 0.56, bedZ, 0xf2e8d4, 0, 0, 0.18);
+        // --- Workbench under a pegboard, whiteboard beside it ---
+        const wx = 2.32, wz = 2.32;
+        bench(b, wx, wz, 2.04, 0.5);
+        addTexturedPlane(root, 1.96, 1.06, new THREE.MeshStandardMaterial({ map: textures.pegboard(), roughness: 0.82 }), wx, 1.72, D - 0.03, 0, Math.PI, 0, true);
+        for (const k of [-1, 1]) { b.box('wood', 2.06, 0.05, 0.04, wx, 1.72 + k * 0.55, D - 0.03, 0x4b3524); b.box('wood', 0.05, 1.10, 0.04, wx + k * 1.0, 1.72, D - 0.03, 0x4b3524); }
+        hangTools(b, wx, 1.78, D - 0.055);
+        // green lamp, paint tin, circuit board and vise on the bench
+        b.cyl('metal', 0.07, 0.08, 0.02, 14, 3.02, 0.915, 2.36, 0xb08a3c); b.cyl('metal', 0.009, 0.009, 0.28, 6, 3.02, 1.06, 2.40, 0xb08a3c); b.cyl('benchLamp', 0.05, 0.11, 0.10, 14, 3.02, 1.20, 2.34, 0x2f8a58, 0.25, 0, 0); b.sphere('bulbWarm', 0.03, 8, 6, 3.02, 1.165, 2.325, 0xfff0c8);
+        b.cyl('metal', 0.07, 0.07, 0.15, 14, 1.50, 0.98, 2.40, 0xc9ced1); b.cyl('matte', 0.071, 0.071, 0.07, 14, 1.50, 0.98, 2.40, 0x2f6fb5);
+        b.box('matte', 0.26, 0.02, 0.20, 2.02, 0.915, 2.28, 0x2c6b46, 0, 0.3, 0); b.box('metal', 0.05, 0.02, 0.05, 2.02, 0.93, 2.28, 0xb6bec4, 0, 0.3, 0); b.box('matte', 0.02, 0.03, 0.16, 2.10, 0.935, 2.27, 0x1d2328, 0, 0.3, 0);
+        b.bevel('metal', 0.16, 0.13, 0.13, 0.02, 2.62, 0.97, 2.20, 0x36648a); b.cyl('metal', 0.012, 0.012, 0.18, 8, 2.62, 0.95, 2.10, 0xa8b4be, 0, 0, Math.PI / 2);
+        b.bevel('matte', 0.98, 0.66, 0.02, 0.008, 0.78, 1.62, D - 0.015, 0x9aa3a8);
+        addTexturedPlane(root, 0.92, 0.60, new THREE.MeshStandardMaterial({ map: textures.whiteboard(), roughness: 0.5 }), 0.78, 1.62, D - 0.03, 0, Math.PI, 0, false);
+        b.box('metal', 0.60, 0.02, 0.05, 0.78, 1.28, D - 0.04, 0x9aa3a8); [0xc33b2e, 0x23406e, 0x2c8a57].forEach((c, k) => b.cyl('matte', 0.008, 0.008, 0.11, 6, 0.62 + k * 0.14, 1.298, D - 0.045, c, 0, 0, Math.PI / 2));
+        outlet(b, 1.16, 1.10, D - 0.008); outlet(b, -0.45, 1.25, D - 0.008); outlet(b, -0.45, 0.42, D - 0.008);
 
-        // Bedside Warm Wall Sconce Lamp above bed headboard (cleanly separated from poster above)
-        b.box('wood', 0.04, 0.16, 0.10, W - 0.02, 1.08, bedZ + 0.04, 0x5f3d28);
-        b.cyl('metal', 0.011, 0.011, 0.13, 8, W - 0.085, 1.10, bedZ + 0.04, 0xc89b44, 0, 0, Math.PI / 2);
-        b.cyl('lampShade', 0.075, 0.115, 0.16, 12, W - 0.14, 1.15, bedZ + 0.04, 0xffe0aa);
-        b.sphere('bulbWarm', 0.032, 8, 8, W - 0.14, 1.11, bedZ + 0.04, 0xfff0c8);
+        // Red shop vac in the corner between bench and desk
+        b.cyl('matte', 0.17, 0.15, 0.26, 16, 3.12, 0.20, 1.74, 0x2a2e32); b.cyl('matte', 0.18, 0.175, 0.12, 16, 3.12, 0.38, 1.74, 0xc0281f); b.cyl('matte', 0.10, 0.15, 0.09, 16, 3.12, 0.48, 1.74, 0x23272b); b.torus('matte', 0.13, 0.024, 7, 18, 2.98, 0.06, 1.70, 0x1b1e21, Math.PI / 2, 0, 0);
+        for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.sphere('metal', 0.03, 6, 5, 3.12 + ox * 0.12, 0.03, 1.74 + oz * 0.12, 0x5a636a);
 
-        // --- Woven Rug in centre walking area (flat 1.2cm pad) ---
-        const rugMat = new THREE.MeshStandardMaterial({ map: textures.rug(), roughness: 0.94 });
-        const rugGeo = new THREE.BoxGeometry(2.35, 0.012, 1.75);
-        const rugMesh = new THREE.Mesh(rugGeo, rugMat);
-        rugMesh.position.set(0.05, 0.006, -0.05);
-        rugMesh.receiveShadow = true;
-        root.add(rugMesh);
+        // --- Orange steel shelf between the racks and the desk ---
+        for (const pz of [-1.30, -0.42]) for (const px of [W - 0.36, W - 0.03]) b.box('metal', 0.035, 1.96, 0.035, px, 0.98, pz, 0x39424a);
+        for (const y of [0.18, 0.76, 1.34, 1.92]) { b.box('matte', 0.03, 0.07, 0.88, W - 0.36, y, -0.86, 0xe0701f); b.box('matte', 0.03, 0.07, 0.88, W - 0.03, y, -0.86, 0xe0701f); b.box('wood', 0.34, 0.025, 0.86, W - 0.195, y + 0.03, -0.86, 0xb98a55); }
+        b.bevel('matte', 0.28, 0.30, 0.36, 0.015, W - 0.20, 0.37, -1.06, 0xb98a55); b.bevel('matte', 0.26, 0.22, 0.30, 0.015, W - 0.20, 0.33, -0.66, 0x2f6fb5);
+        for (let k = 0; k < 3; k++) { b.cyl('metal', 0.065, 0.065, 0.14, 12, W - 0.20, 0.875, -1.18 + k * 0.17, 0xc9ced1); b.cyl('matte', 0.066, 0.066, 0.06, 12, W - 0.20, 0.875, -1.18 + k * 0.17, [0xc0281f, 0xe0b63a, 0x2c8a57][k]); }
+        b.bevel('matte', 0.24, 0.18, 0.22, 0.015, W - 0.20, 0.90, -0.62, 0x23282c); b.bevel('matte', 0.26, 0.24, 0.40, 0.015, W - 0.20, 1.50, -1.05, 0xc79a63);
+        for (let k = 0; k < 5; k++) b.box('matte', 0.17, 0.20 + (k % 2) * 0.03, 0.036, W - 0.20, 1.48, -0.74 + k * 0.045, [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x23406e][k]);
+        b.bevel('matte', 0.26, 0.20, 0.52, 0.015, W - 0.20, 2.06, -0.92, 0xa97c49);
 
-        // --- Wall Shelves, Clothes Hook, Posters & Storytelling Clutter ---
-        // High wooden wall shelf on -z wall above racks (left side, clear of AC at x=1.6)
-        b.bevel('wood', 2.3, 0.045, 0.22, 0.01, -1.75, 2.24, -D + 0.12, 0x99653d);
-        b.box('metal', 0.03, 0.14, 0.18, -2.6, 2.15, -D + 0.10, 0x2f363c);
-        b.box('metal', 0.03, 0.14, 0.18, -0.9, 2.15, -D + 0.10, 0x2f363c);
-        // Items on high shelf: storage box, books, small plant
-        b.bevel('matte', 0.34, 0.22, 0.18, 0.015, -2.55, 2.37, -D + 0.12, 0xc49a63);
-        const bookCols = [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x8c5642];
-        for (let k = 0; k < 5; k++) {
-          b.box('matte', 0.042, 0.19 + (k % 2) * 0.03, 0.15, -2.02 + k * 0.05, 2.36, -D + 0.12, bookCols[k]);
-        }
-        b.cyl('matte', 0.06, 0.05, 0.14, 10, -1.15, 2.33, -D + 0.12, 0xc76d46);
-        b.sphere('matte', 0.075, 8, 6, -1.15, 2.43, -D + 0.12, 0x4f8a52);
+        // --- Red tool chest under the window ---
+        const cx = -W + 0.24, cz = 1.62;
+        b.bevel('metal', 0.42, 0.72, 0.72, 0.015, cx, 0.46, cz, 0xb5251c); b.bevel('metal', 0.44, 0.03, 0.74, 0.01, cx, 0.835, cz, 0x23282c);
+        for (let k = 0; k < 5; k++) { b.box('metal', 0.012, 0.118, 0.66, cx + 0.213, 0.18 + k * 0.136, cz, 0xcb3126); b.box('metal', 0.02, 0.014, 0.50, cx + 0.226, 0.222 + k * 0.136, cz, 0xc3cbd0); }
+        for (const oz of [-0.28, 0.28]) b.cyl('metal', 0.045, 0.045, 0.04, 10, cx + 0.12, 0.045, cz + oz, 0x23282c, Math.PI / 2, 0, 0);
 
-        // Floating shelf on +x wall between rack zone and desk (z in [-1.3, -0.3])
-        b.bevel('wood', 0.22, 0.04, 0.96, 0.01, W - 0.12, 1.62, -0.82, 0xa26d42);
-        b.bevel('matte', 0.16, 0.24, 0.16, 0.015, W - 0.12, 1.76, -1.08, 0x262d34); // Compact bookshelf speaker
-        b.cyl('metal', 0.045, 0.045, 0.02, 10, W - 0.20, 1.73, -1.08, 0xd69f44, 0, 0, Math.PI / 2);
-        b.box('matte', 0.15, 0.19, 0.05, W - 0.12, 1.74, -0.78, 0x3b6c7a);
-        b.box('matte', 0.15, 0.21, 0.05, W - 0.12, 1.75, -0.71, 0xc9734c);
-        b.cyl('matte', 0.045, 0.042, 0.10, 10, W - 0.12, 1.69, -0.50, 0xe8dcc6); // Mug
+        // High shelf above the racks: storage boxes, paint, helmet
+        b.bevel('wood', 2.3, 0.045, 0.22, 0.01, -1.75, 2.24, -D + 0.12, 0xb98a55);
+        b.box('metal', 0.03, 0.14, 0.18, -2.6, 2.15, -D + 0.10, 0x39424a); b.box('metal', 0.03, 0.14, 0.18, -0.9, 2.15, -D + 0.10, 0x39424a);
+        b.bevel('matte', 0.40, 0.22, 0.18, 0.015, -2.55, 2.37, -D + 0.12, 0xb98a55); b.bevel('matte', 0.30, 0.18, 0.18, 0.015, -2.12, 2.35, -D + 0.12, 0x4d575e);
+        for (let k = 0; k < 2; k++) b.cyl('metal', 0.07, 0.07, 0.16, 12, -1.72 + k * 0.17, 2.34, -D + 0.12, 0xc9ced1);
+        b.sphere('matte', 0.12, 12, 8, -1.14, 2.28, -D + 0.13, 0xe0b63a, 1, 0.85, 0.9);
 
-        // Clothes hook rail on -x wall between racks and breaker (z in [-1.35, -0.55])
-        b.bevel('wood', 0.04, 0.12, 0.78, 0.01, -W + 0.025, 1.68, -0.95, 0x7b4f2f);
-        for (let k = 0; k < 4; k++) {
-          b.cyl('metal', 0.01, 0.01, 0.06, 6, -W + 0.06, 1.68, -1.22 + k * 0.18, 0x8d99a3, 0, 0, Math.PI / 2);
-        }
-        // Hanging denim jacket & cap silhouette (flush against wall, <= 0.16m depth)
-        b.bevel('fabric', 0.11, 0.56, 0.34, 0.03, -W + 0.09, 1.36, -1.12, 0x3c5268);
-        b.bevel('fabric', 0.09, 0.12, 0.18, 0.03, -W + 0.09, 1.67, -0.70, 0xc96c40);
+        // Poster near the breaker, conduit runs to the breaker and along the walls
+        b.bevel('wood', 0.03, 0.80, 0.64, 0.01, -W + 0.015, 1.72, -0.95, 0x3b2a1e);
+        addTexturedPlane(root, 0.56, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster('hash'), roughness: 0.75 }), -W + 0.035, 1.72, -0.95, 0, Math.PI / 2, 0, false);
+        const pipe = 0x8f9aa0; b.cyl('metal', 0.016, 0.016, 0.72, 8, -W + 0.03, 2.20, 0.2, pipe); b.cyl('metal', 0.016, 0.016, 4.9, 8, -W + 0.03, 2.55, 0, pipe, Math.PI / 2, 0, 0); b.cyl('metal', 0.016, 0.016, 6.7, 8, 0, 2.55, D - 0.03, pipe, 0, 0, Math.PI / 2);
+        for (const [px, y0] of [[1.16, 1.16], [-0.45, 0.48]]) { b.cyl('metal', 0.013, 0.013, 2.55 - y0, 8, px, (2.55 + y0) / 2, D - 0.025, pipe); b.box('metal', 0.09, 0.09, 0.05, px, 2.55, D - 0.03, pipe); }
 
-        // Framed posters on +x and +z walls
-        const p1Mat = new THREE.MeshStandardMaterial({ map: textures.poster('sunset'), roughness: 0.75 });
-        const p2Mat = new THREE.MeshStandardMaterial({ map: textures.poster('hash'), roughness: 0.75 });
-        // Poster on +x cleanly above bedside sconce
-        b.bevel('wood', 0.03, 0.76, 0.60, 0.01, W - 0.015, 1.88, 2.08, 0x4b3120);
-        addTexturedPlane(root, 0.52, 0.68, p1Mat, W - 0.035, 1.88, 2.08, 0, -Math.PI / 2, 0, false);
-        // Poster on +z wall between door and bed (x = 0.2)
-        b.bevel('wood', 0.64, 0.80, 0.03, 0.01, 0.25, 1.65, D - 0.015, 0x3b2a1e);
-        addTexturedPlane(root, 0.56, 0.72, p2Mat, 0.25, 1.65, D - 0.035, 0, Math.PI, 0, false);
+        // Wall clock
+        b.cyl('metal', 0.14, 0.14, 0.04, 20, -0.12, 1.98, D - 0.02, 0x2a2e32, Math.PI / 2, 0, 0);
+        b.cyl('matte', 0.122, 0.122, 0.044, 20, -0.12, 1.98, D - 0.022, 0xf2efe6, Math.PI / 2, 0, 0);
 
-        // Wall clock & light switch near door on +z wall
-        b.cyl('wood', 0.14, 0.14, 0.04, 16, -0.68, 1.92, D - 0.02, 0x5c3a24, Math.PI / 2, 0, 0);
-        b.cyl('matte', 0.115, 0.115, 0.044, 16, -0.68, 1.92, D - 0.022, 0xf2e8d4, Math.PI / 2, 0, 0);
-        b.box('matte', 0.08, 0.11, 0.02, -0.95, 1.25, D - 0.012, 0xe8dcc6); // Light switch plate
-
-        // Emergency little red nightlight LED indicator near breaker (-x wall)
-        b.box('metal', 0.05, 0.10, 0.06, -W + 0.03, 2.15, 0.20, 0x2b333a);
-        b.box('emergRed', 0.03, 0.06, 0.04, -W + 0.05, 2.15, 0.20, 0xff4036);
+        // Emergency light above the breaker
+        b.box('metal', 0.05, 0.10, 0.06, -W + 0.03, 2.15, -0.02, 0x2b333a);
+        b.box('emergRed', 0.03, 0.06, 0.04, -W + 0.05, 2.15, -0.02, 0xff4036);
 
         // --- Ceiling Warm Pendant Lamp + Draped String Lights ---
         const lx = 0.25, lz = -0.05;
         b.cyl('metal', 0.08, 0.09, 0.04, 12, lx, H - 0.02, lz, 0x2b3238);
         b.cyl('metal', 0.009, 0.009, 0.42, 6, lx, H - 0.23, lz, 0x1d2328);
-        b.cyl('lampShade', 0.12, 0.26, 0.22, 16, lx, H - 0.44, lz, 0xf5d49a);
+        b.cyl('metal', 0.05, 0.24, 0.16, 18, lx, H - 0.44, lz, 0x2b3a33); b.cyl('lampShade', 0.225, 0.225, 0.01, 18, lx, H - 0.529, lz, 0xffe0aa);
         b.sphere('bulbWarm', 0.055, 10, 8, lx, H - 0.49, lz, 0xfff3cf);
-
-        // Draped warm string lights + connecting wire along back (-z) and left (-x) upper walls
-        b.box('metal', 6.1, 0.008, 0.008, 0, H - 0.16, -D + 0.055, 0x262c32);
-        b.box('metal', 0.008, 0.008, 4.5, -W + 0.055, H - 0.17, 0, 0x262c32);
-        for (let i = 0; i < 11; i++) {
-          const t = i / 10;
-          const sx = -3.0 + t * 6.0;
-          const sag = Math.sin(t * Math.PI * 2) * 0.07;
-          const sy = H - 0.14 - Math.abs(sag);
-          b.sphere('stringLed', 0.022, 6, 5, sx, sy, -D + 0.07, 0xffd27d);
-        }
-        for (let i = 0; i < 7; i++) {
-          const t = i / 6;
-          const sz = -2.2 + t * 4.4;
-          const sy = H - 0.15 - Math.abs(Math.sin(t * Math.PI) * 0.08);
-          b.sphere('stringLed', 0.022, 6, 5, -W + 0.07, sy, sz, 0xffd27d);
-        }
 
         // Build merged static room meshes
         b.build(mats, root, {
@@ -2365,7 +2453,7 @@ window.HEModels = {create(T) {
 
         // Warm bedside / desk practical fill
         const accentLight = new THREE.PointLight(0xffb464, 3.8, 5.5, 1.7);
-        accentLight.position.set(W - 0.55, 1.38, 1.65);
+        accentLight.position.set(2.75, 1.45, 1.75);
         root.add(accentLight);
 
         // LED spill light A (front of rack row)
@@ -2439,9 +2527,7 @@ window.HEModels = {create(T) {
             // Emissive fixture feedback
             mats.lampShade.emissiveIntensity = 0.95 * p + moon * 0.65;
             mats.bulbWarm.emissiveIntensity = 2.4 * p + moon * 1.2;
-            const twinkle = 0.88 + 0.12 * Math.sin(time * 2.4);
-            mats.stringLed.emissiveIntensity = (1.75 * p + moon * 1.4) * twinkle;
-            mats.stringLed.emissive.copy(cWarm).lerp(cGold, moon * 0.8);
+            mats.benchLamp.emissiveIntensity = 0.5 * p;
             mats.emergRed.emissiveIntensity = 0.15 + blackout * 3.6 * pulse;
 
             // Additive spill planes & volumetric shafts
@@ -2477,7 +2563,7 @@ window.HEModels = {create(T) {
       }
 
       // ================================================================
-      // ROOM 1: GARASI (6 x 4 x 3.4 m)
+      // ROOM 1: BRICK LOFT (6 x 4 x 4.4 m)
       // ================================================================
       function buildGarasi(root, L) {
         const b = geomTools.createBatcher();
@@ -2489,205 +2575,119 @@ window.HEModels = {create(T) {
           matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.06 }),
           wood: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.05 }),
           metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.76 }),
-          rubber: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.04 }),
+          chair: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.02 }),
           tubeLed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.25,
             emissive: new THREE.Color(0xfff1d6), emissiveIntensity: 2.3
           }),
-          frostedWin: new THREE.MeshStandardMaterial({
-            vertexColors: true, roughness: 0.4, metalness: 0.1,
-            emissive: new THREE.Color(0x426ea3), emissiveIntensity: 0.65
-          }),
+          stringLed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: new THREE.Color(0xffc773), emissiveIntensity: 1.9 }),
           emergRed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.3,
             emissive: new THREE.Color(0xff3024), emissiveIntensity: 0.15
           })
         };
 
-        // --- Shell (Concrete Floor, Cinderblock Walls, Corrugated Ceiling w/ Skylight Cutout) ---
-        const floorMat = new THREE.MeshStandardMaterial({
-          map: textures.garageFloor(), roughness: 0.68, metalness: 0.08
-        });
-        const wallMat = new THREE.MeshStandardMaterial({
-          map: textures.garageWall(), roughness: 0.88, metalness: 0.04
-        });
-        const ceilMat = new THREE.MeshStandardMaterial({
-          color: 0x3b4248, roughness: 0.82, metalness: 0.25
-        });
+        // --- Shell: plank floor, brick walls, three tall windows in the back wall ---
+        const floorMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0xb9a898, roughness: 0.62, metalness: 0.05 });
+        const wallMat = new THREE.MeshStandardMaterial({ map: textures.brick(), roughness: 0.92, metalness: 0.0 }); wallMat.color.setRGB(1.12, 1.2, 1.2);
+        const ceilMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0x6f5a49, roughness: 0.94 });
+        const flo = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true), fuv = flo.geometry.attributes.uv;
+        for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) * 1.6, fuv.getY(i) * 1.3);
+        addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, Math.PI / 2, 0, 0, false);
+        const T = 1.05, wy0 = 0.9, wy1 = 3.95, WX = [-3.95, 0, 3.95], ww = 3.0;
+        panel(root, wallMat, W * 2, H, 0, H / 2, D, Math.PI, T, 0, 0);
+        panel(root, wallMat, D * 2, H, -W, H / 2, 0, Math.PI / 2, T, 0, 0);
+        panel(root, wallMat, D * 2, H, W, H / 2, 0, -Math.PI / 2, T, 0, 0);
+        panel(root, wallMat, W * 2, wy0, 0, wy0 / 2, -D, 0, T, 0, 0);
+        panel(root, wallMat, W * 2, H - wy1, 0, (H + wy1) / 2, -D, 0, T, 0, wy1);
+        for (const [x0, x1] of [[-W, -5.45], [-2.45, -1.5], [1.5, 2.45], [5.45, W]]) panel(root, wallMat, x1 - x0, wy1 - wy0, (x0 + x1) / 2, (wy0 + wy1) / 2, -D, 0, T, x0 + W, wy0);
 
-        addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true);
-        addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, -D, 0, 0, 0, true);
-        addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, D, 0, Math.PI, 0, true);
-        addTexturedPlane(root, D * 2, H, wallMat, -W, H / 2, 0, 0, Math.PI / 2, 0, true);
-        addTexturedPlane(root, D * 2, H, wallMat, W, H / 2, 0, 0, -Math.PI / 2, 0, true);
-
-        // Ceiling split around central skylight: x in [-1.6, 1.6], z in [-0.7, 0.7]
-        const skX = 1.6, skZ = 0.7;
-        addTexturedPlane(root, W - skX, D * 2, ceilMat, -(W + skX) / 2, H, 0, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, W - skX, D * 2, ceilMat, (W + skX) / 2, H, 0, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, skX * 2, D - skZ, ceilMat, 0, H, -(D + skZ) / 2, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, skX * 2, D - skZ, ceilMat, 0, H, (D + skZ) / 2, Math.PI / 2, 0, 0, false);
-
-        // Skylight recessed shaft & night sky above
+        // City outside, two layers so the day can fade in; three tiles, the middle one mirrored
         const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night') });
-        for (const m of [skyMat, dayMat('dayB')]) addTexturedPlane(root, skX * 2 + 0.4, skZ * 2 + 0.4, m, 0, H + 0.55, 0, Math.PI / 2, 0, 0, false);
-        b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, -skZ, 0x2a3238);
-        b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, skZ, 0x2a3238);
-        b.box('metal', 0.08, 0.56, skZ * 2, -skX, H + 0.28, 0, 0x2a3238);
-        b.box('metal', 0.08, 0.56, skZ * 2, skX, H + 0.28, 0, 0x2a3238);
-        // Skylight mullions
-        b.box('metal', 0.06, 0.06, skZ * 2, -0.55, H + 0.12, 0, 0x455059);
-        b.box('metal', 0.06, 0.06, skZ * 2, 0.55, H + 0.12, 0, 0x455059);
-        b.box('metal', skX * 2, 0.06, 0.06, 0, H + 0.12, 0, 0x455059);
-
-        // --- Exposed Ceiling Beams & Suspended Tube Lights ---
-        const beamZ = [-3.0, -1.4, 1.4, 3.0];
-        for (let i = 0; i < beamZ.length; i++) {
-          b.box('metal', W * 2, 0.18, 0.12, 0, H - 0.10, beamZ[i], 0x2e363d);
-          // Diagonal gusset braces at wall ends
-          b.box('metal', 0.52, 0.08, 0.08, -W + 0.24, H - 0.34, beamZ[i], 0x3b454d, 0, 0, 0.72);
-          b.box('metal', 0.52, 0.08, 0.08, W - 0.24, H - 0.34, beamZ[i], 0x3b454d, 0, 0, -0.72);
+        for (const m of [skyMat, dayMat('dayB')]) for (let k = -1; k < 2; k++) {
+          const o = addTexturedPlane(root, 9, 4.6, m, k * 9, 2.55, -D - 2.2 + (m === skyMat ? 0 : 0.01), 0, 0, 0, false);
+          if (!k) { const u = o.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
+        }
+        // Deep reveals, black steel grid, stone sill
+        for (const x of WX) {
+          for (const k of [-1, 1]) b.box('matte', 0.03, wy1 - wy0, 0.26, x + k * (ww / 2 + 0.012), (wy0 + wy1) / 2, -D - 0.13, 0x7a4334);
+          b.box('matte', ww, 0.03, 0.26, x, wy1 + 0.012, -D - 0.13, 0x6a3a2d);
+          b.bevel('matte', ww + 0.16, 0.07, 0.34, 0.012, x, wy0 - 0.02, -D - 0.08, 0xa39b8f); b.box('matte', ww + 0.2, 0.16, 0.03, x, wy1 + 0.10, -D + 0.01, 0x8d6a58);
+          for (let k = 0; k <= 6; k++) b.box('metal', k % 6 ? 0.03 : 0.06, wy1 - wy0, 0.05, x - ww / 2 + k * ww / 6, (wy0 + wy1) / 2, -D - 0.12, 0x1d2124);
+          for (let k = 0; k <= 5; k++) b.box('metal', ww, k % 5 ? 0.03 : 0.06, 0.05, x, wy0 + k * (wy1 - wy0) / 5, -D - 0.12, 0x1d2124);
         }
 
-        // 4 suspended twin fluorescent tube fixtures
-        const tubeCoords = [[-3.1, -1.6], [3.1, -1.6], [-3.1, 1.6], [3.1, 1.6]];
-        for (let i = 0; i < tubeCoords.length; i++) {
-          const [tx, tz] = tubeCoords[i];
-          b.cyl('metal', 0.01, 0.01, 0.36, 6, tx - 0.62, H - 0.18, tz, 0x556069);
-          b.cyl('metal', 0.01, 0.01, 0.36, 6, tx + 0.62, H - 0.18, tz, 0x556069);
-          b.bevel('metal', 1.56, 0.06, 0.24, 0.015, tx, H - 0.36, tz, 0x455059);
-          b.cyl('tubeLed', 0.022, 0.022, 1.44, 8, tx, H - 0.40, tz - 0.05, 0xfff8e8, 0, 0, Math.PI / 2);
-          b.cyl('tubeLed', 0.022, 0.022, 1.44, 8, tx, H - 0.40, tz + 0.05, 0xfff8e8, 0, 0, Math.PI / 2);
-        }
+        // --- Timber beams, round duct, black dome pendants ---
+        for (const z of [-3.1, -1.05, 1.05, 3.1]) b.box('wood', W * 2, 0.26, 0.2, 0, H - 0.13, z, 0x5a3d29);
+        for (const x of [-3, 3]) b.box('wood', 0.16, 0.16, D * 2, x, H - 0.34, 0, 0x4e3524);
+        b.cyl('metal', 0.19, 0.19, 11.9, 18, 0, H - 0.62, 2.35, 0x9aa4aa, 0, 0, Math.PI / 2);
+        for (let k = -5; k <= 5; k++) b.cyl('metal', 0.2, 0.2, 0.04, 18, k * 1.15, H - 0.62, 2.35, 0x7e888e, 0, 0, Math.PI / 2);
+        for (const x of [-3.4, 0, 3.4]) b.box('metal', 0.34, 0.04, 0.18, x, H - 0.81, 2.35, 0x4a5258);
+        for (const [x, z] of [[-3.1, -0.9], [3.1, -0.9], [-3.1, 1.5], [3.1, 1.5]]) { b.cyl('metal', 0.008, 0.008, 1.3, 6, x, H - 0.65, z, 0x15181a); b.cyl('metal', 0.05, 0.24, 0.17, 18, x, H - 1.37, z, 0x1e2225); b.cyl('tubeLed', 0.225, 0.225, 0.01, 18, x, H - 1.455, z, 0xfff0d0); b.sphere('tubeLed', 0.05, 10, 8, x, H - 1.47, z, 0xfff6e2); }
 
-        // High frosted clerestory windows on -x and +x walls (4-bar frame = zero z-fighting)
-        for (const side of [-1, 1]) {
-          for (let wz = -2.4; wz <= 2.4; wz += 2.4) {
-            const fx = side * (W - 0.035);
-            b.box('frostedWin', 0.02, 0.46, 1.68, side * (W - 0.018), 2.86, wz, 0x6b9ad0);
-            b.box('metal', 0.055, 0.05, 1.78, fx, 3.11, wz, 0x2c343b);
-            b.box('metal', 0.055, 0.05, 1.78, fx, 2.61, wz, 0x2c343b);
-            b.box('metal', 0.055, 0.54, 0.05, fx, 2.86, wz - 0.86, 0x2c343b);
-            b.box('metal', 0.055, 0.54, 0.05, fx, 2.86, wz + 0.86, 0x2c343b);
-            b.box('metal', 0.045, 0.46, 0.04, fx, 2.86, wz, 0x2c343b);
+        // String lights, four sagging runs from the windows to the door wall
+        for (const [x0, x1] of [[-4.6, -3.2], [-1.9, -0.7], [1.0, 1.9], [3.5, 4.7]]) {
+          let q0 = null;
+          for (let i = 0; i <= 14; i++) {
+            const t = i / 14, x = x0 + (x1 - x0) * t, z = -D + 0.05 + t * (D * 2 - 0.1), y = H - 0.42 - Math.sin(t * Math.PI) * 0.62;
+            if (q0) { const dx = x - q0[0], dz = z - q0[2], dy = y - q0[1]; b.box('metal', 0.009, 0.009, Math.hypot(dx, dz, dy) + 0.01, (x + q0[0]) / 2, (y + q0[1]) / 2, (z + q0[2]) / 2, 0x17191b, -Math.atan2(dy, dz), Math.atan2(dx, dz), 0); }
+            if (i && i < 14) { b.cyl('metal', 0.012, 0.012, 0.04, 6, x, y - 0.025, z, 0x17191b); b.sphere('stringLed', 0.034, 8, 6, x, y - 0.07, z, 0xffd27d); }
+            q0 = [x, y, z];
           }
         }
 
-        // --- Corrugated Steel Roller Door at +z (x = -2.4, w = 3.2, h = 2.5) ---
+        // --- Sliding timber door on a steel rail ---
         const dX = L.door.x, dW = L.door.w, dH = L.door.h;
-        const shutMat = new THREE.MeshStandardMaterial({
-          map: textures.shutter(), roughness: 0.52, metalness: 0.65
-        });
-        addTexturedPlane(root, dW, dH, shutMat, dX, dH / 2, D - 0.04, 0, Math.PI, 0, true);
-        // Side guide channels, bottom weather bar & overhead drum housing
-        b.box('metal', 0.12, dH + 0.15, 0.12, dX - dW / 2 - 0.04, dH / 2, D - 0.06, 0x2d353c);
-        b.box('metal', 0.12, dH + 0.15, 0.12, dX + dW / 2 + 0.04, dH / 2, D - 0.06, 0x2d353c);
-        b.bevel('metal', dW + 0.28, 0.36, 0.34, 0.03, dX, dH + 0.18, D - 0.17, 0x3b444c);
-        b.box('metal', dW - 0.06, 0.08, 0.06, dX, 0.06, D - 0.07, 0xd8a63c); // Yellow bottom bar
-        b.box('metal', 0.26, 0.04, 0.08, dX, 0.45, D - 0.09, 0x22282d); // Lift handle
-
-        // --- Heavy Workbench & Pegboard with Tools in Front-Right Corner (x: 3.75..5.75, z: 3.22..3.94) ---
-        const wbX = 4.78, wbZ = 3.58;
-        // Steel frame legs & lower shelf
-        b.box('metal', 0.07, 0.84, 0.07, wbX - 0.88, 0.42, wbZ - 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX + 0.88, 0.42, wbZ - 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX - 0.88, 0.42, wbZ + 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX + 0.88, 0.42, wbZ + 0.30, 0x2b333a);
-        b.box('wood', 1.72, 0.04, 0.58, wbX, 0.22, wbZ, 0x6f4a2d);
-        // Thick butcher-block timber top
-        b.bevel('wood', 1.92, 0.07, 0.70, 0.015, wbX, 0.86, wbZ, 0xb17845);
-        // Bench vise, red toolbox, wire spool & oil bottle on workbench
-        b.bevel('metal', 0.20, 0.16, 0.16, 0.02, wbX - 0.72, 0.96, wbZ - 0.16, 0x36648a);
-        b.cyl('metal', 0.015, 0.015, 0.20, 8, wbX - 0.72, 0.94, wbZ - 0.28, 0xa8b4be, 0, 0, Math.PI / 2);
-        b.bevel('metal', 0.44, 0.22, 0.22, 0.02, wbX + 0.44, 1.00, wbZ + 0.04, 0xb8382e); // Red toolbox
-        b.box('metal', 0.16, 0.03, 0.03, wbX + 0.44, 1.13, wbZ + 0.04, 0x23292e);
-        b.cyl('wood', 0.14, 0.14, 0.04, 12, wbX - 0.10, 0.92, wbZ + 0.06, 0x9b6b3e); // Cable spool
-        b.cyl('matte', 0.11, 0.11, 0.11, 12, wbX - 0.10, 0.99, wbZ + 0.06, 0xff8a3c);
-        b.cyl('wood', 0.14, 0.14, 0.04, 12, wbX - 0.10, 1.06, wbZ + 0.06, 0x9b6b3e);
-        // Plastic crate underneath workbench
-        b.bevel('matte', 0.48, 0.28, 0.38, 0.02, wbX - 0.35, 0.38, wbZ, 0x3b607a);
-        b.bevel('matte', 0.42, 0.24, 0.36, 0.02, wbX + 0.35, 0.36, wbZ, 0xc49a63);
-
-        // Pegboard on +z wall above workbench
-        const pegMat = new THREE.MeshStandardMaterial({ map: textures.pegboard(), roughness: 0.78 });
-        addTexturedPlane(root, 1.76, 1.04, pegMat, wbX, 1.68, D - 0.03, 0, Math.PI, 0, true);
-        // Chunky hung tools on pegboard (wrenches, hammer, saw, screwdrivers, cable ring)
-        for (let k = 0; k < 4; k++) {
-          const tx = wbX - 0.66 + k * 0.13;
-          const th = 0.24 + k * 0.04;
-          b.box('metal', 0.025, th, 0.02, tx, 1.88 - th / 2, D - 0.06, 0x9aa6b0);
-          b.torus('metal', 0.026, 0.009, 6, 10, tx, 1.88, D - 0.06, 0x9aa6b0);
+        for (const k of [-1, 1]) {
+          const x = dX + k * dW / 4; b.box('wood', dW / 2 - 0.02, dH, 0.05, x, dH / 2, D - 0.05, 0x6b4a33);
+          for (let i = -2; i <= 2; i++) b.box('wood', 0.012, dH, 0.055, x + i * 0.26, dH / 2, D - 0.052, 0x3f2b1d);
+          for (const y of [0.09, dH / 2, dH - 0.09]) b.box('metal', dW / 2 - 0.02, 0.13, 0.03, x, y, D - 0.085, 0x23282b);
+          for (const i of [-1, 1]) { b.box('metal', 0.11, dH, 0.03, x + i * (dW / 4 - 0.07), dH / 2, D - 0.086, 0x23282b); b.cyl('metal', 0.09, 0.09, 0.03, 16, x + i * 0.4, dH + 0.12, D - 0.1, 0x23282b, Math.PI / 2, 0, 0); }
+          b.box('metal', 0.04, 0.42, 0.05, dX + k * 0.17, 1.12, D - 0.12, 0xb9c2c8);
         }
-        // Hammer
-        b.box('wood', 0.03, 0.34, 0.025, wbX - 0.02, 1.68, D - 0.06, 0xb97f4b);
-        b.bevel('metal', 0.14, 0.055, 0.045, 0.01, wbX - 0.02, 1.86, D - 0.06, 0x363e45);
-        // Screwdrivers
-        const sdCols = [0xd64838, 0xffc93c, 0x38bdf8];
-        for (let k = 0; k < 3; k++) {
-          const sx = wbX + 0.22 + k * 0.09;
-          b.cyl('matte', 0.018, 0.016, 0.11, 8, sx, 1.86, D - 0.06, sdCols[k]);
-          b.cyl('metal', 0.006, 0.006, 0.18, 6, sx, 1.72, D - 0.06, 0xb0bcc6);
+        b.box('metal', dW + 0.7, 0.07, 0.04, dX, dH + 0.07, D - 0.07, 0x23282b);
+
+        // --- Bench with plants and tools in the corner; framed prints above ---
+        const wbX = 4.78, wbZ = 3.62;
+        bench(b, wbX, wbZ, 2.0, 0.62);
+        b.bevel('metal', 0.20, 0.16, 0.16, 0.02, wbX - 0.72, 0.99, wbZ - 0.14, 0x36648a); b.cyl('metal', 0.015, 0.015, 0.20, 8, wbX - 0.72, 0.97, wbZ - 0.26, 0xa8b4be, 0, 0, Math.PI / 2);
+        b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 0.92, wbZ + 0.04, 0x9b6b3e); b.cyl('matte', 0.10, 0.10, 0.11, 14, wbX - 0.24, 0.99, wbZ + 0.04, 0xe0701f); b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 1.06, wbZ + 0.04, 0x9b6b3e);
+        plant(b, wbX + 0.70, 0.905, wbZ + 0.04, 0.24, 31); plant(b, wbX + 0.28, 0.905, wbZ + 0.08, 0.14, 32);
+        for (const [x, t] of [[wbX - 0.42, 'sunset'], [wbX + 0.42, 'hash']]) { b.bevel('wood', 0.62, 0.80, 0.03, 0.01, x, 1.85, D - 0.016, 0x1f1a16); addTexturedPlane(root, 0.54, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster(t), roughness: 0.75 }), x, 1.85, D - 0.034, 0, Math.PI, 0, false); }
+
+        // --- Front-left corner: leather chair and a tall plant ---
+        const lx = -5.22, lz = 3.42;
+        b.bevel('chair', 0.78, 0.24, 0.74, 0.05, lx, 0.30, lz, 0x8a4f2c); b.bevel('chair', 0.78, 0.56, 0.18, 0.05, lx, 0.60, lz + 0.34, 0x7d4727, 0.12, 0, 0);
+        for (const k of [-1, 1]) { b.bevel('chair', 0.15, 0.44, 0.74, 0.04, lx + k * 0.40, 0.36, lz, 0x74411f); b.box('metal', 0.04, 0.16, 0.6, lx + k * 0.36, 0.08, lz, 0x1d2124); }
+        plant(b, -4.42, 0, 3.62, 0.34, 33); b.cyl('wood', 0.02, 0.025, 0.9, 6, -4.42, 0.65, 3.62, 0x6b4a33);
+        for (let i = 0; i < 12; i++) { const a = i * 2.4; b.sphere('matte', 0.15, 7, 5, -4.42 + Math.cos(a) * 0.24, 0.80 + i * 0.075, 3.62 + Math.sin(a) * 0.20, [0x3f7d46, 0x4f9152, 0x356b3f][i % 3], 1, 0.4, 0.7); }
+
+        // Hanging plants by the windows, long shelves above the side racks
+        for (const [x, z, h, n] of [[-1.98, -3.3, 1.0, 41], [1.98, -3.3, 1.25, 42], [-5.5, -3.3, 0.9, 43], [5.5, -3.3, 1.1, 44], [0.3, 3.4, 0.75, 45]]) plant(b, x, H - h - 0.4, z, 0.2, n, h + 0.26);
+        for (const [sx, z] of [[-1, -0.5], [1, 0.2]]) {
+          const X = sx * (W - 0.13); b.bevel('wood', 0.26, 0.045, 2.6, 0.01, X, 2.72, z, 0x8a5a36); for (const k of [-1, 1]) b.box('metal', 0.22, 0.03, 0.03, X, 2.68, z + k, 0x1d2124);
+          for (let k = 0; k < 7; k++) b.box('matte', 0.17, 0.2 + (k % 3) * 0.03, 0.045, X, 2.85 + (k % 3) * 0.015, z - 1.0 + k * 0.055, [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x23406e, 0xd9d0bd, 0x7d4727][k]);
+          b.bevel('matte', 0.2, 0.2, 0.34, 0.015, X, 2.845, z - 0.2, 0xb98a55); plant(b, X, 2.745, z + 0.35, 0.16, 50 + sx); b.bevel('matte', 0.2, 0.16, 0.3, 0.015, X, 2.825, z + 0.95, 0x4d575e);
         }
-        // Handsaw & coiled extension cable
-        b.box('metal', 0.46, 0.09, 0.012, wbX + 0.28, 1.40, D - 0.055, 0x9ca7b0, 0, 0, -0.06);
-        b.bevel('wood', 0.12, 0.12, 0.03, 0.01, wbX + 0.54, 1.40, D - 0.06, 0x99582c);
-        b.torus('matte', 0.14, 0.026, 8, 16, wbX - 0.45, 1.42, D - 0.07, 0xff8a3c);
 
-        // --- Stacked Tyres & Oil Jerrycan in Front-Left Corner (x: -5.85..-4.35, z: 3.25..3.90) ---
-        for (let t = 0; t < 3; t++) {
-          const tx = -5.32 + (t === 2 ? 0.04 : 0);
-          const tz = 3.55 - (t === 1 ? 0.03 : 0);
-          const ty = 0.13 + t * 0.25;
-          b.torus('rubber', 0.26, 0.125, 10, 18, tx, ty, tz, 0x20252a, Math.PI / 2, 0, 0);
-          b.cyl('metal', 0.16, 0.16, 0.12, 12, tx, ty, tz, 0x6f7b85);
-        }
-        // Leaning 4th tyre beside stack + red fuel jerrycan
-        b.torus('rubber', 0.25, 0.115, 10, 18, -4.62, 0.36, 3.68, 0x1e2328, 0.22, 0.42, 0);
-        b.bevel('metal', 0.22, 0.38, 0.14, 0.025, -4.46, 0.19, 3.36, 0xc2382c, 0, -0.3, 0);
-
-        // --- Back Corner Pockets (outside all rack clear zones) ---
-        // Back-left (-5.55, -3.55): compressed air cylinder & bucket
-        b.cyl('metal', 0.16, 0.16, 0.85, 12, -5.58, 0.44, -3.55, 0x3b6a8a);
-        b.sphere('metal', 0.16, 10, 8, -5.58, 0.86, -3.55, 0x3b6a8a);
-        b.cyl('matte', 0.16, 0.13, 0.30, 10, -5.22, 0.15, -3.45, 0xd8a33a);
-        // Back-right (5.55, -3.55): stacked industrial crates
-        b.bevel('matte', 0.56, 0.38, 0.46, 0.02, 5.52, 0.19, -3.52, 0x3e5263);
-        b.bevel('matte', 0.50, 0.34, 0.42, 0.02, 5.54, 0.55, -3.54, 0xc49a63, 0, 0.12, 0);
-
-        // --- Electrical Conduit Pipes & Workshop Signage ---
-        // Vertical conduit cleanly offset beside AWAS LISTRIK sign (z = 1.98)
-        b.cyl('metal', 0.022, 0.022, 1.4, 8, -W + 0.04, 2.35, 1.98, 0x7b8790);
-        b.cyl('metal', 0.022, 0.022, 5.8, 8, -W + 0.04, 2.48, -0.92, 0x7b8790, Math.PI / 2, 0, 0);
-        b.cyl('metal', 0.022, 0.022, 11.4, 8, 0, 2.48, -D + 0.04, 0x7b8790, 0, 0, Math.PI / 2);
-
-        // Warm task light mounted directly above the pegboard workbench
-        b.box('metal', 0.86, 0.05, 0.09, wbX, 2.28, D - 0.09, 0x2c343b);
-        b.box('tubeLed', 0.78, 0.03, 0.05, wbX, 2.24, D - 0.09, 0xffe9c2);
+        // Rug in the middle, conduit along the brick, neon over the desk
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.012, 2.5), new THREE.MeshStandardMaterial({ map: textures.rug(), color: 0xb8aea6, roughness: 0.94 })); rug.position.set(0.2, 0.006, 0.5); rug.receiveShadow = true; root.add(rug);
+        b.cyl('metal', 0.022, 0.022, 2.1, 8, -W + 0.04, 2.95, 2.5, 0x8f9aa0); b.cyl('metal', 0.022, 0.022, 7.9, 8, -W + 0.04, 3.95, 0, 0x8f9aa0, Math.PI / 2, 0, 0); outlet(b, 0.95, 1.2, D - 0.008); b.cyl('metal', 0.016, 0.016, 3.1, 8, 0.95, 2.8, D - 0.03, 0x8f9aa0);
+        const neonMat = new THREE.MeshBasicMaterial({ map: textures.neon(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+        addTexturedPlane(root, 2.6, 0.65, neonMat, 2.4, 2.86, D - 0.05, 0, Math.PI, 0, false);
 
         // Red fire extinguisher mounted on +x wall beside workbench
-        b.cyl('metal', 0.075, 0.075, 0.44, 10, W - 0.11, 1.15, 3.18, 0xc83428);
-        b.cyl('metal', 0.025, 0.045, 0.09, 8, W - 0.11, 1.41, 3.18, 0x23292e);
+        b.cyl('metal', 0.075, 0.075, 0.44, 10, W - 0.11, 1.15, 3.05, 0xc83428);
+        b.cyl('metal', 0.025, 0.045, 0.09, 8, W - 0.11, 1.41, 3.05, 0x23292e);
 
         // Emergency red bulkhead lamp beside roller door & breaker
-        b.bevel('metal', 0.24, 0.14, 0.10, 0.02, -4.35, 2.45, D - 0.05, 0x2b333a);
-        b.bevel('emergRed', 0.18, 0.08, 0.08, 0.015, -4.35, 2.45, D - 0.08, 0xff3b30);
-
-        // Workshop signs
-        const s1Mat = new THREE.MeshStandardMaterial({
-          map: textures.sign('bengkel', '#232a30', '#f3ece0', '#ff8a3c', 'GARAGE', 'POWER AREA', 'hazard'),
-          roughness: 0.65
-        });
-        const s2Mat = new THREE.MeshStandardMaterial({
-          map: textures.sign('awas', '#24292e', '#ffc93c', '#ff4d3d', 'DANGER', 'HIGH VOLTAGE', 'hazard'),
-          roughness: 0.65
-        });
-        addTexturedPlane(root, 1.35, 0.66, s1Mat, -2.6, 2.86, -D + 0.02, 0, 0, 0, false);
-        addTexturedPlane(root, 0.85, 0.42, s2Mat, -W + 0.02, 2.28, 2.5, 0, Math.PI / 2, 0, false);
+        b.bevel('metal', 0.24, 0.14, 0.10, 0.02, -4.45, 2.85, D - 0.05, 0x2b333a);
+        b.bevel('emergRed', 0.18, 0.08, 0.08, 0.015, -4.45, 2.85, D - 0.08, 0xff3b30);
 
         b.build(mats, root, {
           wood: { cast: true, receive: true },
           metal: { cast: true, receive: true },
-          rubber: { cast: true, receive: true },
+          chair: { cast: true, receive: true },
           matte: { cast: true, receive: true }
         });
 
@@ -2702,19 +2702,16 @@ window.HEModels = {create(T) {
         });
         addRackMarkingsAndSpills(root, L, 'garasi', spillMat, wallSpillMat);
 
-        // Cool moonlight shaft descending softly from skylight
-        const skyShaftMat = new THREE.MeshBasicMaterial({
-          map: textures.shaft(), color: 0x7cb0eb, transparent: true, opacity: 0.07,
-          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-        });
-        addTexturedPlane(root, 3.1, 3.3, skyShaftMat, 0, 1.75, 0.15, 0.10, 0, 0, false);
+        // Light from the windows falling into the room
+        const skyShaftMat = new THREE.MeshBasicMaterial({ map: textures.shaft(), color: 0x7cb0eb, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        for (const x of WX) addTexturedPlane(root, 2.8, 3.6, skyShaftMat, x, 2.0, -D + 1.2, -0.62, 0, 0, false);
 
         // Emergency red halo
         const redGlowMat = new THREE.MeshBasicMaterial({
           map: textures.glow(), color: 0xff3024, transparent: true, opacity: 0.0,
           blending: THREE.AdditiveBlending, depthWrite: false
         });
-        addTexturedPlane(root, 1.6, 1.6, redGlowMat, -4.35, 2.45, D - 0.12, 0, Math.PI, 0, false);
+        addTexturedPlane(root, 1.6, 1.6, redGlowMat, -4.45, 2.85, D - 0.12, 0, Math.PI, 0, false);
 
         const dust = createDustSystem(root, L, 150, 702);
 
@@ -2722,8 +2719,8 @@ window.HEModels = {create(T) {
         const hemi = new THREE.HemisphereLight(0xb8cae0, 0x3d3832, 0.62);
         root.add(hemi);
 
-        const keyLight = new THREE.SpotLight(0xffe9cc, 22.0, 18, 1.32, 0.68, 1.35);
-        keyLight.position.set(0, H - 0.25, 0.2);
+        const keyLight = new THREE.SpotLight(0xffd9a8, 30.0, 20, 1.32, 0.68, 1.35);
+        keyLight.position.set(0, H - 0.7, 0.4);
         keyLight.target.position.set(0, 0, -1.2);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
@@ -2735,7 +2732,7 @@ window.HEModels = {create(T) {
 
         // Cool skylight + tube fill
         const accentLight = new THREE.PointLight(0x88b8ee, 5.5, 11, 1.4);
-        accentLight.position.set(0, H - 0.3, 0.1);
+        accentLight.position.set(0, 2.6, -D + 0.7);
         root.add(accentLight);
 
         // LED spill A (back rack wall)
@@ -2766,16 +2763,16 @@ window.HEModels = {create(T) {
 
             // Subtle fluorescent warmth & occasional tiny tube hum
             const hum = p > 0.2 ? 0.98 + 0.02 * Math.sin(time * 27.0) : 1.0;
-            keyLight.intensity = (21.0 * p * hum) + moon * 11.0;
-            keyLight.color.setHex(0xffebd0).lerp(cHeat, heat * 0.45).lerp(cGold, moon * 0.72);
+            keyLight.intensity = (30.0 * p * hum) + moon * 13.0;
+            keyLight.color.setHex(0xffd5a0).lerp(cHeat, heat * 0.45).lerp(cGold, moon * 0.72);
 
             // Skylight cool moonlit glow stays alive during blackout!
             accentLight.intensity = 2.8 + 2.8 * p + blackout * 1.4 + moon * 5.0;
             accentLight.color.setHex(0x8ab8eb).lerp(cMoonBlue, blackout * 0.6).lerp(cGold, moon * 0.8);
 
-            hemi.intensity = 0.26 + 0.38 * p + moon * 0.32;
-            cTmp.setHex(0xadc2dc).lerp(cMoonBlue, blackout * 0.7).lerp(cGold, moon * 0.62);
-            cTmp2.setHex(0x3f3a34).lerp(cHue, load * (0.25 + blackout * 0.38)).lerp(cHeat, heat * 0.45);
+            hemi.intensity = 0.3 + 0.95 * p + moon * 0.32;
+            cTmp.setHex(0xe6cdb0).lerp(cMoonBlue, blackout * 0.7).lerp(cGold, moon * 0.62);
+            cTmp2.setHex(0x5a4030).lerp(cHue, load * (0.25 + blackout * 0.38)).lerp(cHeat, heat * 0.45);
             hemi.color.copy(cTmp);
             hemi.groundColor.copy(cTmp2);
 
@@ -2804,8 +2801,11 @@ window.HEModels = {create(T) {
 
             mats.tubeLed.emissiveIntensity = 2.4 * p * hum + moon * 1.1;
             mats.tubeLed.emissive.setHex(0xfff1d6).lerp(cGold, moon * 0.7);
-            mats.frostedWin.emissiveIntensity = 0.55 + blackout * 0.35 + moon * 0.45 + st.day * 0.12;
-            mats.frostedWin.emissive.setHex(0x4a7ab5).lerp(cGold, moon * 0.6).lerp(cDay, st.day * 0.85);
+            mats.stringLed.emissiveIntensity = (1.9 * p + moon * 1.4) * (0.92 + 0.08 * Math.sin(time * 2.4));
+            mats.stringLed.emissive.setHex(0xffc773).lerp(cGold, moon * 0.8);
+            neonMat.opacity = p;
+            accentLight.color.lerp(cDay, st.day * 0.85);
+            accentLight.intensity += st.day * 6;
             mats.emergRed.emissiveIntensity = 0.2 + blackout * 4.2 * pulse;
 
             spillMat.color.copy(cHue).lerp(cGold, moon * 0.35);
@@ -2814,7 +2814,8 @@ window.HEModels = {create(T) {
             wallSpillMat.opacity = (0.04 + load * 0.28) * (1 + blackout * 0.58);
 
             skyShaftMat.color.setHex(0x7cb0eb).lerp(cGold, moon * 0.85).lerp(cHeat, heat * 0.35);
-            skyShaftMat.opacity = 0.06 + blackout * 0.10 + moon * 0.11;
+            skyShaftMat.color.lerp(cDay, st.day);
+            skyShaftMat.opacity = 0.04 + blackout * 0.10 + moon * 0.11 + st.day * 0.09;
             redGlowMat.opacity = blackout * 0.62 * pulse;
 
             cTmp.setHex(0x181f28)
@@ -3367,11 +3368,14 @@ window.HEModels = {create(T) {
       mesh() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.userData.own = 1; return m; } }; };
     const CABLE = ['#15171a', '#15171a', '#1f2226', '#2b2f34', '#1d4f8f', '#c4581f'];
     let noteT = null; const notes = () => { if (noteT) return noteT; const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
-      [[14, 18, '#f1dc6b', ['sell above', '$40 !!'], -.05], [182, 34, '#efb4a4', ['do NOT', 'overclock', 'while asleep'], .04], [348, 14, '#f1dc6b', ['rent', 'friday'], .07]].forEach(([x, y, col, t, a]) => { g.save(); g.translate(x + 70, y + 74); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 5; g.fillStyle = col; g.fillRect(-70, -70, 142, 142); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(-70, -70, 142, 24); g.fillStyle = '#25304a'; g.font = '25px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; g.textAlign = 'center'; t.forEach((s, i) => g.fillText(s, (i % 2) * 5 - 2, 14 + (i - (t.length - 1) / 2) * 34)); g.restore(); });
+      [[14, 18, '#f1dc6b', ['sell when', 'it doubles'], -.05], [182, 34, '#efb4a4', ['do NOT', 'overclock', 'while asleep'], .04], [348, 14, '#f1dc6b', ['rent', 'friday'], .07]].forEach(([x, y, col, t, a]) => { g.save(); g.translate(x + 70, y + 74); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 5; g.fillStyle = col; g.fillRect(-70, -70, 142, 142); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(-70, -70, 142, 24); g.fillStyle = '#25304a'; g.font = '25px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; g.textAlign = 'center'; t.forEach((s, i) => g.fillText(s, (i % 2) * 5 - 2, 14 + (i - (t.length - 1) / 2) * 34)); g.restore(); });
       noteT = new T.CanvasTexture(c); noteT.colorSpace = T.SRGBColorSpace; return noteT; };
     // spots for flattened delivery boxes: against a wall, facing the room
     const LEAN = [{ x: .8, z: 2.6, ry: Math.PI }, { x: -6, z: 1.72, ry: Math.PI / 2 }, { x: 3.3, z: 8, ry: Math.PI }], WALL = [.45, .5, .6];
-    let old = null, hands = null;
+    let old = null, hands = null, day = '';
+    // tear-off calendar with the in-game date
+    const calC = document.createElement('canvas'); calC.width = 192; calC.height = 256; const calT = new T.CanvasTexture(calC); calT.colorSpace = T.SRGBColorSpace; const calM = new T.MeshLambertMaterial({ map: calT }), CAL = [[-.12, 1.5], [.45, 1.7]], NAME = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+    const page = d => { const g = calC.getContext('2d'), [w, n, m] = d.s.split(' '); g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, 192, 256); g.fillStyle = '#b5321c'; g.fillRect(0, 0, 192, 62); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 34px Bahnschrift, system-ui'; g.fillText(m + ' ' + d.y, 96, 43); g.fillStyle = d.w % 6 ? '#23282c' : '#b5321c'; g.font = '700 116px Bahnschrift, system-ui'; g.fillText(n, 96, 176); g.font = '600 34px Bahnschrift, system-ui'; g.fillText(NAME[w], 96, 228); calT.needsUpdate = true; };
     return {
       build(parent, S, L) {
         if (old) old.traverse(o => { if (o.userData.own) o.geometry.dispose(); }); const G = old = new T.Group(), b = bag(); parent.add(G); hands = null;
@@ -3394,11 +3398,12 @@ window.HEModels = {create(T) {
         const N = new T.Mesh(new T.PlaneGeometry(.52, .26), new T.MeshLambertMaterial({ map: notes(), transparent: true })); N.userData.own = 1; N.position.set(-.12, 1.62, -WALL[S.stage] + .012); D.add(N); G.add(D);
         if (S.stage === 0) { // takeaway on the floor, and the wall clock hands
           b.box(.33, .035, .33, 1.2, .018, 2.2, '#c9b08a', 0, .35); b.box(.33, .008, .33, 1.17, .045, 2.23, '#bda27b', .05, .42);
-          hands = [[.012, .07], [.009, .095]].map(([w, h]) => { const g = new T.BoxGeometry(w, h, .006); g.translate(0, h / 2 - .01, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#1d2328' })); m.userData.own = 1; m.position.set(-.68, 1.92, L.z - .05); G.add(m); return m; });
+          hands = [[.012, .07], [.009, .095]].map(([w, h]) => { const g = new T.BoxGeometry(w, h, .006); g.translate(0, h / 2 - .01, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#1d2328' })); m.userData.own = 1; m.position.set(-.12, 1.98, L.z - .05); G.add(m); return m; });
         }
+        if (CAL[S.stage]) { const m = new T.Mesh(new T.PlaneGeometry(.27, .36), calM); m.userData.own = 1; m.position.set(CAL[S.stage][0], CAL[S.stage][1], L.z - .012); m.rotation.y = Math.PI; G.add(m); }
         G.add(b.mesh());
       },
-      clock(h) { if (hands) { hands[0].rotation.z = h / 12 * Math.PI * 2; hands[1].rotation.z = (h % 1) * Math.PI * 2; } }
+      clock(h, d) { if (d && d.s !== day) { day = d.s; page(d); } if (hands) { hands[0].rotation.z = h / 12 * Math.PI * 2; hands[1].rotation.z = (h % 1) * Math.PI * 2; } }
     };
   } };
 })();
@@ -3649,13 +3654,14 @@ window.HEModels = {create(T) {
 const $ = i => document.getElementById(i), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z), R = (a = 1) => (Math.random() - .5) * 2 * a, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEMO = window.HE_DEMO || null, KEY = 'hash-empire-1', TC = [0, '#8fd16a', '#38bdf8', '#ff7a2f', '#e858c8', '#7df9ff'], GOLD = '#ffd24a', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const num = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }), fmt = n => { const a = Math.abs(n); return '$' + (a >= 1e6 ? HESim.short(n) : a >= 1e5 ? num(Math.floor(n / 1e3)) + 'K' : a < 10 && a % 1 ? n.toFixed(1) : num(Math.floor(n))); };
+const prc = n => n < 100 ? '$' + n.toFixed(2) : fmt(n), sgn = n => (n < 0 ? '-' : n > 0 ? '+' : '') + fmt(Math.abs(n)); // coin prices keep their cents, income keeps its sign
 
 // ---------- DOM
 const fing = matchMedia('(pointer: coarse)').matches;
 const app = $('app');
 const line = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', met = (id, n) => `<div class="m" id="${id}"><span class="n">${n}</span><span class="v"></span><span class="bar"><i></i></span></div>`;
 if (window.top === window) document.body.classList.add('solo');
-app.insertAdjacentHTML('beforeend', `<div id="rank"><b></b><span class="p"></span><span class="n"></span></div>
+app.insertAdjacentHTML('beforeend', `<div id="rank"><span class="d"></span><span class="ck"></span><b></b><span class="n"></span></div>
 <div id="sys"><button id="snd" title="Sound" aria-label="Sound"></button><button id="full" title="Full screen" aria-label="Full screen"></button><button id="gear" title="Settings" aria-label="Settings"></button></div>
 <div id="wallet"><div class="money"><span id="cash"></span><span id="rate"></span></div><div class="plate"><div class="sale"><span id="coins"></span><span id="price"></span><button id="sell" data-key="Q">Sell</button></div>
 <div id="meters">${met('mPow', 'Power')}${met('mHeat', 'Heat')}</div></div></div>
@@ -3707,24 +3713,21 @@ const cloud = HECloud.create({ read: plain, apply: n => { take(n); say('Loaded y
 const sc2 = document.createElement('canvas'); sc2.width = 512; sc2.height = 288;
 const stx = new T3.CanvasTexture(sc2); stx.colorSpace = T3.SRGBColorSpace; const scrM = new T3.MeshBasicMaterial({ map: stx, toneMapped: false });
 function chart(c, big) {
-  const g = c.getContext('2d'), w = c.width, h = c.height, H = sim.hist, lo = Math.min(...H, 12) * .9, hi = Math.max(...H, 30) * 1.08, col = S.price >= 20 ? '#43d9a3' : '#ff6a55', t = big ? h * .34 : 6;
+  const g = c.getContext('2d'), w = c.width, h = c.height, H = sim.hist, U = sim.coin().p, lo = Math.min(...H, U * .6) * .9, hi = Math.max(...H, U * 1.5) * 1.08, col = S.price >= U ? '#43d9a3' : '#ff6a55', t = big ? h * .34 : 6;
   g.clearRect(0, 0, w, h);
   if (big) { g.fillStyle = '#0d1418'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1d2a31'; g.lineWidth = 1; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 8, t); g.lineTo(i * w / 8, h); g.stroke(); } }
   const X = i => i / (H.length - 1) * (w - (big ? 14 : 6)), Y = v => t + (h - t - 6) * (1 - (v - lo) / (hi - lo));
   g.beginPath(); H.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(0, Y(v))); g.strokeStyle = col; g.lineWidth = big ? 5 : 3; g.lineJoin = 'round'; g.stroke();
   if (!big) return; g.lineTo(X(H.length - 1), h); g.lineTo(0, h); g.globalAlpha = .18; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(X(H.length - 1), Y(H[H.length - 1]), big ? 8 : 4, 0, 7); g.fill();
-  if (big) { g.fillStyle = '#ffc93c'; g.font = '800 58px system-ui'; g.fillText(fmt(S.price), 18, 62); g.fillStyle = '#d7e3e8'; g.font = '700 25px system-ui'; g.textAlign = 'right'; g.fillText(fmt(sim.rate()) + '/s', w - 18, 38); g.fillText(sim.cards() + (sim.cards() === 1 ? ' card' : ' cards'), w - 18, 70); const gr = S.gr[S.stage]; if (gr) { g.fillStyle = gr > 4 ? '#ffc93c' : '#d7e3e8'; g.font = '800 78px system-ui'; g.fillText(HESim.LETTER[gr], w - 18, h - 24); } g.textAlign = 'left'; }
+  if (big) { g.fillStyle = '#ffc93c'; g.font = '800 58px system-ui'; g.fillText(prc(S.price), 18, 62); g.fillStyle = '#93a1a8'; g.font = '700 25px system-ui'; g.fillText(sim.coin().n, 20, 94); g.fillStyle = '#d7e3e8'; g.font = '700 25px system-ui'; g.textAlign = 'right'; g.fillText(sgn(sim.rate() * 15) + '/h', w - 18, 38); g.fillText(sim.cards() + (sim.cards() === 1 ? ' card' : ' cards'), w - 18, 70); const gr = S.gr[S.stage]; if (gr) { g.fillStyle = gr > 4 ? '#ffc93c' : '#d7e3e8'; g.font = '800 78px system-ui'; g.fillText(HESim.LETTER[gr], w - 18, h - 24); } g.textAlign = 'left'; }
 }
 
-// grafik bursa: skala harga, garis, harga terakhir
-function tradeChart(c) {
+// grafik kecil per koin; garis putus = harga biasa
+function spark(c, k) {
   const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
-  const g = c.getContext('2d'), H = sim.hist, hi0 = Math.max(...H, 30), st = [5, 10, 20, 25, 50, 100, 200].find(v => hi0 / v <= 6) || 500, hi = Math.ceil(hi0 * 1.04 / st) * st, R0 = w - 56, B = h - 24, Y = v => B - v / hi * (B - 12), X = i => i / (H.length - 1) * R0, last = H[H.length - 1], col = last >= 20 ? '#5cc998' : '#f0806c';
-  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.font = '13px Bahnschrift, system-ui'; g.textBaseline = 'middle'; g.lineWidth = 1;
-  for (let v = 0; v <= hi; v += st) { const y = Math.round(Y(v)) + .5; g.strokeStyle = '#262c30'; g.beginPath(); g.moveTo(0, y); g.lineTo(R0, y); g.stroke(); if (Math.abs(Y(v) - Y(last)) > 16) { g.fillStyle = '#a5abaf'; g.fillText('$' + v, R0 + 10, y); } }
-  g.fillStyle = '#a5abaf'; g.fillText('45 seconds ago', 0, h - 9); g.textAlign = 'right'; g.fillText('now', R0, h - 9); g.textAlign = 'left';
-  g.beginPath(); H.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(0, Y(v))); g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
-  const y = Y(last); g.fillStyle = col; g.fillRect(R0 + 3, y - 11, 46, 22); g.fillStyle = '#121619'; g.fillText(fmt(last), R0 + 10, y + 1);
+  const g = c.getContext('2d'), H = sim.hists[k], U = HESim.COIN[k].p, lo = Math.min(...H, U * .7), hi = Math.max(...H, U * 1.3), Y = v => 4 + (h - 8) * (1 - (v - lo) / (hi - lo)); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#3d464c'; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, Y(U)); g.lineTo(w, Y(U)); g.stroke(); g.setLineDash([]);
+  g.beginPath(); H.forEach((v, i) => g.lineTo(i / (H.length - 1) * w, Y(v))); g.strokeStyle = H[H.length - 1] >= U ? '#5cc998' : '#f0806c'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
 }
 
 // ---------- isi ruangan
@@ -3773,7 +3776,7 @@ function ropeStep() {
   ropeM[k].position.copy(b); ropeM[k].quaternion.copy(cam.quaternion); ropeM[k].rotateX(-.5); const e = b.clone().add(V(0, -.05, .02).applyQuaternion(ropeM[k].quaternion)), t = tube(hang(a, e, Math.max(.08, .5 - a.distanceTo(b) * .15), 6), 18); if (rope) { rope.geometry.dispose(); rope.geometry = t; rope.material = cabM[k]; } else { rope = new T3.Mesh(t, cabM[k]); rope.frustumCulled = false; sc.add(rope); }
 }
 let messN = -1; const cardN = () => S.racks.reduce((a, r) => a + r.c.filter(Boolean).length, 0), mess = () => { messN = cardN(); clutter.build(props, S, L); };
-const hour = () => (19.6 + (S.clk || 0) / 15) % 24, day = h => { const e = (a, b) => { const u = clamp((h - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }; return e(5.5, 7.8) * (1 - e(17.2, 19.4)); };
+const hour = () => sim.hour(), day = h => { const e = (a, b) => { const u = clamp((h - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }; return e(5.5, 7.8) * (1 - e(17.2, 19.4)); };
 const boxPos = i => V(L.delivery.x + (i % 2 ? .3 : -.3), (i >> 2) * .37, L.delivery.z + ((i >> 1) % 2 ? .26 : -.22));
 function syncBoxes(quiet) {
   for (let i = hits.length; i--;) if (hits[i].userData.k === 'box') { props.remove(hits[i]); hits.splice(i, 1); }
@@ -3786,7 +3789,7 @@ const GS = .25;
 const solid = (x, z) => { const r = .3; if (Math.abs(x) > L.x - r || Math.abs(z) > L.z - r) return true; for (const b of grid.blk) if (Math.abs(x - b[0]) < b[2] + r && Math.abs(z - b[1]) < b[3] + r) return true; return false; };
 function mkGrid() {
   const W = Math.round(L.x * 2 / GS), D = Math.round(L.z * 2 / GS), a = new Uint8Array(W * D), blk = [], rect = (o, w, d) => blk.push(Math.abs(Math.sin(o.ry)) > .5 ? [o.x, o.z, d / 2, w / 2] : [o.x, o.z, w / 2, d / 2]);
-  S.racks.forEach((r, i) => rect(L.racks[i], 1.5, .62)); rect(L.desk, 1.5, .75); grid = { W, D, a, blk };
+  S.racks.forEach((r, i) => rect(L.racks[i], 1.5, .62)); rect(L.desk, 1.5, .75); blk.push(...(L.solid || [])); grid = { W, D, a, blk };
   for (let i = 0; i < W * D; i++) a[i] = solid(-L.x + (i % W + .5) * GS, -L.z + ((i / W | 0) + .5) * GS) ? 1 : 0;
 }
 function route(tx, tz) {
@@ -3850,7 +3853,7 @@ const handStep = dt => { if (empty > 0 && (empty -= dt) <= 0) { cardShow(true); 
 // ---------- kejadian
 let inst = null, shakeV = 0, wonT = 0, push = 0, bedT = 0, fanS = 1;
 const slotW = (i, j) => { const s = rackG[i].userData.slots[j]; return V(s.x, s.y, s.z).applyMatrix4(rackG[i].matrixWorld); };
-const doneTx = { rack: 'New rack installed', power: 'Power limit raised', cooler: 'Better cooling installed', racklv: 'All racks upgraded, +25% output', tune: 'Tuned, 25% more output', desk: 'New desk, coins sell for 15% more', robot: 'Technician robot is on duty', autosell: 'Auto-sell is on' };
+const doneTx = { rack: 'New rack installed', power: 'Power limit raised', cooler: 'Better cooling installed', racklv: 'All racks upgraded, +25% output', tune: 'Tuned, 25% more output', desk: 'New desk, coins sell for 15% more', robot: 'Technician robot is on duty', autosell: 'Auto-sell is on', autoswitch: 'Auto-switch is on' };
 Object.assign(ev, {
   no: () => { sfx.no(); say('Not enough money', 1.2); }, full: () => say('Too many boxes, open some first', 1.6), handfull: () => say('Hands full, install those cards first', 1.6),
   buy: k => {
@@ -3864,10 +3867,13 @@ Object.assign(ev, {
   plug: (i, p, bot) => { const g = rackG[i]; if (!g) return; const k = p - 1, w = V(...PORT[bot ? 1 : k]).applyMatrix4(g.matrixWorld); sfx.plug(); sparks(w, CC[bot ? 1 : k], p > 1 ? 16 : 8); kick = .4; if (p > 1) { S.racks[i].c.forEach((c, j) => { if (c) c._w = .12 + j * .13; }); sfx.boot(); }
     cab = bot || p > 1 ? null : { i, k: 1 }; wire(); if (!bot) { if (p < 2) { if (S.goal < 4) say('Now the blue network cable, into the same box', 3.5); } else say(S.racks[i].c.some(Boolean) ? (S.goal < 4 ? 'Rack online. You are mining' : 'Rack ' + (i + 1) + ' is online') : 'Cables done. Now add some cards', 2.4); save(); } },
   robot: (i, j, c, b) => { fly(c, i, robo ? robo.position.clone().setY(.75) : null); if (robo) { const f = front(L.racks[i], .95); robo.userData.to.set(f.x, 0, f.z); } if (b.n <= 0 && b._m) opening.push({ m: b._m, t: 0 }); syncBoxes(true); if (b.g) say('The robot installed a gold card'); },
-  sell: v => { pop('+' + fmt(v), .5, .4); const n = clamp(3 + Math.log10(v + 1) * 4 | 0, 4, 24); if (!S.auto || S.price > 40) coinBurst(n); sfx.coins(n); save(); },
+  sell: v => { pop('+' + fmt(v), .5, .4); const n = clamp(3 + Math.log10(v + 1) * 4 | 0, 4, 24); if (!S.auto || sim.rel() > 2) coinBurst(n); sfx.coins(n); save(); },
   power: on => { if (on) { sfx.reset(); say('Power is back'); } else { sfx.trip(); shakeV = calm ? 0 : .6; say('Breaker tripped. Reset it at the breaker box', 4); } },
   smoke: i => { say('Rack ' + (i + 1) + ' is smoking. Click it to cool it down', 3); sfx.alarm(); }, cooled: (i, v) => { pop('+' + fmt(v), .5, .42); sfx.hiss(); },
-  boom: () => { shakeV = calm ? 0 : 1; sfx.boom(); say('Overheated. You held the overclock too long', 2.6); }, moon: () => { say('Hash is rallying. Hold, then sell near the top', 4); sfx.rally(); }, crash: () => { say('Price crash. Hold your coins for now', 3); sfx.crash(); },
+  boom: () => { shakeV = calm ? 0 : 1; sfx.boom(); say('Overheated. You held the overclock too long', 2.6); }, moon: k => { const n = HESim.COIN[k].n; say(k === S.mine ? n + ' is rallying. Hold, then sell near the top' : n + ' is rallying. You could switch to it', 4); if (k === S.mine) sfx.rally(); }, crash: k => { if (k !== S.mine) return; say(sim.coin().n + ' crashed. Hold, or switch to another coin', 3.5); sfx.crash(); },
+  mine: k => { say('Now mining ' + HESim.COIN[k].n, 2.2); sfx.boot(); S.racks.forEach(r => r.c.forEach((c, j) => { if (c) c._w = .3 + j * .1; })); save(); },
+  bill: v => { const c = $('cash'); c.dataset.b = '-' + fmt(v); c.classList.remove('bill'); void c.offsetWidth; c.classList.add('bill'); },
+  day: (d, l) => { if (l.in || l.pw) say(`${d.s}: ${fmt(l.in)} sold, ${fmt(l.pw)} for power, ${sgn(l.in - l.pw)} in total`, 4.5); },
   goal: (g, last) => { if (last) { say('$5 million earned. From here there is no limit, keep growing', 9); wonT = 7; sfx.win(); } else { say('Goal done, +' + fmt(g[2]), 2); sfx.goal(); } save(); },
 });
 let mov = 0, wall = null, padS = '';
@@ -3938,10 +3944,10 @@ $('gear').onclick = () => { audio(); sfx.ui(); let rs = 0;
 
 // ---------- komputer: belanja lewat browser
 const SITES = { home: { t: 'Home' }, toko: { t: 'RigMart' }, koin: { t: 'HashMarket' }, pindah: { t: 'BigSpace' }, tes: { t: 'RigTest' }, papan: { t: 'Top rigs' }, simpan: { t: 'Save' } };
-const AISLES = [['cards', 'Mining cards', 'Delivered to your door when you close the computer', ['card1', 'card2', 'card3', 'card4', 'card5', 'mystery']], ['racks', 'Racks', 'Installed as soon as you pay', ['rack', 'racklv', 'tune']], ['power', 'Power and cooling', 'Installed as soon as you pay', ['power', 'cooler']], ['auto', 'Automation', 'Starts working right away', ['robot', 'autosell']], ['desk', 'Desk', 'Replaces the one you have', ['desk']]];
-const TX = { mystery: ['Mystery box', 'Random card, may be gold with 4x output'], rack: ['Rack', 'Holds 6 cards'], cooler: ['Cooling', 'Racks smoke less often'], power: ['Power panel', 'Load limit before the breaker trips'], robot: ['Technician robot', 'Unpacks and installs cards for you'], autosell: ['Auto-sell', 'Sells coins at $21 or more'], racklv: ['Rack upgrade', 'Every rack mines faster'], tune: ['Tuning', '25% more output each time, no last level'], desk: ['Desk', 'Coins sell for more'] };
+const AISLES = [['cards', 'Mining cards', 'Delivered to your door when you close the computer', ['card1', 'card2', 'card3', 'card4', 'card5', 'mystery']], ['racks', 'Racks', 'Installed as soon as you pay', ['rack', 'racklv', 'tune']], ['power', 'Power and cooling', 'Installed as soon as you pay', ['power', 'cooler']], ['auto', 'Automation', 'Starts working right away', ['robot', 'autosell', 'autoswitch']], ['desk', 'Desk', 'Replaces the one you have', ['desk']]];
+const TX = { mystery: ['Mystery box', 'Random card, may be gold with 4x output'], rack: ['Rack', 'Holds 6 cards'], cooler: ['Cooling', 'Racks smoke less often'], power: ['Power panel', 'Load limit before the breaker trips'], robot: ['Technician robot', 'Unpacks and installs cards for you'], autosell: ['Auto-sell', 'Sells when the price is at or above usual'], autoswitch: ['Auto-switch', 'Mines the coin that pays best'], racklv: ['Rack upgrade', 'Every rack mines faster'], tune: ['Tuning', '25% more output each time, no last level'], desk: ['Desk', 'Coins sell for more'] };
 const lvl = (a, b) => a + ' → <strong>' + b + '</strong>', nx = (A, v) => A[Math.min(A.length - 1, A.indexOf(v) + 1)], pct = n => '+' + n + '%';
-const BA = { rack: () => lvl(S.racks.length, S.racks.length + 1 + ' racks'), cooler: () => lvl('level ' + S.cool, S.cool + 1), power: () => lvl(sim.powCap(), nx(HESim.POW, sim.powCap()) + ' W'), robot: () => '', autosell: () => '', racklv: () => lvl(pct((S.rackLv - 1) * 25), pct(S.rackLv * 25) + ' output'), tune: () => lvl('level ' + (S.tune || 0), (S.tune || 0) + 1), desk: () => lvl(pct((S.desk - 1) * 15), pct(S.desk * 15) + ' price') };
+const BA = { rack: () => lvl(S.racks.length, S.racks.length + 1 + ' racks'), cooler: () => lvl('level ' + S.cool, S.cool + 1), power: () => lvl(sim.powCap(), nx(HESim.POW, sim.powCap()) + ' W'), robot: () => '', autosell: () => '', autoswitch: () => '', racklv: () => lvl(pct((S.rackLv - 1) * 25), pct(S.rackLv * 25) + ' output'), tune: () => lvl('level ' + (S.tune || 0), (S.tune || 0) + 1), desk: () => lvl(pct((S.desk - 1) * 15), pct(S.desk * 15) + ' price') };
 const pcEl = document.createElement('div'); pcEl.id = 'pc'; app.append(pcEl);
 pcEl.innerHTML = '<div class="win"><div class="tabs">' + Object.entries(SITES).map(([k, s]) => `<button data-site="${k}">${s.t}</button>`).join('') + '<span class="cash"></span><button class="x" aria-label="Close computer">Close</button></div><div class="page"></div><div class="toast" role="status"></div></div>';
 const pq = s => pcEl.querySelector(s); let site = 'home', pc = 0, pcK = 0, toastT = 0, pcBtn = {}, pcC = null;
@@ -3958,17 +3964,17 @@ function shotOf(k) {
   const px = new Uint8Array(W * H * 4), pa = ren.getClearAlpha(); ren.setClearAlpha(0); ren.setRenderTarget(rt); ren.clear(); ren.render(s, c); ren.readRenderTargetPixels(rt, 0, 0, W, H, px); ren.setRenderTarget(null); ren.setClearAlpha(pa); s.remove(g);
   const cn = document.createElement('canvas'); cn.width = W; cn.height = H; const q = cn.getContext('2d'), im = q.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((H - 1 - y) * W + x) * 4, o = (y * W + x) * 4, al = px[a + 3]; for (let i = 0; i < 3; i++) im.data[o + i] = 255 * Math.pow(px[a + i] / Math.max(1, al), 1 / 2.2); im.data[o + 3] = al; } q.putImageData(im, 0, 0); return shots[id] = cn.toDataURL();
 }
-let aisle = null; const later = k => k === 'racklv' ? 'Needs 3 racks' : k === 'tune' ? 'After the last rack upgrade, in the data hall' : k === 'robot' || sim.CARD[+k[4]].st === 1 ? 'Unlocks in the garage' : 'Unlocks in the data hall';
+let aisle = null; const later = k => k === 'racklv' ? 'Needs 3 racks' : k === 'tune' ? 'After the last rack upgrade, in the data hall' : k === 'robot' || k === 'autoswitch' || sim.CARD[+k[4]].st === 1 ? 'Unlocks in the loft' : 'Unlocks in the data hall';
 const APPS = [['toko', 'mystery'], ['koin', 'coin'], ['pindah', 'desk'], ['tes', 'card3'], ['papan', 'rack'], ['simpan', 'power']], clock = () => { const h = hour(), m = Math.floor(h % 1 * 60); return String(Math.floor(h)).padStart(2, '0') + ':' + String(m - m % 5).padStart(2, '0'); };
 const saveTx = () => ({ ok: 'Saved online', wait: 'Connecting', err: 'Offline, saved on this device', off: 'Saved on this device' })[cloud.st.state];
-const appTx = { toko: () => { const w = !S.racks.some(r => r.c.some(c => !c)), c = sim.cost('rack'); return S.boxes.length ? 'Delivery at the door' : w && c ? 'Next rack ' + fmt(c) : 'Cards from $25'; }, koin: () => fmt(S.price) + ' a coin' + (S.coins >= 1 ? ', you have ' + num(Math.floor(S.coins)) : ''), pindah: () => S.stage < 2 ? HELayout[S.stage + 1].name + ', ' + fmt(HESim.MOVEC[S.stage]) : 'You have the biggest place', tes: () => { const n = 5 - sim.checks().filter(c => c[1]).length; return n ? n + (n > 1 ? ' things' : ' thing') + ' to fix for an S' : 'Ready for an S grade'; }, papan: () => '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1), simpan: saveTx };
+const appTx = { toko: () => { const w = !S.racks.some(r => r.c.some(c => !c)), c = sim.cost('rack'); return S.boxes.length ? 'Delivery at the door' : w && c ? 'Next rack ' + fmt(c) : 'Cards from $25'; }, koin: () => 'Mining ' + sim.coin().n + ', ' + sgn(sim.rate() * 15) + ' an hour', pindah: () => S.stage < 2 ? HELayout[S.stage + 1].name + ', ' + fmt(HESim.MOVEC[S.stage]) : 'You have the biggest place', tes: () => { const n = 5 - sim.checks().filter(c => c[1]).length; return n ? n + (n > 1 ? ' things' : ' thing') + ' to fix for an S' : 'Ready for an S grade'; }, papan: () => '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1), simpan: saveTx };
 let testing = 0;
 function board() { // house rigs, online players and you, by total earned
   const on = cloud.st.board.filter(r => !r.me).map(r => ({ n: r.name, e: r.earned, g: r.grade, p: r.stage, id: r.id })), me = { n: cloud.name || 'You', e: S.earned, g: S.gr[S.stage], p: S.stage, me: 1 };
   return [...HESim.RIVALS.map((r, i) => ({ n: r[0], e: r[1], house: 1, i })), ...on, me].sort((a, b) => b.e - a.e || (a.me ? 1 : -1));
 }
 const PAGES = {
-  home(pg) { pg.innerHTML = '<div class="home"><div class="info"><div class="ck"></div><div class="nxt"><b></b><p></p></div></div><div class="apps">' + APPS.map(([k, i]) => `<button data-app="${k}"><img alt="" src="${shotOf(i)}"><b>${SITES[k].t}</b><span></span></button>`).join('') + '</div></div>'; pg.querySelectorAll('[data-app]').forEach(b => b.onclick = () => { site = b.dataset.app; sfx.ui(); shop(); }); },
+  home(pg) { pg.innerHTML = '<div class="home"><div class="info"><div class="now"><div class="ck"></div><div class="dt"></div></div><div class="nxt"><b></b><p></p></div></div><div class="apps">' + APPS.map(([k, i]) => `<button data-app="${k}"><img alt="" src="${shotOf(i)}"><b>${SITES[k].t}</b><span></span></button>`).join('') + '</div></div>'; pg.querySelectorAll('[data-app]').forEach(b => b.onclick = () => { site = b.dataset.app; sfx.ui(); shop(); }); },
   tes(pg) {
     pg.innerHTML = '<div class="tst"><div class="res"><div class="let"></div><p></p><button class="go">Run the test</button></div><div class="chk">' + sim.checks().map(c => `<div class="row"><i></i><b>${c[0]}</b><span></span></div>`).join('') + '</div></div>';
     const let0 = pg.querySelector('.let'), note = pg.querySelector('.res p'), go = pg.querySelector('.go'), rows = [...pg.querySelectorAll('.row')], show = (r, c, on) => { r.className = 'row ' + (on ? c[1] ? 'yes' : 'no' : ''); r.lastChild.textContent = on ? c[2] : ''; }; testing++;
@@ -3998,7 +4004,9 @@ const PAGES = {
 function confetti(pg) { for (let i = 0; i < 44; i++) { const e = document.createElement('i'); e.className = 'cf'; e.style.cssText = `left:${20 + Math.random() * 25}%;--x:${R(260)}px;--y:${160 + Math.random() * 260}px;--r:${R(700)}deg;background:${['#f2bd3d', '#e07a2c', '#3f8fe0', '#5cc998', '#fff'][i % 5]};animation-delay:${Math.random() * .12}s`; pg.append(e); setTimeout(() => e.remove(), 2200); } }
 function shop(quiet) {
   const pg = pq('.page'); pcBtn = {}; pcC = null; pcEl.dataset.on = site; pcEl.querySelectorAll('[data-site]').forEach(b => b.classList.toggle('on', b.dataset.site === (site === 'tamu' ? 'papan' : site))); if (!quiet) pg.scrollTop = 0; if (PAGES[site]) { if (quiet && site === 'simpan' && pg.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; PAGES[site](pg); if (site === 'papan' && !quiet) cloud.top(); return shopUp(); }
-  if (site === 'koin') { pg.innerHTML = '<div class="trade"><div class="l"><div class="hp"><span class="big"></span><span>per Hash coin</span></div><div class="cv"><canvas></canvas></div></div><div class="side"><dl><div><dt>Your coins</dt><dd class="own"></dd></div><div><dt>Mining income</dt><dd class="rt"></dd></div></dl><div class="tip"></div><button class="go"></button></div></div>'; pcC = pg.querySelector('canvas'); pg.querySelector('.go').onclick = () => { if (!sim.sell()) toast('No coins yet'); shopUp(); }; return shopUp(); }
+  if (site === 'koin') {
+    pg.innerHTML = '<div class="trade"><div class="l"><div class="hp"><b class="when"></b><span class="tar"></span></div><div class="cn th"><span>Coin</span><span>Last 3 hours</span><span>Price</span><span>Per hour</span><span></span></div>' + HESim.COIN.map((c, k) => `<div class="cn" data-coin="${k}"><div><b>${c.n}</b><span>${c.d}</span></div><canvas></canvas><span class="p num"></span><span class="h num"></span><button class="go">Mine</button></div>`).join('') + '</div><div class="side"><dl><div><dt>You hold</dt><dd class="own"></dd></div><div><dt>Sold today</dt><dd class="in"></dd></div><div><dt>Power today</dt><dd class="pw"></dd></div><div><dt>Today</dt><dd class="td"></dd></div><div><dt>Yesterday</dt><dd class="yd"></dd></div></dl><div class="tip"></div><button class="go sel"></button></div></div>';
+    pcC = [...pg.querySelectorAll('[data-coin]')]; pcC.forEach((e, k) => e.querySelector('.go').onclick = () => { audio(); sim.mine(k); shopUp(); }); pg.querySelector('.sel').onclick = () => { if (!sim.sell()) toast('No coins yet'); shopUp(); }; return shopUp(); }
   if (site === 'pindah') {
     pg.innerHTML = '<div class="visit"><canvas></canvas><span class="drag"></span><button class="fwd" aria-label="Walk forward">Walk</button></div><div class="places">' + HELayout.map((l, i) => `<button data-place="${i}"><b>${l.name}</b><span>${i < S.stage ? 'Moved out' : i === S.stage ? 'You are here' : fmt(HESim.MOVEC[i - 1])}</span></button>`).join('') + '</div><div class="deal"><span class="d"></span><button class="go"></button></div>';
     look360(pg);
@@ -4032,7 +4040,7 @@ function visit(i, who) {
   for (const k in by) { const p = models.cardParts(+k[0], k[1] === 'g'), L0 = by[k], mk = (geo, mat, off, fan) => { const m = new T3.InstancedMesh(geo, mat, L0.length); m.frustumCulled = false; L0.forEach((x, n) => m.setMatrixAt(n, off ? x.clone().multiply(new T3.Matrix4().makeTranslation(off.x, off.y, off.z)) : x)); t.g.add(m); if (fan) t.fans.push({ m, b: L0.map(x => x.clone().multiply(new T3.Matrix4().makeTranslation(off.x, off.y, off.z))) }); }; mk(p.body.geometry, p.body.material); mk(p.led.geometry, new T3.MeshBasicMaterial({ color: k[1] ? GOLD : TC[+k[0]], toneMapped: false })); p.pivots.forEach(v => mk(p.fan.geometry, p.fan.material, v, true)); }
   put(models.desk(own0.desk), l.desk); put(models.breaker(), l.breaker); if (own0.cool && i) put(models.cooler(clamp(own0.cool, 2, 4)), l.ac); if (who && who.robot) put(models.robot(), { x: l.delivery.x + .9, z: l.delivery.z - .3 });
   { const on = l.racks.filter((_, n) => own0.racks[n] && (own0.racks[n].p ?? 2) > 1), add = (g, m, x, y, z, h = 1) => { const q = new T3.InstancedMesh(g, m, on.length || 1), f = new T3.Matrix4().makeTranslation(x, y, z).multiply(new T3.Matrix4().makeScale(1, h, 1)); q.count = on.length; q.frustumCulled = false; on.forEach((o, n) => q.setMatrixAt(n, new T3.Matrix4().makeRotationY(o.ry).setPosition(o.x, 0, o.z).multiply(f))); t.g.add(q); }; add(boxG, boxM, 0, 2.34, .17); add(pipeG, pipeM, 0, 2.4, .17, l.h - 2.4); for (const k of [0, 1]) { add(wireGeo(k), cabM[k], 0, 0, 0); add(plugG, cabM[k], PORT[k][0], 2.22, .2); } }
-  { const B = [], rect = (o, w, d) => B.push(Math.abs(Math.sin(o.ry)) > .5 ? [o.x, o.z, d / 2, w / 2] : [o.x, o.z, w / 2, d / 2]); own0.racks.forEach((_, n) => l.racks[n] && rect(l.racks[n], 1.5, .62)); rect(l.desk, 1.5, .75); t.solid = (x, z) => Math.abs(x) > l.x - .35 || Math.abs(z) > l.z - .35 || B.some(b => Math.abs(x - b[0]) < b[2] + .32 && Math.abs(z - b[1]) < b[3] + .32); }
+  { const B = [], rect = (o, w, d) => B.push(Math.abs(Math.sin(o.ry)) > .5 ? [o.x, o.z, d / 2, w / 2] : [o.x, o.z, w / 2, d / 2]); own0.racks.forEach((_, n) => l.racks[n] && rect(l.racks[n], 1.5, .62)); rect(l.desk, 1.5, .75); B.push(...(l.solid || [])); t.solid = (x, z) => Math.abs(x) > l.x - .35 || Math.abs(z) > l.z - .35 || B.some(b => Math.abs(x - b[0]) < b[2] + .32 && Math.abs(z - b[1]) < b[3] + .32); }
   ren.shadowMap.needsUpdate = true; t.t = 0;
   pq('.page').querySelectorAll('[data-place]').forEach(b => b.classList.toggle('on', +b.dataset.place === i));
 }
@@ -4066,14 +4074,18 @@ function order(k, n) {
 }
 function shopUp() {
   if (!pc) return; txt(pq('.cash'), fmt(S.cash));
-  if (PAGES[site]) { if (site === 'home') { const g = sim.goal(); pcEl.querySelectorAll('[data-app]').forEach(b => txt(b.lastChild, appTx[b.dataset.app]())); if (pq('.ck')) { txt(pq('.ck'), clock()); txt(pq('.nxt b'), g ? g[0] : 'All goals done'); txt(pq('.nxt p'), g ? tapTx(g[3]) : ''); } } return; }
-  if (site === 'koin') { tradeChart(pcC); const q = s => pq('.page ' + s), i = sim.info(); txt(q('.big'), fmt(S.price)); q('.big').style.color = S.price >= 20 ? '#5cc998' : '#f0806c'; txt(q('.own'), S.coins.toFixed(1)); txt(q('.rt'), i.trip ? 'No power' : fmt(sim.rate()) + '/s');
-    txt(q('.tip'), S.price > 60 ? 'The price is very high. Sell now.' : i.ev === 'moon' ? 'The price is climbing. Hold for now.' : i.ev === 'crash' ? 'The price just crashed. Wait for it to recover.' : S.price >= 20 ? 'Above the usual price of $20.' : 'Below the usual price of $20.'); txt(q('.go'), S.coins > 0 ? 'Sell all for ' + fmt(S.coins * S.price * sim.bonus()) : 'No coins yet'); q('.go').disabled = !(S.coins > 0); return; }
-  if (site === 'pindah') { const i = tour.i, l = HELayout[i], next = i === S.stage + 1, p = next ? sim.cost('move') : 0, b = pq('.deal .go'), was = HELayout[S.stage].racks.length; txt(pq('.deal .d'), l.racks.length + ' rack spaces, ' + Math.round(l.x * l.z * 4) + ' m². ' + (i > S.stage ? 'You have ' + was + ' spaces now. Racks and cards move with you.' : i === S.stage ? S.racks.length + ' in use.' : 'Too small for what you run today.')); txt(b, next ? (S.cash < p ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Move for ' + fmt(p)) : i > S.stage ? 'Move to the garage first' : i === S.stage ? 'Your current place' : 'Not available'); b.disabled = !next || S.cash < p; return; }
+  if (PAGES[site]) { if (site === 'home') { const g = sim.goal(); pcEl.querySelectorAll('[data-app]').forEach(b => txt(b.lastChild, appTx[b.dataset.app]())); if (pq('.ck')) { const D = sim.date(); txt(pq('.ck'), clock()); txt(pq('.dt'), D.s + ' ' + D.y); txt(pq('.nxt b'), g ? g[0] : 'All goals done'); txt(pq('.nxt p'), g ? tapTx(g[3]) : ''); } } return; }
+  if (site === 'koin') {
+    const q = s => pq('.page ' + s), i = sim.info(), c = sim.coin(), D = sim.date(), wk = sim.tariff() < 1, idle = !sim.hash(), pm = (e, v) => { txt(e, sgn(v)); e.classList.toggle('neg', v < 0); e.classList.toggle('pos', v > 0); }; txt(q('.when'), D.s + ' ' + D.y + ', ' + clock()); txt(q('.tar'), wk ? 'Weekend, power is half price' : 'Power is half price at the weekend');
+    pcC.forEach((e, k) => { const on = k === S.mine, b = e.querySelector('.go'); e.classList.toggle('on', on); spark(e.querySelector('canvas'), k); txt(e.querySelector('.p'), prc(S.px[k])); if (idle) { txt(e.querySelector('.h'), i.trip ? 'No power' : 'Rig is off'); e.querySelector('.h').className = 'h num'; } else pm(e.querySelector('.h'), sim.rate(k) * 15); txt(b, on ? 'Mining' : 'Mine'); b.disabled = on; });
+    txt(q('.own'), (S.coins < 100 ? S.coins.toFixed(1) : num(Math.floor(S.coins))) + ' ' + c.n); txt(q('.in'), fmt(S.led.in)); txt(q('.pw'), fmt(S.led.pw)); pm(q('.td'), S.led.in - S.led.pw); S.yd ? pm(q('.yd'), S.yd.in - S.yd.pw) : txt(q('.yd'), 'No data');
+    txt(q('.tip'), i.any === 'moon' && i.evc !== S.mine ? HESim.COIN[i.evc].n + ' is rallying.' : i.ev === 'moon' ? (sim.rel() > 3 ? 'The price is very high. Sell now.' : 'The price is climbing. Hold for now.') : !idle && sim.rate() < 0 ? c.n + ' costs more in power than it earns now.' : 'Switching sells the coins you hold.');
+    txt(q('.sel'), S.coins > 0 ? 'Sell for ' + fmt(S.coins * S.price * sim.bonus()) : 'No coins yet'); q('.sel').disabled = !(S.coins > 0); return; }
+  if (site === 'pindah') { const i = tour.i, l = HELayout[i], next = i === S.stage + 1, p = next ? sim.cost('move') : 0, b = pq('.deal .go'), was = HELayout[S.stage].racks.length; txt(pq('.deal .d'), l.racks.length + ' rack spaces, ' + Math.round(l.x * l.z * 4) + ' m². ' + (i > S.stage ? 'You have ' + was + ' spaces now. Racks and cards move with you.' : i === S.stage ? S.racks.length + ' in use.' : 'Too small for what you run today.')); txt(b, next ? (S.cash < p ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Move for ' + fmt(p)) : i > S.stage ? 'Move to the loft first' : i === S.stage ? 'Your current place' : 'Not available'); b.disabled = !next || S.cash < p; return; }
   for (const k in pcBtn) { const { e, one, six, c, d, pr, ba } = pcBtn[k], p = sim.cost(k), lock = sim.locked(k), max = p === null, poor = S.cash < p; if (e) e.classList.toggle('lock', !!lock);
     if (d) { const own = c ? S.racks.reduce((a, r) => a + r.c.filter(x => x && x.t === +k[4]).length, 0) : 0; txt(d, lock ? later(k) : c ? (own ? own + ' installed' : 'None yet') : k === 'rack' && max ? 'No space left, move to a bigger place' : TX[k][1]); }
     if (ba) { const h = max || lock ? '' : BA[k](); if (ba._h !== h) ba.innerHTML = ba._h = h; }
-    txt(pr, max ? '' : fmt(p)); txt(one, max ? (k === 'autosell' || k === 'robot' ? 'Active' : k === 'rack' ? 'Full' : 'Maxed out') : lock ? 'Locked' : poor ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Buy'); one.disabled = max || lock || poor; if (six) { six.disabled = lock || S.cash < p * 6; six.style.display = six.disabled ? 'none' : ''; } }
+    txt(pr, max ? '' : fmt(p)); txt(one, max ? (k === 'autosell' || k === 'autoswitch' || k === 'robot' ? 'Active' : k === 'rack' ? 'Full' : 'Maxed out') : lock ? 'Locked' : poor ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Buy'); one.disabled = max || lock || poor; if (six) { six.disabled = lock || S.cash < p * 6; six.style.display = six.disabled ? 'none' : ''; } }
 }
 pcEl.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { site = b.dataset.site; sfx.ui(); shop(); }); pq('.x').onclick = () => { closePC(); lock(); };
 const from = { p: V(0, 0, 0), q: new T3.Quaternion() }, to = { p: V(0, 0, 0), q: new T3.Quaternion() };
@@ -4093,9 +4105,9 @@ let scrT = 0, shown = S.cash, hudT = 0; const txt = (e, s) => { if (e._t !== s) 
 function meter(id, v, s) { const m = $(id); m.querySelector('i').style.width = clamp(v, 0, 1) * 100 + '%'; txt(m.querySelector('.v'), s); m.classList.toggle('warn', v > .8 && v <= 1); m.classList.toggle('bad', v > 1); }
 function hud(dt) {
   shown += (S.cash - shown) * Math.min(1, dt * 9); if (Math.abs(S.cash - shown) < .5) shown = S.cash; txt($('cash'), fmt(shown)); if ((hudT -= dt) > 0) return; hudT = .12;
-  const i = sim.info(), g = sim.goal(); txt($('rate'), i.trip ? 'No power' : '+' + fmt(sim.rate()) + '/s'); { const g = S.gr[S.stage], e = document.querySelector('#rank'); txt(e.children[0], g ? HESim.LETTER[g] : '–'); txt(e.children[1], g ? 'Grade' : 'No grade'); txt(e.children[2], '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1)); const b = sim.place(); if (seenPl && b < seenPl) { say('You passed ' + HESim.RIVALS[b - 1][0], 2.6); sfx.goal(); } seenPl = b; }
-  txt($('coins'), (S.coins < 100 ? S.coins.toFixed(1) : num(Math.floor(S.coins))) + ' coins'); txt($('price'), fmt(S.price) + ' each'); $('price').className = S.price >= 20 ? 'up' : 'down';
-  txt($('sell'), 'Sell ' + fmt(S.coins * S.price * sim.bonus())); $('sell').classList.toggle('nil', S.coins < .01); $('rate').classList.toggle('off', i.trip); txt(gT, g ? g[0] : 'All goals done'); txt(gR, g && g[2] ? '+' + fmt(g[2]) : ''); { const q = g && g[4] && g[4](sim), e = document.querySelector('#goal .pg'); e.style.display = q ? '' : 'none'; if (q) e.style.setProperty('--w', clamp(q[0] / q[1], 0, 1) * 100 + '%'); txt(gH, tapTx(!g ? 'Keep growing the rig' : q && q[1] <= 100 ? q[0] + ' of ' + q[1] + '. ' + g[3] : g[3])); }
+  const i = sim.info(), g = sim.goal(); txt($('rate'), i.trip ? 'No power' : sgn(sim.rate() * 15) + '/h'); { const g = S.gr[S.stage], e = document.querySelector('#rank'); txt(e.children[0], sim.date().s); txt(e.children[1], clock()); txt(e.children[2], g ? HESim.LETTER[g] : ''); txt(e.children[3], '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1)); const b = sim.place(); if (seenPl && b < seenPl) { say('You passed ' + HESim.RIVALS[b - 1][0], 2.6); sfx.goal(); } seenPl = b; }
+  txt($('coins'), (S.coins < 100 ? S.coins.toFixed(1) : num(Math.floor(S.coins))) + ' ' + sim.coin().n); txt($('price'), prc(S.price)); $('price').className = sim.rel() >= 1 ? 'up' : 'down';
+  txt($('sell'), 'Sell ' + fmt(S.coins * S.price * sim.bonus())); $('sell').classList.toggle('nil', S.coins < .01); $('rate').classList.toggle('off', i.trip || sim.rate() < 0); txt(gT, g ? g[0] : 'All goals done'); txt(gR, g && g[2] ? '+' + fmt(g[2]) : ''); { const q = g && g[4] && g[4](sim), e = document.querySelector('#goal .pg'); e.style.display = q ? '' : 'none'; if (q) e.style.setProperty('--w', clamp(q[0] / q[1], 0, 1) * 100 + '%'); txt(gH, tapTx(!g ? 'Keep growing the rig' : q && q[1] <= 100 ? q[0] + ' of ' + q[1] + '. ' + g[3] : g[3])); }
   meter('mPow', sim.load() / sim.powCap(), Math.round(sim.load()) + '/' + sim.powCap() + ' W'); meter('mHeat', i.temp / .95, Math.round(24 + i.temp * 40) + '°C'); oc.style.setProperty('--p', i.oc.toFixed(3)); oc.classList.toggle('on', i.ocOn); oc.classList.toggle('lock', i.ocLock > 0);
   shopUp(); if ((scrT -= .12) < 0) { scrT = .6; chart(sc2, 1); stx.needsUpdate = true; }
   if (pad) { const p = sim.cost('rack'), ok = S.cash >= p, s = p + '' + ok; if (s !== padS) { padS = s; const c = padC.getContext('2d'); c.clearRect(0, 0, 256, 128); c.textAlign = 'center'; c.fillStyle = ok ? '#ffc93c' : '#aeb9bf'; c.font = '800 34px system-ui'; c.fillText('New rack', 128, 48); c.font = '800 46px system-ui'; c.fillText(fmt(p), 128, 98); padT.needsUpdate = true; } }
@@ -4132,7 +4144,7 @@ function step(dt) {
   if (pad) pad.children[0].material.opacity = .4 + Math.sin(time * 3) * .2;
   let hs = 0; hueC.setRGB(0, 0, 0); S.racks.forEach(r => r.c.forEach(c => { if (c) { cc.set(c.g ? GOLD : TC[c.t]); hueC.r += cc.r; hueC.g += cc.g; hueC.b += cc.b; hs++; } })); if (hs) hueC.multiplyScalar(1 / hs); else hueC.set('#38bdf8');
   pw += ((i.trip ? 0 : 1) - pw) * Math.min(1, dt * (i.trip ? 14 : 5)); ht += (clamp((i.temp - .5) * 1.6 + i.oc * .5, 0, 1) - ht) * Math.min(1, dt * 2); mn += ((i.ev === 'moon' ? 1 : 0) - mn) * Math.min(1, dt * 1.6);
-  S.clk = (S.clk || 0) + dt; S.sec = (S.sec || 0) + dt; if ((ageT -= dt) < 0) { ageT = 2; if (!DEMO) S.at = Date.now(); S.racks.forEach(r => r.c.forEach(c => { if (c && (c.a || 0) < 500) c.a = (c.a || 0) + 2; })); if (!inst && Math.abs(cardN() - messN) > 0) mess(); clutter.clock(hour()); }
+  S.sec = (S.sec || 0) + dt; if ((ageT -= dt) < 0) { ageT = 2; if (!DEMO) S.at = Date.now(); S.racks.forEach(r => r.c.forEach(c => { if (c && (c.a || 0) < 500) c.a = (c.a || 0) + 2; })); if (!inst && Math.abs(cardN() - messN) > 0) mess(); clutter.clock(hour(), sim.date()); }
   world.update(time, dt, { day: day(hour()), power: pw, heat: ht, moon: mn, hue: '#' + hueC.getHexString(), load: clamp(hs / (sim.slots() * 6) * .8 + (hs ? .2 : 0), 0, 1) * (i.trip ? .12 : i.ocOn ? 1 : .85) });
   shakeV *= Math.exp(-dt * 5); if (i.ocOn && !calm) shakeV = Math.max(shakeV, i.oc * .14); if (SN && (bedT -= dt) < 0) { bedT = .08; let near = 0, side = 0, all = 0; S.racks.forEach((r, k) => { const n = r.c.filter(Boolean).length, p = L.racks[k], dx = p.x - P.x, dz = p.z - P.z, w = n / (1 + (dx * dx + dz * dz) / 3); all += n; near += w; side += w * (dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / Math.max(.8, Math.hypot(dx, dz)); }); fanS += ((i.trip ? 0 : i.ocOn ? 1.25 + i.oc * .75 : 1) - fanS) * .12; SN.bed({ cards: all, near, pan: near ? side / near * .8 : 0, speed: fanS, place: S.stage, muffled: !!pc }); }
   if (msgT > 0 && (msgT -= dt) <= 0) $('msg').classList.remove('show');

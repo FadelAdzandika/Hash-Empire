@@ -15,6 +15,9 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #wallet { position: absolute; left: 16px; bottom: 16px; z-index: 10; width: 276px; font-family: var(--num); font-variant-numeric: tabular-nums; }
 #wallet .money { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .75); }
 #cash { font-size: 30px; font-weight: 700; line-height: 1; }
+#cash { position: relative; }
+#cash.bill::after { content: attr(data-b); position: absolute; left: 0; bottom: 100%; font-size: 16px; color: #ff9c8a; opacity: 0; animation: bill 1.5s ease-out; }
+@keyframes bill { 0% { opacity: 0; transform: translateY(8px); } 20%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 #rate { font-size: 15px; font-weight: 600; color: #7be0b3; }
 #rate.off { color: #ff9c8a; }
 .plate { padding: 8px 10px 10px 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); }
@@ -43,6 +46,9 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #sys svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #rank { position: absolute; left: 50%; top: 12px; z-index: 9; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); font-size: 14px; white-space: nowrap; pointer-events: none; }
 #rank b { font: 700 19px var(--num); color: var(--gold); }
+#rank .d, #rank .ck { font-family: var(--num); }
+#rank .ck { min-width: 40px; }
+#rank b:empty { display: none; }
 #rank .n { font-family: var(--num); color: var(--dim); }
 
 /* catatan tugas dari kertas, ditempel selotip */
@@ -132,21 +138,31 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .ba { font-size: 15px; color: #565e64; }
 #pc .ba strong { color: #1d2023; font-weight: 600; font-size: 15px; }
 /* PasarKoin: bursa */
-#pc[data-on=koin] .page { background: #121619; color: #e7eaec; overflow: hidden; }
-#pc .trade { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 232px; }
-#pc .trade .l { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px 0 10px 18px; }
-#pc .trade .hp { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: #a5abaf; }
-#pc .trade .big { font: 600 36px var(--num); font-variant-numeric: tabular-nums; }
-#pc .trade .cv { position: relative; flex: 1; min-height: 120px; margin-top: 8px; }
-#pc .trade canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#pc[data-on=koin] .page { background: #121619; color: #e7eaec; }
+#pc .trade { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 232px; }
+#pc .trade .l { display: grid; grid-template-rows: auto auto repeat(4, minmax(54px, 1fr)); max-height: 600px; min-width: 0; padding: 14px 18px 8px; }
+#pc .trade .hp { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; font-size: 13.5px; color: #a5abaf; }
+#pc .trade .hp b { font: 600 17px var(--num); color: #e7eaec; }
+#pc .cn { display: grid; grid-template-columns: minmax(150px, 1.25fr) minmax(70px, 1fr) 74px 84px 78px; align-items: center; column-gap: 14px; border-top: 1px solid #2b3135; }
+#pc .cn.th { border: 0; padding: 4px 0 6px; font-size: 13px; color: #a5abaf; }
+#pc .cn b { display: block; font-size: 15px; font-weight: 600; }
+#pc .cn div span { font-size: 13px; color: #a5abaf; }
+#pc .cn.on b { color: var(--gold); }
+#pc .cn canvas { width: 100%; height: 44px; display: block; }
+#pc .cn .p, #pc .cn .h { font-size: 15px; font-weight: 600; text-align: right; }
+#pc .cn.th span:nth-child(3), #pc .cn.th span:nth-child(4) { text-align: right; }
+#pc .cn .go { height: 32px; min-width: 0; padding: 0; background: #2f373c; color: #e7eaec; }
+#pc .cn .go:disabled { background: none; color: var(--gold); font-weight: 600; }
+#pc .trade .pos { color: var(--up); }
+#pc .trade .neg { color: var(--down); }
 #pc .trade .side { display: flex; flex-direction: column; padding: 18px; border-left: 1px solid #2b3135; }
 #pc .trade dl { margin: 0; font-size: 14px; }
-#pc .trade dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #2b3135; }
+#pc .trade dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #2b3135; }
 #pc .trade dt { color: #a5abaf; }
 #pc .trade dd { margin: 0; font: 600 16px var(--num); }
-#pc .trade .tip { margin: 14px 0; font-size: 14px; line-height: 1.4; min-height: 40px; }
-#pc .trade .go { height: 46px; font-size: 16px; background: var(--gold); color: #1d1604; }
-#pc .trade .go:disabled { background: #2b3135; color: #a5abaf; }
+#pc .trade .tip { margin: 12px 0; font-size: 13.5px; line-height: 1.4; min-height: 38px; color: #cfd3d6; }
+#pc .trade .sel { height: 42px; margin-top: auto; font-size: 16px; background: var(--gold); color: #1d1604; }
+#pc .trade .sel:disabled { background: #2b3135; color: #a5abaf; }
 /* BigSpace: tur ruangan */
 #pc[data-on=pindah] { --c: #2c6a48; }
 #pc[data-on=pindah] .page { display: flex; flex-direction: column; overflow: hidden; }
@@ -169,6 +185,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .home { width: min(100%, 780px); margin: auto; padding: 24px 20px; }
 #pc .info { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
 #pc .ck { font: 600 42px/1 var(--num); font-variant-numeric: tabular-nums; }
+#pc .dt { margin-top: 4px; font-size: 13.5px; color: #b9c0c4; white-space: nowrap; }
 #pc .nxt { padding-left: 22px; border-left: 1px solid #3b454b; }
 #pc .nxt b { display: block; font-size: 16px; font-weight: 600; }
 #pc .nxt p { margin: 1px 0 0; font-size: 13.5px; color: #b9c0c4; }
@@ -263,6 +280,12 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #goal .t { font-size: 14px; }
   #rank { left: 126px; transform: none; }
   #keys { left: auto; right: 12px; bottom: 60px; transform: none; gap: 13px; padding: 0 12px; }
+  #pc .trade { grid-template-columns: minmax(0, 1fr) 196px; }
+  #pc .trade .l { padding: 12px 14px 6px; }
+  #pc .trade .side { padding: 12px 14px; }
+  #pc .cn { grid-template-columns: minmax(118px, 1.5fr) minmax(40px, .8fr) 58px 74px 62px; column-gap: 10px; }
+  #pc .cn canvas { height: 32px; }
+  #pc .cn div span { display: block; line-height: 1.25; }
   #pc .store { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #pc .store nav { display: flex; z-index: 2; margin: 0 -20px; padding: 0 12px; background: #fff; border-bottom: 1px solid #dcdfe1; overflow-x: auto; scrollbar-width: none; }
   #pc .store nav button { border-left: 0; border-bottom: 3px solid transparent; padding: 9px 10px 7px; }
@@ -274,7 +297,6 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 }
 @container (max-width: 640px) {
   #full { display: none !important; }
-  #rank .p { display: none; }
   #rank { left: 92px; }
   #goal { top: 60px; width: auto; left: 12px; }
   #wallet { bottom: 64px; }
@@ -301,6 +323,8 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 
   #pc .item .pr { grid-row: 1; grid-column: 3; }
   #pc .trade { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  #pc .cn { grid-template-columns: minmax(0, 1fr) 70px 84px 70px; }
+  #pc .cn canvas, #pc .cn.th span:nth-child(2) { display: none; }
   #pc .trade .l { padding: 10px 12px; }
   #pc .trade .side { border: 0; padding: 0 12px 12px; }
   #pc .trade .tip { margin: 8px 0; min-height: 0; }
@@ -329,7 +353,6 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #sys { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); }
   #sys button { width: 42px; height: 40px; }
   #rank { left: 278px; top: 12px; transform: none; }
-  #rank .p { display: none; }
   #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
   #msg { bottom: 72px; max-width: 46%; font-size: 16px; }
   #pc .tabs .x::after { content: none; }
@@ -349,4 +372,9 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .res { padding: 14px; }
   #pc .let { font-size: 88px; }
   #pc .row { min-height: 42px; }
+}
+@media (pointer: coarse) and (max-width: 720px) {
+  #rank { padding: 0 9px; gap: 8px; font-size: 13px; }
+  #rank .n, #rank b { display: none; }
+  #goal { width: 246px; }
 }

@@ -15,7 +15,7 @@ const cleanName = n => String(n || '').normalize('NFKC').replace(/[^\p{L}\p{N} _
 // only the shape the game writes is stored
 function cleanSave(s) {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
-  if (!num(s.cash, 0, 1e60) || !num(s.coins, 0, 1e60) || !num(s.earned, 0, 1e60) || ![0, 1, 2].includes(s.stage) || !num(s.goal, 0, 1e4) || !num(s.tune ?? 0, 0, 1000)) return null;
+  if (!num(s.cash, 0, 1e60) || !num(s.coins, 0, 1e60) || !num(s.earned, 0, 1e60) || ![0, 1, 2].includes(s.stage) || !num(s.goal, 0, 1e4) || !num(s.tune ?? 0, 0, 1000) || ![0, 1, 2, 3].includes(s.mine ?? 0)) return null;
   const card = c => c === null || (c && num(c.t, 1, 5) && Number.isInteger(c.t)), list = (a, n, f) => Array.isArray(a) && a.length <= n && a.every(f);
   if (!list(s.racks, 24, r => r && list(r.c, 6, card)) || !s.racks.length || !list(s.boxes, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6)) || !list(s.hand, 6, c => c && card(c))) return null;
   return JSON.stringify(s).length <= MAX ? s : null;

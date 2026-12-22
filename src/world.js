@@ -557,20 +557,17 @@
         return get('pegboard', () => {
           const c = makeCanvas(256, 256);
           const g = c.getContext('2d');
-          g.fillStyle = '#8b5e36';
+          g.fillStyle = '#cda673';
           g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = '#4e331c';
-          g.lineWidth = 8;
-          g.strokeRect(4, 4, 248, 248);
-          g.fillStyle = '#23170d';
-          for (let y = 18; y < 244; y += 16) {
-            for (let x = 18; x < 244; x += 16) {
+          g.fillStyle = '#5a4022';
+          for (let y = 8; y < 256; y += 16) {
+            for (let x = 8; x < 256; x += 16) {
               g.beginPath();
-              g.arc(x, y, 2.4, 0, Math.PI * 2);
+              g.arc(x, y, 2.6, 0, Math.PI * 2);
               g.fill();
             }
           }
-          return wrapTex(c, 1, 1);
+          return wrapTex(c, 3.6, 2);
         });
       },
 
@@ -601,6 +598,58 @@
             g.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
             g.fillRect(rng() * 256, rng() * 256, 2, 2);
           }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Red brick, one tile is about a metre
+      brick() {
+        return get('brick', () => {
+          const rng = makeRng(515), c = makeCanvas(512, 512), g = c.getContext('2d'), tones = ['#9c4a36', '#a85440', '#8c4030', '#b0604a', '#96503e', '#7d3a2c'];
+          g.fillStyle = '#6d5a50'; g.fillRect(0, 0, 512, 512);
+          for (let r = 0; r < 12; r++) for (let k = -1; k < 5; k++) {
+            const y = r * 512 / 12, x = k * 128 + (r % 2) * 64, q = (k + 4) % 4 + r * 4; g.fillStyle = tones[(q * 7 + (q * q % 5)) % 6]; g.fillRect(x + 3, y + 3, 122, 37);
+            g.fillStyle = 'rgba(255,220,190,0.10)'; g.fillRect(x + 3, y + 3, 122, 4); g.fillStyle = 'rgba(30,12,8,0.18)'; g.fillRect(x + 3, y + 35, 122, 5);
+          }
+          for (let i = 0; i < 2600; i++) { g.fillStyle = rng() > 0.5 ? 'rgba(255,225,200,0.07)' : 'rgba(30,14,10,0.12)'; g.fillRect(rng() * 512, rng() * 512, 3, 2); }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Sectional garage door with a row of small windows
+      sectional() {
+        return get('sectional', () => {
+          const c = makeCanvas(512, 512), g = c.getContext('2d'); g.fillStyle = '#d9d0bd'; g.fillRect(0, 0, 512, 512);
+          for (let r = 0; r < 4; r++) {
+            const y = r * 128; g.fillStyle = '#8f8674'; g.fillRect(0, y + 124, 512, 4); g.fillStyle = '#efe8d8'; g.fillRect(0, y, 512, 3);
+            for (let k = 0; k < 4; k++) {
+              const x = 16 + k * 124;
+              if (!r) { g.fillStyle = '#5f5a50'; g.fillRect(x, y + 28, 108, 72); const sky = g.createLinearGradient(0, y + 32, 0, y + 96); sky.addColorStop(0, '#2b3f5e'); sky.addColorStop(1, '#6c6a78'); g.fillStyle = sky; g.fillRect(x + 6, y + 34, 96, 60); g.fillStyle = '#5f5a50'; g.fillRect(x + 52, y + 34, 5, 60); }
+              else { g.fillStyle = '#b3a992'; g.fillRect(x, y + 24, 108, 80); g.fillStyle = '#e2dac8'; g.fillRect(x + 5, y + 29, 103, 75); g.fillStyle = '#d3cab6'; g.fillRect(x + 12, y + 36, 88, 60); }
+            }
+          }
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Whiteboard with the plan for the rig
+      whiteboard() {
+        return get('whiteboard', () => {
+          const c = makeCanvas(512, 340), g = c.getContext('2d'); g.fillStyle = '#eef0ec'; g.fillRect(0, 0, 512, 340); g.lineCap = 'round'; g.lineWidth = 4;
+          const F = (z) => { g.font = z + 'px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; }, L = (col, ...p) => { g.strokeStyle = col; g.beginPath(); p.forEach((v, i) => i ? g.lineTo(...v) : g.moveTo(...v)); g.stroke(); };
+          g.fillStyle = '#23406e'; F(34); g.fillText('the plan', 26, 50); L('#23406e', [26, 62], [170, 60]); F(24);
+          ['garage', 'loft', 'data hall'].forEach((t, i) => { g.strokeStyle = '#2f3338'; g.strokeRect(28 + i * 158, 92, 132, 54); g.fillStyle = '#2f3338'; g.fillText(t, 42 + i * 158, 128); if (i < 2) { L('#c33b2e', [164 + i * 158, 119], [182 + i * 158, 119]); L('#c33b2e', [176 + i * 158, 112], [183 + i * 158, 119], [176 + i * 158, 126]); } });
+          L('#2f3338', [34, 180], [34, 310], [250, 310]); L('#2c8a57', [40, 296], [80, 282], [112, 290], [150, 246], [186, 256], [238, 190]); F(22); g.fillStyle = '#c33b2e'; g.fillText('hold!', 172, 206); g.fillStyle = '#2f3338';
+          ['cards', 'cables', 'cooling'].forEach((t, i) => { g.strokeStyle = '#2f3338'; g.strokeRect(300, 184 + i * 44, 20, 20); if (i < 2) L('#2c8a57', [303, 194 + i * 44], [309, 202 + i * 44], [324, 182 + i * 44]); g.fillText(t, 336, 202 + i * 44); });
+          return wrapTex(c, 1, 1);
+        });
+      },
+
+      // Neon lettering, drawn as glow plus a white core
+      neon() {
+        return get('neon', () => {
+          const c = makeCanvas(1024, 256), g = c.getContext('2d'); g.font = '700 118px "Segoe Script","Brush Script MT","Comic Sans MS",cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+          g.shadowColor = '#ff9a3c'; g.shadowBlur = 38; g.strokeStyle = '#ff9a3c'; g.lineWidth = 9; g.strokeText('mine all night', 512, 124); g.strokeText('mine all night', 512, 124); g.shadowBlur = 0; g.strokeStyle = '#fff0d6'; g.lineWidth = 3.5; g.strokeText('mine all night', 512, 124);
           return wrapTex(c, 1, 1);
         });
       },
@@ -1028,6 +1077,46 @@
         return m;
       }
 
+      // Wall piece with texture coordinates in metres, so pieces line up around openings
+      function panel(root, mat, w, h, x, y, z, ry, tile, u0, v0) {
+        const m = addTexturedPlane(root, w, h, mat, x, y, z, 0, ry, 0, true), uv = m.geometry.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * w) / tile, (v0 + uv.getY(i) * h) / tile);
+        return m;
+      }
+      // Potted plant: leaves are flattened spheres around a stem. Hanging ones trail down
+      function plant(b, x, y, z, r, seed, hang) {
+        const q = makeRng(seed), G = [0x3f7d46, 0x4f9152, 0x356b3f, 0x68a55c];
+        b.cyl('matte', r * 0.5, r * 0.38, r * 0.7, 12, x, y + r * 0.35, z, hang ? 0xe5ded0 : 0xb5603f);
+        if (hang) b.cyl('metal', 0.004, 0.004, hang, 5, x, y + r * 0.7 + hang / 2, z, 0x2a2d30);
+        for (let i = 0; i < 16; i++) { const a = q() * 6.28, d = r * (0.25 + q() * 0.6), up = hang ? 0.6 - q() * 1.7 : 0.8 + q() * 1.5; b.sphere('matte', r * 0.3, 6, 4, x + Math.cos(a) * d, y + r * up, z + Math.sin(a) * d, G[i % 4], 1, 0.45 + q() * 0.6, 1); }
+      }
+      // Tools hung on a board that faces -z, listed from left to right as seen in the room
+      function hangTools(b, cx, y, z) {
+        const X = (d) => cx - d;
+        for (let k = 0; k < 5; k++) { const h = 0.17 + k * 0.03; b.box('metal', 0.024, h, 0.014, X(-0.80 + k * 0.075), y + 0.34 - h / 2, z, 0x9aa6b0); b.torus('metal', 0.021, 0.008, 5, 9, X(-0.80 + k * 0.075), y + 0.34, z, 0x9aa6b0); }
+        [0xc8352b, 0xc8352b, 0x2f6fb5].forEach((c, k) => { const x = X(-0.34 + k * 0.11); b.box('metal', 0.03, 0.10, 0.016, x, y + 0.33, z, 0x4b535a); b.box('matte', 0.018, 0.15, 0.018, x - 0.016, y + 0.21, z, c, 0, 0, 0.12); b.box('matte', 0.018, 0.15, 0.018, x + 0.016, y + 0.21, z, c, 0, 0, -0.12); });
+        for (let k = 0; k < 4; k++) { const x = X(0.04 + k * 0.07); b.cyl('matte', 0.015, 0.013, 0.09, 8, x, y + 0.34, z, [0xe0b63a, 0xc8352b, 0x2c2f33, 0x2f6fb5][k]); b.cyl('metal', 0.005, 0.005, 0.13, 6, x, y + 0.23, z, 0xb0bcc6); }
+        b.box('wood', 0.028, 0.30, 0.022, X(0.44), y + 0.20, z, 0xb97f4b); b.bevel('metal', 0.13, 0.05, 0.04, 0.01, X(0.44), y + 0.36, z, 0x363e45);
+        b.box('wood', 0.028, 0.28, 0.022, X(0.62), y + 0.21, z, 0x2c2f33); b.bevel('metal', 0.12, 0.05, 0.04, 0.01, X(0.62), y + 0.36, z, 0x8a959d);
+        b.torus('matte', 0.11, 0.022, 7, 18, X(0.76), y - 0.05, z - 0.01, 0x2f6fb5); b.torus('matte', 0.095, 0.02, 7, 18, X(0.75), y - 0.06, z - 0.03, 0x2f6fb5);
+        // drill, drawer cabinet, saw, spirit level
+        b.cyl('matte', 0.045, 0.05, 0.17, 10, X(0.34), y - 0.02, z - 0.03, 0x2c7a55, 0, 0, Math.PI / 2); b.box('matte', 0.05, 0.15, 0.05, X(0.39), y - 0.11, z - 0.03, 0x2c7a55, 0, 0, 0.15); b.box('matte', 0.09, 0.05, 0.06, X(0.41), y - 0.20, z - 0.03, 0x23282c); b.cyl('metal', 0.012, 0.012, 0.10, 6, X(0.21), y - 0.02, z - 0.03, 0x7d8890, 0, 0, Math.PI / 2);
+        b.box('matte', 0.38, 0.32, 0.09, X(-0.08), y - 0.12, z - 0.03, 0x4d575e);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { b.box('matte', 0.082, 0.065, 0.012, X(-0.215 + k * 0.09), y - 0.235 + r * 0.076, z - 0.079, 0xc4cbcd); b.box('matte', 0.03, 0.01, 0.01, X(-0.215 + k * 0.09), y - 0.243 + r * 0.076, z - 0.087, 0x3a4349); }
+        b.box('metal', 0.40, 0.075, 0.008, X(-0.60), y - 0.10, z, 0xa9b4bc, 0, 0, 0.05); b.bevel('wood', 0.11, 0.11, 0.024, 0.01, X(-0.84), y - 0.12, z, 0x99582c);
+        b.box('matte', 0.46, 0.05, 0.022, X(-0.60), y - 0.27, z, 0xe0b63a); b.box('matte', 0.05, 0.028, 0.024, X(-0.60), y - 0.27, z, 0xc9f08a);
+      }
+      // Long timber bench with dark drawers and an open shelf, front facing -z
+      function bench(b, x, z, w, d) {
+        b.bevel('wood', w, 0.07, d, 0.014, x, 0.87, z, 0xa9683a); b.box('wood', w - 0.02, 0.02, 0.03, x, 0.915, z + d / 2 - 0.02, 0x8a5430);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('metal', 0.06, 0.84, 0.06, x + sx * (w / 2 - 0.05), 0.42, z + sz * (d / 2 - 0.05), 0x3a4147);
+        b.box('metal', w - 0.1, 0.05, 0.04, x, 0.80, z - d / 2 + 0.06, 0x3a4147); b.box('wood', w - 0.12, 0.03, d - 0.08, x, 0.22, z, 0xb98a55);
+        b.box('metal', 0.62, 0.50, d - 0.12, x + w / 2 - 0.42, 0.53, z, 0x30363b);
+        for (let k = 0; k < 4; k++) { b.box('metal', 0.57, 0.105, 0.015, x + w / 2 - 0.42, 0.345 + k * 0.122, z - d / 2 + 0.055, 0x454d53); b.box('metal', 0.16, 0.014, 0.02, x + w / 2 - 0.42, 0.375 + k * 0.122, z - d / 2 + 0.042, 0xb9c2c8); }
+        b.bevel('metal', 0.42, 0.20, 0.24, 0.02, x - w / 2 + 0.42, 0.335, z - 0.04, 0xc0281f); b.box('metal', 0.40, 0.012, 0.245, x - w / 2 + 0.42, 0.36, z - 0.04, 0x7d1712); b.box('metal', 0.16, 0.025, 0.025, x - w / 2 + 0.42, 0.455, z - 0.04, 0x22272b);
+      }
+      function outlet(b, x, y, z) { b.box('matte', 0.075, 0.12, 0.012, x, y, z, 0xe6dfcf); for (const o of [-0.026, 0.026]) b.box('matte', 0.034, 0.03, 0.014, x, y + o, z, 0x8b8577); }
+
       // Helper: build rack floor markings & additive LED floor/wall spill planes
       function addRackMarkingsAndSpills(root, L, matStyle, spillMat, wallSpillMat) {
         const rmMat = new THREE.MeshStandardMaterial({
@@ -1072,7 +1161,7 @@
             root.add(sp);
 
             // Back-wall LED wash for wall-backed racks
-            if (L.id !== 'gudang' || Math.abs(r.x) > 8) {
+            if (L.id === 'kamar' || (L.id === 'garasi' ? r.ry : Math.abs(r.x) > 8)) {
               const wsp = new THREE.Mesh(wallGeo.clone(), wallSpillMat);
               wsp.position.set(r.x - fx * 0.34, 1.12, r.z - fz * 0.34);
               wsp.rotation.set(0, r.ry, 0);
@@ -1145,7 +1234,7 @@
       }
 
       // ================================================================
-      // ROOM 0: KAMAR KOS (3.4 x 2.6 x 2.7 m)
+      // ROOM 0: GARAGE WORKSHOP (3.4 x 2.6 x 2.7 m)
       // ================================================================
       function buildKamar(root, L) {
         const b = geomTools.createBatcher();
@@ -1167,10 +1256,7 @@
             vertexColors: true, roughness: 0.25, metalness: 0.0,
             emissive: new THREE.Color(0xffd28a), emissiveIntensity: 2.2
           }),
-          stringLed: new THREE.MeshStandardMaterial({
-            vertexColors: true, roughness: 0.3,
-            emissive: new THREE.Color(0xffc773), emissiveIntensity: 1.9
-          }),
+          benchLamp: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, emissive: new THREE.Color(0x1c6a40), emissiveIntensity: 0.5 }),
           emergRed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.3,
             emissive: new THREE.Color(0xff3024), emissiveIntensity: 0.1
@@ -1179,13 +1265,14 @@
 
         // --- Architectural Shell (Floor, Ceiling, 4 Walls with true window cutout on -x) ---
         const floorMat = new THREE.MeshStandardMaterial({
-          map: textures.woodFloor(), roughness: 0.62, metalness: 0.05
+          map: textures.garageFloor(), roughness: 0.8, metalness: 0.02
         });
+        floorMat.color.setRGB(1.55, 1.42, 1.25);
         const wallMat = new THREE.MeshStandardMaterial({
-          map: textures.plaster(), roughness: 0.90, metalness: 0.02
+          map: textures.plaster(), color: 0xe2b884, roughness: 0.90, metalness: 0.02
         });
         const ceilMat = new THREE.MeshStandardMaterial({
-          color: 0xd9cdb8, roughness: 0.94, metalness: 0.0
+          map: textures.woodFloor(), color: 0x9a7a5c, roughness: 0.94, metalness: 0.0
         });
 
         // Helper to apply seamless world-scale UVs to split wall segments
@@ -1206,7 +1293,7 @@
         }
 
         // Floor & Ceiling
-        addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true);
+        { const f = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true), u = f.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.55 + 0.1, u.getY(i) * 0.6); }
         addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, Math.PI / 2, 0, 0, false);
 
         // Back wall (-z), Front wall (+z), Right wall (+x)
@@ -1236,10 +1323,6 @@
         b.box('wood', 0.04, wh, 0.04, -W - 0.06, wcy, wcz, 0x5f3d28);
         b.box('wood', 0.04, 0.035, ww, -W - 0.06, wcy + 0.18, wcz, 0x5f3d28);
 
-        // Curtain rod & pulled-back warm cloth drapes
-        b.cyl('metal', 0.012, 0.012, ww + 0.36, 8, -W + 0.06, winY1 + 0.11, wcz, 0x3b434a, Math.PI / 2, 0, 0);
-        b.bevel('fabric', 0.06, wh + 0.28, 0.22, 0.02, -W + 0.06, wcy - 0.04, winZ0 - 0.04, 0xb56b4d);
-        b.bevel('fabric', 0.06, wh + 0.28, 0.22, 0.02, -W + 0.06, wcy - 0.04, winZ1 + 0.04, 0xb56b4d);
         // Small terracotta pot + plant on window sill
         b.cyl('matte', 0.055, 0.04, 0.09, 10, -W + 0.05, winY0 + 0.055, winZ0 + 0.18, 0xb85c3c);
         b.sphere('matte', 0.065, 8, 6, -W + 0.05, winY0 + 0.13, winZ0 + 0.18, 0x4e8c54, 1, 1.2, 1);
@@ -1259,143 +1342,92 @@
         b.cyl('metal', 0.025, 0.032, 2.2, 6, -W - 0.65, 1.65, wcz - 0.52, 0x1e2532);
 
         // --- Baseboards, Crown Moulding & Ceiling Wooden Trim ---
-        // Baseboards around perimeter (skipping door opening x in [-2.2, -1.2] on +z)
+        // Baseboards around the room, open at the garage door
         b.box('wood', W * 2, 0.10, 0.025, 0, 0.05, -D + 0.013, 0x6c462c);
         b.box('wood', 0.025, 0.10, D * 2, -W + 0.013, 0.05, 0, 0x6c462c);
         b.box('wood', 0.025, 0.10, D * 2, W - 0.013, 0.05, 0, 0x6c462c);
-        b.box('wood', 1.2, 0.10, 0.025, -2.8, 0.05, D - 0.013, 0x6c462c);
-        b.box('wood', 4.6, 0.10, 0.025, 1.1, 0.05, D - 0.013, 0x6c462c);
+        b.box('wood', 0.5, 0.10, 0.025, -3.14, 0.05, D - 0.013, 0x6c462c);
+        b.box('wood', 3.9, 0.10, 0.025, 1.44, 0.05, D - 0.013, 0x6c462c);
 
         // Crown moulding & ceiling cross-beams
         b.box('wood', W * 2, 0.07, 0.06, 0, H - 0.035, -D + 0.03, 0x7b5336);
         b.box('wood', W * 2, 0.07, 0.06, 0, H - 0.035, D - 0.03, 0x7b5336);
         b.box('wood', 0.06, 0.07, D * 2, -W + 0.03, H - 0.035, 0, 0x7b5336);
         b.box('wood', 0.06, 0.07, D * 2, W - 0.03, H - 0.035, 0, 0x7b5336);
-        for (let bx = -1.7; bx <= 1.7; bx += 1.7) {
+        for (let bx = -2.55; bx <= 2.6; bx += 0.85) {
           b.box('wood', 0.11, 0.09, D * 2, bx, H - 0.045, 0, 0x6b462d);
         }
 
-        // --- Door on +z wall at x = -1.7 (w = 1.0, h = 2.1) ---
-        const dx = L.door.x;
-        // Door frame
-        b.bevel('wood', 0.08, 2.16, 0.09, 0.012, dx - 0.52, 1.08, D - 0.03, 0x5c3a24);
-        b.bevel('wood', 0.08, 2.16, 0.09, 0.012, dx + 0.52, 1.08, D - 0.03, 0x5c3a24);
-        b.bevel('wood', 1.12, 0.09, 0.09, 0.012, dx, 2.14, D - 0.03, 0x5c3a24);
-        // Recessed wood door leaf with raised panels
-        b.box('wood', 0.96, 2.08, 0.04, dx, 1.04, D - 0.02, 0x855534);
-        b.bevel('wood', 0.68, 0.72, 0.025, 0.012, dx, 1.52, D - 0.045, 0x99653f);
-        b.bevel('wood', 0.68, 0.62, 0.025, 0.012, dx, 0.62, D - 0.045, 0x99653f);
-        // Brass knob & deadbolt
-        b.sphere('metal', 0.032, 10, 8, dx + 0.37, 0.98, D - 0.07, 0xd8a84a);
-        b.box('metal', 0.05, 0.14, 0.015, dx + 0.37, 1.01, D - 0.048, 0xb88c38);
-        // Room plaque "KOS 04" above door
-        const doorSignMat = new THREE.MeshStandardMaterial({
-          map: textures.sign('kos04', '#3d281a', '#f3e5c8', '#ffc93c', 'ROOM 04', 'PRIVATE'),
-          roughness: 0.65
-        });
-        addTexturedPlane(root, 0.42, 0.21, doorSignMat, dx, 2.34, D - 0.015, 0, Math.PI, 0, false);
+        // --- Sectional garage door on the +z wall ---
+        const dx = L.door.x, dw = L.door.w, dh = L.door.h;
+        addTexturedPlane(root, dw, dh, new THREE.MeshStandardMaterial({ map: textures.sectional(), roughness: 0.7 }), dx, dh / 2, D - 0.02, 0, Math.PI, 0, true);
+        for (const k of [-1, 1]) b.bevel('wood', 0.10, dh + 0.06, 0.07, 0.012, dx + k * (dw / 2 + 0.05), dh / 2, D - 0.03, 0x6a4a30);
+        b.bevel('wood', dw + 0.2, 0.11, 0.07, 0.012, dx, dh + 0.05, D - 0.03, 0x6a4a30);
+        for (const k of [-1, 1]) b.box('metal', 0.04, 0.05, 1.5, dx + k * (dw / 2 - 0.03), H - 0.16, D - 0.78, 0x8b959c);
+        b.bevel('metal', 0.30, 0.18, 0.42, 0.02, dx, H - 0.20, D - 1.35, 0x3b444b); b.box('metal', 0.05, 0.03, 1.2, dx, H - 0.15, D - 0.65, 0x8b959c); b.box('metal', 0.24, 0.035, 0.03, dx, 0.32, D - 0.045, 0x30363b);
 
-        // --- Cosy Single Bed in Front-Right Corner (x: 1.48..3.34, z: 1.72..2.54) ---
-        // Safely clear of desk (z <= 1.55) and spawn (0.3, 1.9)
-        const bedX = 2.41, bedZ = 2.13;
-        // Oak bed frame & 4 chunky legs
-        b.bevel('wood', 1.88, 0.16, 0.84, 0.02, bedX, 0.25, bedZ, 0x8e5c36);
-        b.bevel('wood', 0.09, 0.86, 0.86, 0.02, 3.31, 0.43, bedZ, 0x7a4d2c); // Headboard against +x
-        b.bevel('wood', 0.07, 0.46, 0.86, 0.018, 1.50, 0.23, bedZ, 0x7a4d2c); // Footboard
-        // Mattress & warm striped blanket
-        b.bevel('fabric', 1.76, 0.18, 0.78, 0.04, bedX - 0.02, 0.41, bedZ, 0xe8dfd0);
-        b.bevel('fabric', 1.24, 0.20, 0.81, 0.05, bedX - 0.26, 0.43, bedZ, 0x456775); // Teal-slate quilt
-        b.bevel('fabric', 0.28, 0.21, 0.81, 0.04, bedX + 0.34, 0.43, bedZ, 0xc9734c); // Folded warm terracotta cuff
-        // Plump pillow against headboard
-        b.bevel('fabric', 0.34, 0.14, 0.56, 0.055, 3.06, 0.56, bedZ, 0xf2e8d4, 0, 0, 0.18);
+        // --- Workbench under a pegboard, whiteboard beside it ---
+        const wx = 2.32, wz = 2.32;
+        bench(b, wx, wz, 2.04, 0.5);
+        addTexturedPlane(root, 1.96, 1.06, new THREE.MeshStandardMaterial({ map: textures.pegboard(), roughness: 0.82 }), wx, 1.72, D - 0.03, 0, Math.PI, 0, true);
+        for (const k of [-1, 1]) { b.box('wood', 2.06, 0.05, 0.04, wx, 1.72 + k * 0.55, D - 0.03, 0x4b3524); b.box('wood', 0.05, 1.10, 0.04, wx + k * 1.0, 1.72, D - 0.03, 0x4b3524); }
+        hangTools(b, wx, 1.78, D - 0.055);
+        // green lamp, paint tin, circuit board and vise on the bench
+        b.cyl('metal', 0.07, 0.08, 0.02, 14, 3.02, 0.915, 2.36, 0xb08a3c); b.cyl('metal', 0.009, 0.009, 0.28, 6, 3.02, 1.06, 2.40, 0xb08a3c); b.cyl('benchLamp', 0.05, 0.11, 0.10, 14, 3.02, 1.20, 2.34, 0x2f8a58, 0.25, 0, 0); b.sphere('bulbWarm', 0.03, 8, 6, 3.02, 1.165, 2.325, 0xfff0c8);
+        b.cyl('metal', 0.07, 0.07, 0.15, 14, 1.50, 0.98, 2.40, 0xc9ced1); b.cyl('matte', 0.071, 0.071, 0.07, 14, 1.50, 0.98, 2.40, 0x2f6fb5);
+        b.box('matte', 0.26, 0.02, 0.20, 2.02, 0.915, 2.28, 0x2c6b46, 0, 0.3, 0); b.box('metal', 0.05, 0.02, 0.05, 2.02, 0.93, 2.28, 0xb6bec4, 0, 0.3, 0); b.box('matte', 0.02, 0.03, 0.16, 2.10, 0.935, 2.27, 0x1d2328, 0, 0.3, 0);
+        b.bevel('metal', 0.16, 0.13, 0.13, 0.02, 2.62, 0.97, 2.20, 0x36648a); b.cyl('metal', 0.012, 0.012, 0.18, 8, 2.62, 0.95, 2.10, 0xa8b4be, 0, 0, Math.PI / 2);
+        b.bevel('matte', 0.98, 0.66, 0.02, 0.008, 0.78, 1.62, D - 0.015, 0x9aa3a8);
+        addTexturedPlane(root, 0.92, 0.60, new THREE.MeshStandardMaterial({ map: textures.whiteboard(), roughness: 0.5 }), 0.78, 1.62, D - 0.03, 0, Math.PI, 0, false);
+        b.box('metal', 0.60, 0.02, 0.05, 0.78, 1.28, D - 0.04, 0x9aa3a8); [0xc33b2e, 0x23406e, 0x2c8a57].forEach((c, k) => b.cyl('matte', 0.008, 0.008, 0.11, 6, 0.62 + k * 0.14, 1.298, D - 0.045, c, 0, 0, Math.PI / 2));
+        outlet(b, 1.16, 1.10, D - 0.008); outlet(b, -0.45, 1.25, D - 0.008); outlet(b, -0.45, 0.42, D - 0.008);
 
-        // Bedside Warm Wall Sconce Lamp above bed headboard (cleanly separated from poster above)
-        b.box('wood', 0.04, 0.16, 0.10, W - 0.02, 1.08, bedZ + 0.04, 0x5f3d28);
-        b.cyl('metal', 0.011, 0.011, 0.13, 8, W - 0.085, 1.10, bedZ + 0.04, 0xc89b44, 0, 0, Math.PI / 2);
-        b.cyl('lampShade', 0.075, 0.115, 0.16, 12, W - 0.14, 1.15, bedZ + 0.04, 0xffe0aa);
-        b.sphere('bulbWarm', 0.032, 8, 8, W - 0.14, 1.11, bedZ + 0.04, 0xfff0c8);
+        // Red shop vac in the corner between bench and desk
+        b.cyl('matte', 0.17, 0.15, 0.26, 16, 3.12, 0.20, 1.74, 0x2a2e32); b.cyl('matte', 0.18, 0.175, 0.12, 16, 3.12, 0.38, 1.74, 0xc0281f); b.cyl('matte', 0.10, 0.15, 0.09, 16, 3.12, 0.48, 1.74, 0x23272b); b.torus('matte', 0.13, 0.024, 7, 18, 2.98, 0.06, 1.70, 0x1b1e21, Math.PI / 2, 0, 0);
+        for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.sphere('metal', 0.03, 6, 5, 3.12 + ox * 0.12, 0.03, 1.74 + oz * 0.12, 0x5a636a);
 
-        // --- Woven Rug in centre walking area (flat 1.2cm pad) ---
-        const rugMat = new THREE.MeshStandardMaterial({ map: textures.rug(), roughness: 0.94 });
-        const rugGeo = new THREE.BoxGeometry(2.35, 0.012, 1.75);
-        const rugMesh = new THREE.Mesh(rugGeo, rugMat);
-        rugMesh.position.set(0.05, 0.006, -0.05);
-        rugMesh.receiveShadow = true;
-        root.add(rugMesh);
+        // --- Orange steel shelf between the racks and the desk ---
+        for (const pz of [-1.30, -0.42]) for (const px of [W - 0.36, W - 0.03]) b.box('metal', 0.035, 1.96, 0.035, px, 0.98, pz, 0x39424a);
+        for (const y of [0.18, 0.76, 1.34, 1.92]) { b.box('matte', 0.03, 0.07, 0.88, W - 0.36, y, -0.86, 0xe0701f); b.box('matte', 0.03, 0.07, 0.88, W - 0.03, y, -0.86, 0xe0701f); b.box('wood', 0.34, 0.025, 0.86, W - 0.195, y + 0.03, -0.86, 0xb98a55); }
+        b.bevel('matte', 0.28, 0.30, 0.36, 0.015, W - 0.20, 0.37, -1.06, 0xb98a55); b.bevel('matte', 0.26, 0.22, 0.30, 0.015, W - 0.20, 0.33, -0.66, 0x2f6fb5);
+        for (let k = 0; k < 3; k++) { b.cyl('metal', 0.065, 0.065, 0.14, 12, W - 0.20, 0.875, -1.18 + k * 0.17, 0xc9ced1); b.cyl('matte', 0.066, 0.066, 0.06, 12, W - 0.20, 0.875, -1.18 + k * 0.17, [0xc0281f, 0xe0b63a, 0x2c8a57][k]); }
+        b.bevel('matte', 0.24, 0.18, 0.22, 0.015, W - 0.20, 0.90, -0.62, 0x23282c); b.bevel('matte', 0.26, 0.24, 0.40, 0.015, W - 0.20, 1.50, -1.05, 0xc79a63);
+        for (let k = 0; k < 5; k++) b.box('matte', 0.17, 0.20 + (k % 2) * 0.03, 0.036, W - 0.20, 1.48, -0.74 + k * 0.045, [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x23406e][k]);
+        b.bevel('matte', 0.26, 0.20, 0.52, 0.015, W - 0.20, 2.06, -0.92, 0xa97c49);
 
-        // --- Wall Shelves, Clothes Hook, Posters & Storytelling Clutter ---
-        // High wooden wall shelf on -z wall above racks (left side, clear of AC at x=1.6)
-        b.bevel('wood', 2.3, 0.045, 0.22, 0.01, -1.75, 2.24, -D + 0.12, 0x99653d);
-        b.box('metal', 0.03, 0.14, 0.18, -2.6, 2.15, -D + 0.10, 0x2f363c);
-        b.box('metal', 0.03, 0.14, 0.18, -0.9, 2.15, -D + 0.10, 0x2f363c);
-        // Items on high shelf: storage box, books, small plant
-        b.bevel('matte', 0.34, 0.22, 0.18, 0.015, -2.55, 2.37, -D + 0.12, 0xc49a63);
-        const bookCols = [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x8c5642];
-        for (let k = 0; k < 5; k++) {
-          b.box('matte', 0.042, 0.19 + (k % 2) * 0.03, 0.15, -2.02 + k * 0.05, 2.36, -D + 0.12, bookCols[k]);
-        }
-        b.cyl('matte', 0.06, 0.05, 0.14, 10, -1.15, 2.33, -D + 0.12, 0xc76d46);
-        b.sphere('matte', 0.075, 8, 6, -1.15, 2.43, -D + 0.12, 0x4f8a52);
+        // --- Red tool chest under the window ---
+        const cx = -W + 0.24, cz = 1.62;
+        b.bevel('metal', 0.42, 0.72, 0.72, 0.015, cx, 0.46, cz, 0xb5251c); b.bevel('metal', 0.44, 0.03, 0.74, 0.01, cx, 0.835, cz, 0x23282c);
+        for (let k = 0; k < 5; k++) { b.box('metal', 0.012, 0.118, 0.66, cx + 0.213, 0.18 + k * 0.136, cz, 0xcb3126); b.box('metal', 0.02, 0.014, 0.50, cx + 0.226, 0.222 + k * 0.136, cz, 0xc3cbd0); }
+        for (const oz of [-0.28, 0.28]) b.cyl('metal', 0.045, 0.045, 0.04, 10, cx + 0.12, 0.045, cz + oz, 0x23282c, Math.PI / 2, 0, 0);
 
-        // Floating shelf on +x wall between rack zone and desk (z in [-1.3, -0.3])
-        b.bevel('wood', 0.22, 0.04, 0.96, 0.01, W - 0.12, 1.62, -0.82, 0xa26d42);
-        b.bevel('matte', 0.16, 0.24, 0.16, 0.015, W - 0.12, 1.76, -1.08, 0x262d34); // Compact bookshelf speaker
-        b.cyl('metal', 0.045, 0.045, 0.02, 10, W - 0.20, 1.73, -1.08, 0xd69f44, 0, 0, Math.PI / 2);
-        b.box('matte', 0.15, 0.19, 0.05, W - 0.12, 1.74, -0.78, 0x3b6c7a);
-        b.box('matte', 0.15, 0.21, 0.05, W - 0.12, 1.75, -0.71, 0xc9734c);
-        b.cyl('matte', 0.045, 0.042, 0.10, 10, W - 0.12, 1.69, -0.50, 0xe8dcc6); // Mug
+        // High shelf above the racks: storage boxes, paint, helmet
+        b.bevel('wood', 2.3, 0.045, 0.22, 0.01, -1.75, 2.24, -D + 0.12, 0xb98a55);
+        b.box('metal', 0.03, 0.14, 0.18, -2.6, 2.15, -D + 0.10, 0x39424a); b.box('metal', 0.03, 0.14, 0.18, -0.9, 2.15, -D + 0.10, 0x39424a);
+        b.bevel('matte', 0.40, 0.22, 0.18, 0.015, -2.55, 2.37, -D + 0.12, 0xb98a55); b.bevel('matte', 0.30, 0.18, 0.18, 0.015, -2.12, 2.35, -D + 0.12, 0x4d575e);
+        for (let k = 0; k < 2; k++) b.cyl('metal', 0.07, 0.07, 0.16, 12, -1.72 + k * 0.17, 2.34, -D + 0.12, 0xc9ced1);
+        b.sphere('matte', 0.12, 12, 8, -1.14, 2.28, -D + 0.13, 0xe0b63a, 1, 0.85, 0.9);
 
-        // Clothes hook rail on -x wall between racks and breaker (z in [-1.35, -0.55])
-        b.bevel('wood', 0.04, 0.12, 0.78, 0.01, -W + 0.025, 1.68, -0.95, 0x7b4f2f);
-        for (let k = 0; k < 4; k++) {
-          b.cyl('metal', 0.01, 0.01, 0.06, 6, -W + 0.06, 1.68, -1.22 + k * 0.18, 0x8d99a3, 0, 0, Math.PI / 2);
-        }
-        // Hanging denim jacket & cap silhouette (flush against wall, <= 0.16m depth)
-        b.bevel('fabric', 0.11, 0.56, 0.34, 0.03, -W + 0.09, 1.36, -1.12, 0x3c5268);
-        b.bevel('fabric', 0.09, 0.12, 0.18, 0.03, -W + 0.09, 1.67, -0.70, 0xc96c40);
+        // Poster near the breaker, conduit runs to the breaker and along the walls
+        b.bevel('wood', 0.03, 0.80, 0.64, 0.01, -W + 0.015, 1.72, -0.95, 0x3b2a1e);
+        addTexturedPlane(root, 0.56, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster('hash'), roughness: 0.75 }), -W + 0.035, 1.72, -0.95, 0, Math.PI / 2, 0, false);
+        const pipe = 0x8f9aa0; b.cyl('metal', 0.016, 0.016, 0.72, 8, -W + 0.03, 2.20, 0.2, pipe); b.cyl('metal', 0.016, 0.016, 4.9, 8, -W + 0.03, 2.55, 0, pipe, Math.PI / 2, 0, 0); b.cyl('metal', 0.016, 0.016, 6.7, 8, 0, 2.55, D - 0.03, pipe, 0, 0, Math.PI / 2);
+        for (const [px, y0] of [[1.16, 1.16], [-0.45, 0.48]]) { b.cyl('metal', 0.013, 0.013, 2.55 - y0, 8, px, (2.55 + y0) / 2, D - 0.025, pipe); b.box('metal', 0.09, 0.09, 0.05, px, 2.55, D - 0.03, pipe); }
 
-        // Framed posters on +x and +z walls
-        const p1Mat = new THREE.MeshStandardMaterial({ map: textures.poster('sunset'), roughness: 0.75 });
-        const p2Mat = new THREE.MeshStandardMaterial({ map: textures.poster('hash'), roughness: 0.75 });
-        // Poster on +x cleanly above bedside sconce
-        b.bevel('wood', 0.03, 0.76, 0.60, 0.01, W - 0.015, 1.88, 2.08, 0x4b3120);
-        addTexturedPlane(root, 0.52, 0.68, p1Mat, W - 0.035, 1.88, 2.08, 0, -Math.PI / 2, 0, false);
-        // Poster on +z wall between door and bed (x = 0.2)
-        b.bevel('wood', 0.64, 0.80, 0.03, 0.01, 0.25, 1.65, D - 0.015, 0x3b2a1e);
-        addTexturedPlane(root, 0.56, 0.72, p2Mat, 0.25, 1.65, D - 0.035, 0, Math.PI, 0, false);
+        // Wall clock
+        b.cyl('metal', 0.14, 0.14, 0.04, 20, -0.12, 1.98, D - 0.02, 0x2a2e32, Math.PI / 2, 0, 0);
+        b.cyl('matte', 0.122, 0.122, 0.044, 20, -0.12, 1.98, D - 0.022, 0xf2efe6, Math.PI / 2, 0, 0);
 
-        // Wall clock & light switch near door on +z wall
-        b.cyl('wood', 0.14, 0.14, 0.04, 16, -0.68, 1.92, D - 0.02, 0x5c3a24, Math.PI / 2, 0, 0);
-        b.cyl('matte', 0.115, 0.115, 0.044, 16, -0.68, 1.92, D - 0.022, 0xf2e8d4, Math.PI / 2, 0, 0);
-        b.box('matte', 0.08, 0.11, 0.02, -0.95, 1.25, D - 0.012, 0xe8dcc6); // Light switch plate
-
-        // Emergency little red nightlight LED indicator near breaker (-x wall)
-        b.box('metal', 0.05, 0.10, 0.06, -W + 0.03, 2.15, 0.20, 0x2b333a);
-        b.box('emergRed', 0.03, 0.06, 0.04, -W + 0.05, 2.15, 0.20, 0xff4036);
+        // Emergency light above the breaker
+        b.box('metal', 0.05, 0.10, 0.06, -W + 0.03, 2.15, -0.02, 0x2b333a);
+        b.box('emergRed', 0.03, 0.06, 0.04, -W + 0.05, 2.15, -0.02, 0xff4036);
 
         // --- Ceiling Warm Pendant Lamp + Draped String Lights ---
         const lx = 0.25, lz = -0.05;
         b.cyl('metal', 0.08, 0.09, 0.04, 12, lx, H - 0.02, lz, 0x2b3238);
         b.cyl('metal', 0.009, 0.009, 0.42, 6, lx, H - 0.23, lz, 0x1d2328);
-        b.cyl('lampShade', 0.12, 0.26, 0.22, 16, lx, H - 0.44, lz, 0xf5d49a);
+        b.cyl('metal', 0.05, 0.24, 0.16, 18, lx, H - 0.44, lz, 0x2b3a33); b.cyl('lampShade', 0.225, 0.225, 0.01, 18, lx, H - 0.529, lz, 0xffe0aa);
         b.sphere('bulbWarm', 0.055, 10, 8, lx, H - 0.49, lz, 0xfff3cf);
-
-        // Draped warm string lights + connecting wire along back (-z) and left (-x) upper walls
-        b.box('metal', 6.1, 0.008, 0.008, 0, H - 0.16, -D + 0.055, 0x262c32);
-        b.box('metal', 0.008, 0.008, 4.5, -W + 0.055, H - 0.17, 0, 0x262c32);
-        for (let i = 0; i < 11; i++) {
-          const t = i / 10;
-          const sx = -3.0 + t * 6.0;
-          const sag = Math.sin(t * Math.PI * 2) * 0.07;
-          const sy = H - 0.14 - Math.abs(sag);
-          b.sphere('stringLed', 0.022, 6, 5, sx, sy, -D + 0.07, 0xffd27d);
-        }
-        for (let i = 0; i < 7; i++) {
-          const t = i / 6;
-          const sz = -2.2 + t * 4.4;
-          const sy = H - 0.15 - Math.abs(Math.sin(t * Math.PI) * 0.08);
-          b.sphere('stringLed', 0.022, 6, 5, -W + 0.07, sy, sz, 0xffd27d);
-        }
 
         // Build merged static room meshes
         b.build(mats, root, {
@@ -1467,7 +1499,7 @@
 
         // Warm bedside / desk practical fill
         const accentLight = new THREE.PointLight(0xffb464, 3.8, 5.5, 1.7);
-        accentLight.position.set(W - 0.55, 1.38, 1.65);
+        accentLight.position.set(2.75, 1.45, 1.75);
         root.add(accentLight);
 
         // LED spill light A (front of rack row)
@@ -1541,9 +1573,7 @@
             // Emissive fixture feedback
             mats.lampShade.emissiveIntensity = 0.95 * p + moon * 0.65;
             mats.bulbWarm.emissiveIntensity = 2.4 * p + moon * 1.2;
-            const twinkle = 0.88 + 0.12 * Math.sin(time * 2.4);
-            mats.stringLed.emissiveIntensity = (1.75 * p + moon * 1.4) * twinkle;
-            mats.stringLed.emissive.copy(cWarm).lerp(cGold, moon * 0.8);
+            mats.benchLamp.emissiveIntensity = 0.5 * p;
             mats.emergRed.emissiveIntensity = 0.15 + blackout * 3.6 * pulse;
 
             // Additive spill planes & volumetric shafts
@@ -1579,7 +1609,7 @@
       }
 
       // ================================================================
-      // ROOM 1: GARASI (6 x 4 x 3.4 m)
+      // ROOM 1: BRICK LOFT (6 x 4 x 4.4 m)
       // ================================================================
       function buildGarasi(root, L) {
         const b = geomTools.createBatcher();
@@ -1591,205 +1621,119 @@
           matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.06 }),
           wood: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.05 }),
           metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.76 }),
-          rubber: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.04 }),
+          chair: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.02 }),
           tubeLed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.25,
             emissive: new THREE.Color(0xfff1d6), emissiveIntensity: 2.3
           }),
-          frostedWin: new THREE.MeshStandardMaterial({
-            vertexColors: true, roughness: 0.4, metalness: 0.1,
-            emissive: new THREE.Color(0x426ea3), emissiveIntensity: 0.65
-          }),
+          stringLed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: new THREE.Color(0xffc773), emissiveIntensity: 1.9 }),
           emergRed: new THREE.MeshStandardMaterial({
             vertexColors: true, roughness: 0.3,
             emissive: new THREE.Color(0xff3024), emissiveIntensity: 0.15
           })
         };
 
-        // --- Shell (Concrete Floor, Cinderblock Walls, Corrugated Ceiling w/ Skylight Cutout) ---
-        const floorMat = new THREE.MeshStandardMaterial({
-          map: textures.garageFloor(), roughness: 0.68, metalness: 0.08
-        });
-        const wallMat = new THREE.MeshStandardMaterial({
-          map: textures.garageWall(), roughness: 0.88, metalness: 0.04
-        });
-        const ceilMat = new THREE.MeshStandardMaterial({
-          color: 0x3b4248, roughness: 0.82, metalness: 0.25
-        });
+        // --- Shell: plank floor, brick walls, three tall windows in the back wall ---
+        const floorMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0xb9a898, roughness: 0.62, metalness: 0.05 });
+        const wallMat = new THREE.MeshStandardMaterial({ map: textures.brick(), roughness: 0.92, metalness: 0.0 }); wallMat.color.setRGB(1.12, 1.2, 1.2);
+        const ceilMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0x6f5a49, roughness: 0.94 });
+        const flo = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true), fuv = flo.geometry.attributes.uv;
+        for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) * 1.6, fuv.getY(i) * 1.3);
+        addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, Math.PI / 2, 0, 0, false);
+        const T = 1.05, wy0 = 0.9, wy1 = 3.95, WX = [-3.95, 0, 3.95], ww = 3.0;
+        panel(root, wallMat, W * 2, H, 0, H / 2, D, Math.PI, T, 0, 0);
+        panel(root, wallMat, D * 2, H, -W, H / 2, 0, Math.PI / 2, T, 0, 0);
+        panel(root, wallMat, D * 2, H, W, H / 2, 0, -Math.PI / 2, T, 0, 0);
+        panel(root, wallMat, W * 2, wy0, 0, wy0 / 2, -D, 0, T, 0, 0);
+        panel(root, wallMat, W * 2, H - wy1, 0, (H + wy1) / 2, -D, 0, T, 0, wy1);
+        for (const [x0, x1] of [[-W, -5.45], [-2.45, -1.5], [1.5, 2.45], [5.45, W]]) panel(root, wallMat, x1 - x0, wy1 - wy0, (x0 + x1) / 2, (wy0 + wy1) / 2, -D, 0, T, x0 + W, wy0);
 
-        addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true);
-        addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, -D, 0, 0, 0, true);
-        addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, D, 0, Math.PI, 0, true);
-        addTexturedPlane(root, D * 2, H, wallMat, -W, H / 2, 0, 0, Math.PI / 2, 0, true);
-        addTexturedPlane(root, D * 2, H, wallMat, W, H / 2, 0, 0, -Math.PI / 2, 0, true);
-
-        // Ceiling split around central skylight: x in [-1.6, 1.6], z in [-0.7, 0.7]
-        const skX = 1.6, skZ = 0.7;
-        addTexturedPlane(root, W - skX, D * 2, ceilMat, -(W + skX) / 2, H, 0, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, W - skX, D * 2, ceilMat, (W + skX) / 2, H, 0, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, skX * 2, D - skZ, ceilMat, 0, H, -(D + skZ) / 2, Math.PI / 2, 0, 0, false);
-        addTexturedPlane(root, skX * 2, D - skZ, ceilMat, 0, H, (D + skZ) / 2, Math.PI / 2, 0, 0, false);
-
-        // Skylight recessed shaft & night sky above
+        // City outside, two layers so the day can fade in; three tiles, the middle one mirrored
         const skyMat = new THREE.MeshBasicMaterial({ map: textures.skyline('night') });
-        for (const m of [skyMat, dayMat('dayB')]) addTexturedPlane(root, skX * 2 + 0.4, skZ * 2 + 0.4, m, 0, H + 0.55, 0, Math.PI / 2, 0, 0, false);
-        b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, -skZ, 0x2a3238);
-        b.box('metal', skX * 2 + 0.16, 0.56, 0.08, 0, H + 0.28, skZ, 0x2a3238);
-        b.box('metal', 0.08, 0.56, skZ * 2, -skX, H + 0.28, 0, 0x2a3238);
-        b.box('metal', 0.08, 0.56, skZ * 2, skX, H + 0.28, 0, 0x2a3238);
-        // Skylight mullions
-        b.box('metal', 0.06, 0.06, skZ * 2, -0.55, H + 0.12, 0, 0x455059);
-        b.box('metal', 0.06, 0.06, skZ * 2, 0.55, H + 0.12, 0, 0x455059);
-        b.box('metal', skX * 2, 0.06, 0.06, 0, H + 0.12, 0, 0x455059);
-
-        // --- Exposed Ceiling Beams & Suspended Tube Lights ---
-        const beamZ = [-3.0, -1.4, 1.4, 3.0];
-        for (let i = 0; i < beamZ.length; i++) {
-          b.box('metal', W * 2, 0.18, 0.12, 0, H - 0.10, beamZ[i], 0x2e363d);
-          // Diagonal gusset braces at wall ends
-          b.box('metal', 0.52, 0.08, 0.08, -W + 0.24, H - 0.34, beamZ[i], 0x3b454d, 0, 0, 0.72);
-          b.box('metal', 0.52, 0.08, 0.08, W - 0.24, H - 0.34, beamZ[i], 0x3b454d, 0, 0, -0.72);
+        for (const m of [skyMat, dayMat('dayB')]) for (let k = -1; k < 2; k++) {
+          const o = addTexturedPlane(root, 9, 4.6, m, k * 9, 2.55, -D - 2.2 + (m === skyMat ? 0 : 0.01), 0, 0, 0, false);
+          if (!k) { const u = o.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
+        }
+        // Deep reveals, black steel grid, stone sill
+        for (const x of WX) {
+          for (const k of [-1, 1]) b.box('matte', 0.03, wy1 - wy0, 0.26, x + k * (ww / 2 + 0.012), (wy0 + wy1) / 2, -D - 0.13, 0x7a4334);
+          b.box('matte', ww, 0.03, 0.26, x, wy1 + 0.012, -D - 0.13, 0x6a3a2d);
+          b.bevel('matte', ww + 0.16, 0.07, 0.34, 0.012, x, wy0 - 0.02, -D - 0.08, 0xa39b8f); b.box('matte', ww + 0.2, 0.16, 0.03, x, wy1 + 0.10, -D + 0.01, 0x8d6a58);
+          for (let k = 0; k <= 6; k++) b.box('metal', k % 6 ? 0.03 : 0.06, wy1 - wy0, 0.05, x - ww / 2 + k * ww / 6, (wy0 + wy1) / 2, -D - 0.12, 0x1d2124);
+          for (let k = 0; k <= 5; k++) b.box('metal', ww, k % 5 ? 0.03 : 0.06, 0.05, x, wy0 + k * (wy1 - wy0) / 5, -D - 0.12, 0x1d2124);
         }
 
-        // 4 suspended twin fluorescent tube fixtures
-        const tubeCoords = [[-3.1, -1.6], [3.1, -1.6], [-3.1, 1.6], [3.1, 1.6]];
-        for (let i = 0; i < tubeCoords.length; i++) {
-          const [tx, tz] = tubeCoords[i];
-          b.cyl('metal', 0.01, 0.01, 0.36, 6, tx - 0.62, H - 0.18, tz, 0x556069);
-          b.cyl('metal', 0.01, 0.01, 0.36, 6, tx + 0.62, H - 0.18, tz, 0x556069);
-          b.bevel('metal', 1.56, 0.06, 0.24, 0.015, tx, H - 0.36, tz, 0x455059);
-          b.cyl('tubeLed', 0.022, 0.022, 1.44, 8, tx, H - 0.40, tz - 0.05, 0xfff8e8, 0, 0, Math.PI / 2);
-          b.cyl('tubeLed', 0.022, 0.022, 1.44, 8, tx, H - 0.40, tz + 0.05, 0xfff8e8, 0, 0, Math.PI / 2);
-        }
+        // --- Timber beams, round duct, black dome pendants ---
+        for (const z of [-3.1, -1.05, 1.05, 3.1]) b.box('wood', W * 2, 0.26, 0.2, 0, H - 0.13, z, 0x5a3d29);
+        for (const x of [-3, 3]) b.box('wood', 0.16, 0.16, D * 2, x, H - 0.34, 0, 0x4e3524);
+        b.cyl('metal', 0.19, 0.19, 11.9, 18, 0, H - 0.62, 2.35, 0x9aa4aa, 0, 0, Math.PI / 2);
+        for (let k = -5; k <= 5; k++) b.cyl('metal', 0.2, 0.2, 0.04, 18, k * 1.15, H - 0.62, 2.35, 0x7e888e, 0, 0, Math.PI / 2);
+        for (const x of [-3.4, 0, 3.4]) b.box('metal', 0.34, 0.04, 0.18, x, H - 0.81, 2.35, 0x4a5258);
+        for (const [x, z] of [[-3.1, -0.9], [3.1, -0.9], [-3.1, 1.5], [3.1, 1.5]]) { b.cyl('metal', 0.008, 0.008, 1.3, 6, x, H - 0.65, z, 0x15181a); b.cyl('metal', 0.05, 0.24, 0.17, 18, x, H - 1.37, z, 0x1e2225); b.cyl('tubeLed', 0.225, 0.225, 0.01, 18, x, H - 1.455, z, 0xfff0d0); b.sphere('tubeLed', 0.05, 10, 8, x, H - 1.47, z, 0xfff6e2); }
 
-        // High frosted clerestory windows on -x and +x walls (4-bar frame = zero z-fighting)
-        for (const side of [-1, 1]) {
-          for (let wz = -2.4; wz <= 2.4; wz += 2.4) {
-            const fx = side * (W - 0.035);
-            b.box('frostedWin', 0.02, 0.46, 1.68, side * (W - 0.018), 2.86, wz, 0x6b9ad0);
-            b.box('metal', 0.055, 0.05, 1.78, fx, 3.11, wz, 0x2c343b);
-            b.box('metal', 0.055, 0.05, 1.78, fx, 2.61, wz, 0x2c343b);
-            b.box('metal', 0.055, 0.54, 0.05, fx, 2.86, wz - 0.86, 0x2c343b);
-            b.box('metal', 0.055, 0.54, 0.05, fx, 2.86, wz + 0.86, 0x2c343b);
-            b.box('metal', 0.045, 0.46, 0.04, fx, 2.86, wz, 0x2c343b);
+        // String lights, four sagging runs from the windows to the door wall
+        for (const [x0, x1] of [[-4.6, -3.2], [-1.9, -0.7], [1.0, 1.9], [3.5, 4.7]]) {
+          let q0 = null;
+          for (let i = 0; i <= 14; i++) {
+            const t = i / 14, x = x0 + (x1 - x0) * t, z = -D + 0.05 + t * (D * 2 - 0.1), y = H - 0.42 - Math.sin(t * Math.PI) * 0.62;
+            if (q0) { const dx = x - q0[0], dz = z - q0[2], dy = y - q0[1]; b.box('metal', 0.009, 0.009, Math.hypot(dx, dz, dy) + 0.01, (x + q0[0]) / 2, (y + q0[1]) / 2, (z + q0[2]) / 2, 0x17191b, -Math.atan2(dy, dz), Math.atan2(dx, dz), 0); }
+            if (i && i < 14) { b.cyl('metal', 0.012, 0.012, 0.04, 6, x, y - 0.025, z, 0x17191b); b.sphere('stringLed', 0.034, 8, 6, x, y - 0.07, z, 0xffd27d); }
+            q0 = [x, y, z];
           }
         }
 
-        // --- Corrugated Steel Roller Door at +z (x = -2.4, w = 3.2, h = 2.5) ---
+        // --- Sliding timber door on a steel rail ---
         const dX = L.door.x, dW = L.door.w, dH = L.door.h;
-        const shutMat = new THREE.MeshStandardMaterial({
-          map: textures.shutter(), roughness: 0.52, metalness: 0.65
-        });
-        addTexturedPlane(root, dW, dH, shutMat, dX, dH / 2, D - 0.04, 0, Math.PI, 0, true);
-        // Side guide channels, bottom weather bar & overhead drum housing
-        b.box('metal', 0.12, dH + 0.15, 0.12, dX - dW / 2 - 0.04, dH / 2, D - 0.06, 0x2d353c);
-        b.box('metal', 0.12, dH + 0.15, 0.12, dX + dW / 2 + 0.04, dH / 2, D - 0.06, 0x2d353c);
-        b.bevel('metal', dW + 0.28, 0.36, 0.34, 0.03, dX, dH + 0.18, D - 0.17, 0x3b444c);
-        b.box('metal', dW - 0.06, 0.08, 0.06, dX, 0.06, D - 0.07, 0xd8a63c); // Yellow bottom bar
-        b.box('metal', 0.26, 0.04, 0.08, dX, 0.45, D - 0.09, 0x22282d); // Lift handle
-
-        // --- Heavy Workbench & Pegboard with Tools in Front-Right Corner (x: 3.75..5.75, z: 3.22..3.94) ---
-        const wbX = 4.78, wbZ = 3.58;
-        // Steel frame legs & lower shelf
-        b.box('metal', 0.07, 0.84, 0.07, wbX - 0.88, 0.42, wbZ - 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX + 0.88, 0.42, wbZ - 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX - 0.88, 0.42, wbZ + 0.30, 0x2b333a);
-        b.box('metal', 0.07, 0.84, 0.07, wbX + 0.88, 0.42, wbZ + 0.30, 0x2b333a);
-        b.box('wood', 1.72, 0.04, 0.58, wbX, 0.22, wbZ, 0x6f4a2d);
-        // Thick butcher-block timber top
-        b.bevel('wood', 1.92, 0.07, 0.70, 0.015, wbX, 0.86, wbZ, 0xb17845);
-        // Bench vise, red toolbox, wire spool & oil bottle on workbench
-        b.bevel('metal', 0.20, 0.16, 0.16, 0.02, wbX - 0.72, 0.96, wbZ - 0.16, 0x36648a);
-        b.cyl('metal', 0.015, 0.015, 0.20, 8, wbX - 0.72, 0.94, wbZ - 0.28, 0xa8b4be, 0, 0, Math.PI / 2);
-        b.bevel('metal', 0.44, 0.22, 0.22, 0.02, wbX + 0.44, 1.00, wbZ + 0.04, 0xb8382e); // Red toolbox
-        b.box('metal', 0.16, 0.03, 0.03, wbX + 0.44, 1.13, wbZ + 0.04, 0x23292e);
-        b.cyl('wood', 0.14, 0.14, 0.04, 12, wbX - 0.10, 0.92, wbZ + 0.06, 0x9b6b3e); // Cable spool
-        b.cyl('matte', 0.11, 0.11, 0.11, 12, wbX - 0.10, 0.99, wbZ + 0.06, 0xff8a3c);
-        b.cyl('wood', 0.14, 0.14, 0.04, 12, wbX - 0.10, 1.06, wbZ + 0.06, 0x9b6b3e);
-        // Plastic crate underneath workbench
-        b.bevel('matte', 0.48, 0.28, 0.38, 0.02, wbX - 0.35, 0.38, wbZ, 0x3b607a);
-        b.bevel('matte', 0.42, 0.24, 0.36, 0.02, wbX + 0.35, 0.36, wbZ, 0xc49a63);
-
-        // Pegboard on +z wall above workbench
-        const pegMat = new THREE.MeshStandardMaterial({ map: textures.pegboard(), roughness: 0.78 });
-        addTexturedPlane(root, 1.76, 1.04, pegMat, wbX, 1.68, D - 0.03, 0, Math.PI, 0, true);
-        // Chunky hung tools on pegboard (wrenches, hammer, saw, screwdrivers, cable ring)
-        for (let k = 0; k < 4; k++) {
-          const tx = wbX - 0.66 + k * 0.13;
-          const th = 0.24 + k * 0.04;
-          b.box('metal', 0.025, th, 0.02, tx, 1.88 - th / 2, D - 0.06, 0x9aa6b0);
-          b.torus('metal', 0.026, 0.009, 6, 10, tx, 1.88, D - 0.06, 0x9aa6b0);
+        for (const k of [-1, 1]) {
+          const x = dX + k * dW / 4; b.box('wood', dW / 2 - 0.02, dH, 0.05, x, dH / 2, D - 0.05, 0x6b4a33);
+          for (let i = -2; i <= 2; i++) b.box('wood', 0.012, dH, 0.055, x + i * 0.26, dH / 2, D - 0.052, 0x3f2b1d);
+          for (const y of [0.09, dH / 2, dH - 0.09]) b.box('metal', dW / 2 - 0.02, 0.13, 0.03, x, y, D - 0.085, 0x23282b);
+          for (const i of [-1, 1]) { b.box('metal', 0.11, dH, 0.03, x + i * (dW / 4 - 0.07), dH / 2, D - 0.086, 0x23282b); b.cyl('metal', 0.09, 0.09, 0.03, 16, x + i * 0.4, dH + 0.12, D - 0.1, 0x23282b, Math.PI / 2, 0, 0); }
+          b.box('metal', 0.04, 0.42, 0.05, dX + k * 0.17, 1.12, D - 0.12, 0xb9c2c8);
         }
-        // Hammer
-        b.box('wood', 0.03, 0.34, 0.025, wbX - 0.02, 1.68, D - 0.06, 0xb97f4b);
-        b.bevel('metal', 0.14, 0.055, 0.045, 0.01, wbX - 0.02, 1.86, D - 0.06, 0x363e45);
-        // Screwdrivers
-        const sdCols = [0xd64838, 0xffc93c, 0x38bdf8];
-        for (let k = 0; k < 3; k++) {
-          const sx = wbX + 0.22 + k * 0.09;
-          b.cyl('matte', 0.018, 0.016, 0.11, 8, sx, 1.86, D - 0.06, sdCols[k]);
-          b.cyl('metal', 0.006, 0.006, 0.18, 6, sx, 1.72, D - 0.06, 0xb0bcc6);
+        b.box('metal', dW + 0.7, 0.07, 0.04, dX, dH + 0.07, D - 0.07, 0x23282b);
+
+        // --- Bench with plants and tools in the corner; framed prints above ---
+        const wbX = 4.78, wbZ = 3.62;
+        bench(b, wbX, wbZ, 2.0, 0.62);
+        b.bevel('metal', 0.20, 0.16, 0.16, 0.02, wbX - 0.72, 0.99, wbZ - 0.14, 0x36648a); b.cyl('metal', 0.015, 0.015, 0.20, 8, wbX - 0.72, 0.97, wbZ - 0.26, 0xa8b4be, 0, 0, Math.PI / 2);
+        b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 0.92, wbZ + 0.04, 0x9b6b3e); b.cyl('matte', 0.10, 0.10, 0.11, 14, wbX - 0.24, 0.99, wbZ + 0.04, 0xe0701f); b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 1.06, wbZ + 0.04, 0x9b6b3e);
+        plant(b, wbX + 0.70, 0.905, wbZ + 0.04, 0.24, 31); plant(b, wbX + 0.28, 0.905, wbZ + 0.08, 0.14, 32);
+        for (const [x, t] of [[wbX - 0.42, 'sunset'], [wbX + 0.42, 'hash']]) { b.bevel('wood', 0.62, 0.80, 0.03, 0.01, x, 1.85, D - 0.016, 0x1f1a16); addTexturedPlane(root, 0.54, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster(t), roughness: 0.75 }), x, 1.85, D - 0.034, 0, Math.PI, 0, false); }
+
+        // --- Front-left corner: leather chair and a tall plant ---
+        const lx = -5.22, lz = 3.42;
+        b.bevel('chair', 0.78, 0.24, 0.74, 0.05, lx, 0.30, lz, 0x8a4f2c); b.bevel('chair', 0.78, 0.56, 0.18, 0.05, lx, 0.60, lz + 0.34, 0x7d4727, 0.12, 0, 0);
+        for (const k of [-1, 1]) { b.bevel('chair', 0.15, 0.44, 0.74, 0.04, lx + k * 0.40, 0.36, lz, 0x74411f); b.box('metal', 0.04, 0.16, 0.6, lx + k * 0.36, 0.08, lz, 0x1d2124); }
+        plant(b, -4.42, 0, 3.62, 0.34, 33); b.cyl('wood', 0.02, 0.025, 0.9, 6, -4.42, 0.65, 3.62, 0x6b4a33);
+        for (let i = 0; i < 12; i++) { const a = i * 2.4; b.sphere('matte', 0.15, 7, 5, -4.42 + Math.cos(a) * 0.24, 0.80 + i * 0.075, 3.62 + Math.sin(a) * 0.20, [0x3f7d46, 0x4f9152, 0x356b3f][i % 3], 1, 0.4, 0.7); }
+
+        // Hanging plants by the windows, long shelves above the side racks
+        for (const [x, z, h, n] of [[-1.98, -3.3, 1.0, 41], [1.98, -3.3, 1.25, 42], [-5.5, -3.3, 0.9, 43], [5.5, -3.3, 1.1, 44], [0.3, 3.4, 0.75, 45]]) plant(b, x, H - h - 0.4, z, 0.2, n, h + 0.26);
+        for (const [sx, z] of [[-1, -0.5], [1, 0.2]]) {
+          const X = sx * (W - 0.13); b.bevel('wood', 0.26, 0.045, 2.6, 0.01, X, 2.72, z, 0x8a5a36); for (const k of [-1, 1]) b.box('metal', 0.22, 0.03, 0.03, X, 2.68, z + k, 0x1d2124);
+          for (let k = 0; k < 7; k++) b.box('matte', 0.17, 0.2 + (k % 3) * 0.03, 0.045, X, 2.85 + (k % 3) * 0.015, z - 1.0 + k * 0.055, [0xb34d3e, 0x3b6c7a, 0xd8a648, 0x5c7a52, 0x23406e, 0xd9d0bd, 0x7d4727][k]);
+          b.bevel('matte', 0.2, 0.2, 0.34, 0.015, X, 2.845, z - 0.2, 0xb98a55); plant(b, X, 2.745, z + 0.35, 0.16, 50 + sx); b.bevel('matte', 0.2, 0.16, 0.3, 0.015, X, 2.825, z + 0.95, 0x4d575e);
         }
-        // Handsaw & coiled extension cable
-        b.box('metal', 0.46, 0.09, 0.012, wbX + 0.28, 1.40, D - 0.055, 0x9ca7b0, 0, 0, -0.06);
-        b.bevel('wood', 0.12, 0.12, 0.03, 0.01, wbX + 0.54, 1.40, D - 0.06, 0x99582c);
-        b.torus('matte', 0.14, 0.026, 8, 16, wbX - 0.45, 1.42, D - 0.07, 0xff8a3c);
 
-        // --- Stacked Tyres & Oil Jerrycan in Front-Left Corner (x: -5.85..-4.35, z: 3.25..3.90) ---
-        for (let t = 0; t < 3; t++) {
-          const tx = -5.32 + (t === 2 ? 0.04 : 0);
-          const tz = 3.55 - (t === 1 ? 0.03 : 0);
-          const ty = 0.13 + t * 0.25;
-          b.torus('rubber', 0.26, 0.125, 10, 18, tx, ty, tz, 0x20252a, Math.PI / 2, 0, 0);
-          b.cyl('metal', 0.16, 0.16, 0.12, 12, tx, ty, tz, 0x6f7b85);
-        }
-        // Leaning 4th tyre beside stack + red fuel jerrycan
-        b.torus('rubber', 0.25, 0.115, 10, 18, -4.62, 0.36, 3.68, 0x1e2328, 0.22, 0.42, 0);
-        b.bevel('metal', 0.22, 0.38, 0.14, 0.025, -4.46, 0.19, 3.36, 0xc2382c, 0, -0.3, 0);
-
-        // --- Back Corner Pockets (outside all rack clear zones) ---
-        // Back-left (-5.55, -3.55): compressed air cylinder & bucket
-        b.cyl('metal', 0.16, 0.16, 0.85, 12, -5.58, 0.44, -3.55, 0x3b6a8a);
-        b.sphere('metal', 0.16, 10, 8, -5.58, 0.86, -3.55, 0x3b6a8a);
-        b.cyl('matte', 0.16, 0.13, 0.30, 10, -5.22, 0.15, -3.45, 0xd8a33a);
-        // Back-right (5.55, -3.55): stacked industrial crates
-        b.bevel('matte', 0.56, 0.38, 0.46, 0.02, 5.52, 0.19, -3.52, 0x3e5263);
-        b.bevel('matte', 0.50, 0.34, 0.42, 0.02, 5.54, 0.55, -3.54, 0xc49a63, 0, 0.12, 0);
-
-        // --- Electrical Conduit Pipes & Workshop Signage ---
-        // Vertical conduit cleanly offset beside AWAS LISTRIK sign (z = 1.98)
-        b.cyl('metal', 0.022, 0.022, 1.4, 8, -W + 0.04, 2.35, 1.98, 0x7b8790);
-        b.cyl('metal', 0.022, 0.022, 5.8, 8, -W + 0.04, 2.48, -0.92, 0x7b8790, Math.PI / 2, 0, 0);
-        b.cyl('metal', 0.022, 0.022, 11.4, 8, 0, 2.48, -D + 0.04, 0x7b8790, 0, 0, Math.PI / 2);
-
-        // Warm task light mounted directly above the pegboard workbench
-        b.box('metal', 0.86, 0.05, 0.09, wbX, 2.28, D - 0.09, 0x2c343b);
-        b.box('tubeLed', 0.78, 0.03, 0.05, wbX, 2.24, D - 0.09, 0xffe9c2);
+        // Rug in the middle, conduit along the brick, neon over the desk
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.012, 2.5), new THREE.MeshStandardMaterial({ map: textures.rug(), color: 0xb8aea6, roughness: 0.94 })); rug.position.set(0.2, 0.006, 0.5); rug.receiveShadow = true; root.add(rug);
+        b.cyl('metal', 0.022, 0.022, 2.1, 8, -W + 0.04, 2.95, 2.5, 0x8f9aa0); b.cyl('metal', 0.022, 0.022, 7.9, 8, -W + 0.04, 3.95, 0, 0x8f9aa0, Math.PI / 2, 0, 0); outlet(b, 0.95, 1.2, D - 0.008); b.cyl('metal', 0.016, 0.016, 3.1, 8, 0.95, 2.8, D - 0.03, 0x8f9aa0);
+        const neonMat = new THREE.MeshBasicMaterial({ map: textures.neon(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+        addTexturedPlane(root, 2.6, 0.65, neonMat, 2.4, 2.86, D - 0.05, 0, Math.PI, 0, false);
 
         // Red fire extinguisher mounted on +x wall beside workbench
-        b.cyl('metal', 0.075, 0.075, 0.44, 10, W - 0.11, 1.15, 3.18, 0xc83428);
-        b.cyl('metal', 0.025, 0.045, 0.09, 8, W - 0.11, 1.41, 3.18, 0x23292e);
+        b.cyl('metal', 0.075, 0.075, 0.44, 10, W - 0.11, 1.15, 3.05, 0xc83428);
+        b.cyl('metal', 0.025, 0.045, 0.09, 8, W - 0.11, 1.41, 3.05, 0x23292e);
 
         // Emergency red bulkhead lamp beside roller door & breaker
-        b.bevel('metal', 0.24, 0.14, 0.10, 0.02, -4.35, 2.45, D - 0.05, 0x2b333a);
-        b.bevel('emergRed', 0.18, 0.08, 0.08, 0.015, -4.35, 2.45, D - 0.08, 0xff3b30);
-
-        // Workshop signs
-        const s1Mat = new THREE.MeshStandardMaterial({
-          map: textures.sign('bengkel', '#232a30', '#f3ece0', '#ff8a3c', 'GARAGE', 'POWER AREA', 'hazard'),
-          roughness: 0.65
-        });
-        const s2Mat = new THREE.MeshStandardMaterial({
-          map: textures.sign('awas', '#24292e', '#ffc93c', '#ff4d3d', 'DANGER', 'HIGH VOLTAGE', 'hazard'),
-          roughness: 0.65
-        });
-        addTexturedPlane(root, 1.35, 0.66, s1Mat, -2.6, 2.86, -D + 0.02, 0, 0, 0, false);
-        addTexturedPlane(root, 0.85, 0.42, s2Mat, -W + 0.02, 2.28, 2.5, 0, Math.PI / 2, 0, false);
+        b.bevel('metal', 0.24, 0.14, 0.10, 0.02, -4.45, 2.85, D - 0.05, 0x2b333a);
+        b.bevel('emergRed', 0.18, 0.08, 0.08, 0.015, -4.45, 2.85, D - 0.08, 0xff3b30);
 
         b.build(mats, root, {
           wood: { cast: true, receive: true },
           metal: { cast: true, receive: true },
-          rubber: { cast: true, receive: true },
+          chair: { cast: true, receive: true },
           matte: { cast: true, receive: true }
         });
 
@@ -1804,19 +1748,16 @@
         });
         addRackMarkingsAndSpills(root, L, 'garasi', spillMat, wallSpillMat);
 
-        // Cool moonlight shaft descending softly from skylight
-        const skyShaftMat = new THREE.MeshBasicMaterial({
-          map: textures.shaft(), color: 0x7cb0eb, transparent: true, opacity: 0.07,
-          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-        });
-        addTexturedPlane(root, 3.1, 3.3, skyShaftMat, 0, 1.75, 0.15, 0.10, 0, 0, false);
+        // Light from the windows falling into the room
+        const skyShaftMat = new THREE.MeshBasicMaterial({ map: textures.shaft(), color: 0x7cb0eb, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        for (const x of WX) addTexturedPlane(root, 2.8, 3.6, skyShaftMat, x, 2.0, -D + 1.2, -0.62, 0, 0, false);
 
         // Emergency red halo
         const redGlowMat = new THREE.MeshBasicMaterial({
           map: textures.glow(), color: 0xff3024, transparent: true, opacity: 0.0,
           blending: THREE.AdditiveBlending, depthWrite: false
         });
-        addTexturedPlane(root, 1.6, 1.6, redGlowMat, -4.35, 2.45, D - 0.12, 0, Math.PI, 0, false);
+        addTexturedPlane(root, 1.6, 1.6, redGlowMat, -4.45, 2.85, D - 0.12, 0, Math.PI, 0, false);
 
         const dust = createDustSystem(root, L, 150, 702);
 
@@ -1824,8 +1765,8 @@
         const hemi = new THREE.HemisphereLight(0xb8cae0, 0x3d3832, 0.62);
         root.add(hemi);
 
-        const keyLight = new THREE.SpotLight(0xffe9cc, 22.0, 18, 1.32, 0.68, 1.35);
-        keyLight.position.set(0, H - 0.25, 0.2);
+        const keyLight = new THREE.SpotLight(0xffd9a8, 30.0, 20, 1.32, 0.68, 1.35);
+        keyLight.position.set(0, H - 0.7, 0.4);
         keyLight.target.position.set(0, 0, -1.2);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
@@ -1837,7 +1778,7 @@
 
         // Cool skylight + tube fill
         const accentLight = new THREE.PointLight(0x88b8ee, 5.5, 11, 1.4);
-        accentLight.position.set(0, H - 0.3, 0.1);
+        accentLight.position.set(0, 2.6, -D + 0.7);
         root.add(accentLight);
 
         // LED spill A (back rack wall)
@@ -1868,16 +1809,16 @@
 
             // Subtle fluorescent warmth & occasional tiny tube hum
             const hum = p > 0.2 ? 0.98 + 0.02 * Math.sin(time * 27.0) : 1.0;
-            keyLight.intensity = (21.0 * p * hum) + moon * 11.0;
-            keyLight.color.setHex(0xffebd0).lerp(cHeat, heat * 0.45).lerp(cGold, moon * 0.72);
+            keyLight.intensity = (30.0 * p * hum) + moon * 13.0;
+            keyLight.color.setHex(0xffd5a0).lerp(cHeat, heat * 0.45).lerp(cGold, moon * 0.72);
 
             // Skylight cool moonlit glow stays alive during blackout!
             accentLight.intensity = 2.8 + 2.8 * p + blackout * 1.4 + moon * 5.0;
             accentLight.color.setHex(0x8ab8eb).lerp(cMoonBlue, blackout * 0.6).lerp(cGold, moon * 0.8);
 
-            hemi.intensity = 0.26 + 0.38 * p + moon * 0.32;
-            cTmp.setHex(0xadc2dc).lerp(cMoonBlue, blackout * 0.7).lerp(cGold, moon * 0.62);
-            cTmp2.setHex(0x3f3a34).lerp(cHue, load * (0.25 + blackout * 0.38)).lerp(cHeat, heat * 0.45);
+            hemi.intensity = 0.3 + 0.95 * p + moon * 0.32;
+            cTmp.setHex(0xe6cdb0).lerp(cMoonBlue, blackout * 0.7).lerp(cGold, moon * 0.62);
+            cTmp2.setHex(0x5a4030).lerp(cHue, load * (0.25 + blackout * 0.38)).lerp(cHeat, heat * 0.45);
             hemi.color.copy(cTmp);
             hemi.groundColor.copy(cTmp2);
 
@@ -1906,8 +1847,11 @@
 
             mats.tubeLed.emissiveIntensity = 2.4 * p * hum + moon * 1.1;
             mats.tubeLed.emissive.setHex(0xfff1d6).lerp(cGold, moon * 0.7);
-            mats.frostedWin.emissiveIntensity = 0.55 + blackout * 0.35 + moon * 0.45 + st.day * 0.12;
-            mats.frostedWin.emissive.setHex(0x4a7ab5).lerp(cGold, moon * 0.6).lerp(cDay, st.day * 0.85);
+            mats.stringLed.emissiveIntensity = (1.9 * p + moon * 1.4) * (0.92 + 0.08 * Math.sin(time * 2.4));
+            mats.stringLed.emissive.setHex(0xffc773).lerp(cGold, moon * 0.8);
+            neonMat.opacity = p;
+            accentLight.color.lerp(cDay, st.day * 0.85);
+            accentLight.intensity += st.day * 6;
             mats.emergRed.emissiveIntensity = 0.2 + blackout * 4.2 * pulse;
 
             spillMat.color.copy(cHue).lerp(cGold, moon * 0.35);
@@ -1916,7 +1860,8 @@
             wallSpillMat.opacity = (0.04 + load * 0.28) * (1 + blackout * 0.58);
 
             skyShaftMat.color.setHex(0x7cb0eb).lerp(cGold, moon * 0.85).lerp(cHeat, heat * 0.35);
-            skyShaftMat.opacity = 0.06 + blackout * 0.10 + moon * 0.11;
+            skyShaftMat.color.lerp(cDay, st.day);
+            skyShaftMat.opacity = 0.04 + blackout * 0.10 + moon * 0.11 + st.day * 0.09;
             redGlowMat.opacity = blackout * 0.62 * pulse;
 
             cTmp.setHex(0x181f28)

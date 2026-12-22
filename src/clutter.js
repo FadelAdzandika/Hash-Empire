@@ -12,11 +12,14 @@
       mesh() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.userData.own = 1; return m; } }; };
     const CABLE = ['#15171a', '#15171a', '#1f2226', '#2b2f34', '#1d4f8f', '#c4581f'];
     let noteT = null; const notes = () => { if (noteT) return noteT; const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
-      [[14, 18, '#f1dc6b', ['sell above', '$40 !!'], -.05], [182, 34, '#efb4a4', ['do NOT', 'overclock', 'while asleep'], .04], [348, 14, '#f1dc6b', ['rent', 'friday'], .07]].forEach(([x, y, col, t, a]) => { g.save(); g.translate(x + 70, y + 74); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 5; g.fillStyle = col; g.fillRect(-70, -70, 142, 142); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(-70, -70, 142, 24); g.fillStyle = '#25304a'; g.font = '25px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; g.textAlign = 'center'; t.forEach((s, i) => g.fillText(s, (i % 2) * 5 - 2, 14 + (i - (t.length - 1) / 2) * 34)); g.restore(); });
+      [[14, 18, '#f1dc6b', ['sell when', 'it doubles'], -.05], [182, 34, '#efb4a4', ['do NOT', 'overclock', 'while asleep'], .04], [348, 14, '#f1dc6b', ['rent', 'friday'], .07]].forEach(([x, y, col, t, a]) => { g.save(); g.translate(x + 70, y + 74); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 5; g.fillStyle = col; g.fillRect(-70, -70, 142, 142); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(-70, -70, 142, 24); g.fillStyle = '#25304a'; g.font = '25px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; g.textAlign = 'center'; t.forEach((s, i) => g.fillText(s, (i % 2) * 5 - 2, 14 + (i - (t.length - 1) / 2) * 34)); g.restore(); });
       noteT = new T.CanvasTexture(c); noteT.colorSpace = T.SRGBColorSpace; return noteT; };
     // spots for flattened delivery boxes: against a wall, facing the room
     const LEAN = [{ x: .8, z: 2.6, ry: Math.PI }, { x: -6, z: 1.72, ry: Math.PI / 2 }, { x: 3.3, z: 8, ry: Math.PI }], WALL = [.45, .5, .6];
-    let old = null, hands = null;
+    let old = null, hands = null, day = '';
+    // tear-off calendar with the in-game date
+    const calC = document.createElement('canvas'); calC.width = 192; calC.height = 256; const calT = new T.CanvasTexture(calC); calT.colorSpace = T.SRGBColorSpace; const calM = new T.MeshLambertMaterial({ map: calT }), CAL = [[-.12, 1.5], [.45, 1.7]], NAME = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+    const page = d => { const g = calC.getContext('2d'), [w, n, m] = d.s.split(' '); g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, 192, 256); g.fillStyle = '#b5321c'; g.fillRect(0, 0, 192, 62); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 34px Bahnschrift, system-ui'; g.fillText(m + ' ' + d.y, 96, 43); g.fillStyle = d.w % 6 ? '#23282c' : '#b5321c'; g.font = '700 116px Bahnschrift, system-ui'; g.fillText(n, 96, 176); g.font = '600 34px Bahnschrift, system-ui'; g.fillText(NAME[w], 96, 228); calT.needsUpdate = true; };
     return {
       build(parent, S, L) {
         if (old) old.traverse(o => { if (o.userData.own) o.geometry.dispose(); }); const G = old = new T.Group(), b = bag(); parent.add(G); hands = null;
@@ -39,11 +42,12 @@
         const N = new T.Mesh(new T.PlaneGeometry(.52, .26), new T.MeshLambertMaterial({ map: notes(), transparent: true })); N.userData.own = 1; N.position.set(-.12, 1.62, -WALL[S.stage] + .012); D.add(N); G.add(D);
         if (S.stage === 0) { // takeaway on the floor, and the wall clock hands
           b.box(.33, .035, .33, 1.2, .018, 2.2, '#c9b08a', 0, .35); b.box(.33, .008, .33, 1.17, .045, 2.23, '#bda27b', .05, .42);
-          hands = [[.012, .07], [.009, .095]].map(([w, h]) => { const g = new T.BoxGeometry(w, h, .006); g.translate(0, h / 2 - .01, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#1d2328' })); m.userData.own = 1; m.position.set(-.68, 1.92, L.z - .05); G.add(m); return m; });
+          hands = [[.012, .07], [.009, .095]].map(([w, h]) => { const g = new T.BoxGeometry(w, h, .006); g.translate(0, h / 2 - .01, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#1d2328' })); m.userData.own = 1; m.position.set(-.12, 1.98, L.z - .05); G.add(m); return m; });
         }
+        if (CAL[S.stage]) { const m = new T.Mesh(new T.PlaneGeometry(.27, .36), calM); m.userData.own = 1; m.position.set(CAL[S.stage][0], CAL[S.stage][1], L.z - .012); m.rotation.y = Math.PI; G.add(m); }
         G.add(b.mesh());
       },
-      clock(h) { if (hands) { hands[0].rotation.z = h / 12 * Math.PI * 2; hands[1].rotation.z = (h % 1) * Math.PI * 2; } }
+      clock(h, d) { if (d && d.s !== day) { day = d.s; page(d); } if (hands) { hands[0].rotation.z = h / 12 * Math.PI * 2; hands[1].rotation.z = (h % 1) * Math.PI * 2; } }
     };
   } };
 })();

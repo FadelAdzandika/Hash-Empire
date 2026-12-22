@@ -1,6 +1,6 @@
 # Hash Empire
 
-A first-person tycoon game about building a mining rig empire. Start with one card in a bedroom, order parts from the computer on your desk, and grow into a 24-rack data hall. The coin and the market are made up.
+A first-person tycoon game about building a mining rig empire. Start with one card in a garage workshop, order parts from the computer on your desk, move to a brick loft, and grow into a 24-rack data hall. The coins and the market are made up.
 
 ## Play
 
@@ -20,6 +20,8 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 Touch screens get a joystick and drag-to-look, and play in landscape only.
 
 Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players. Any rig on the board can be visited and walked through.
+
+There are four coins to mine, picked in HashMarket. Each has its own price and power cost, so at any moment some pay well and some lose money. An hour in the game takes 15 seconds. The power bill is paid every hour and costs half at the weekend, and HashMarket keeps the totals for today and yesterday.
 
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
@@ -50,7 +52,7 @@ node tests/flow.js       # full playthrough in headless Chrome
 node tests/ctl.js        # mouse and keyboard controls in headless Chrome
 node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
-node tests/play.js       # a first session with real clicks, from the first box to the garage
+node tests/play.js       # a first session with real clicks, from the first box to the loft
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
 ```
