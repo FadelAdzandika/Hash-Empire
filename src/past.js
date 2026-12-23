@@ -6,7 +6,7 @@
     // what to click for the story: centre, size, where to stand
     SPOT: [
       { n: 'Old motorcycle', at: [3.2, 2.02, .7], s: [.5, .75, 1], st: [1.95, .7] },
-      { n: 'Factory clock', at: [0, 2.98, -3.93], s: [2, 1.9, .14], st: [0, -2.05] },
+      { n: 'Factory clock', at: [0, 2.98, -3.93], s: [2, 1.9, .14], st: [0, -2.5] },
       { n: 'Lifeguard chair', at: [-7.4, 1.3, 4.5], s: [1, 2.6, 1], st: [-6.1, 4.5] },
       { n: 'Reserved table', at: [11.75, .8, -.4], s: [1, 1.5, 1.6], st: [10.4, -.4] }],
     TALE: [
