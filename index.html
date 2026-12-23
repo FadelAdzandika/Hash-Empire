@@ -4298,6 +4298,10 @@ window.HEModels = {create(T) {
 
 </script>
 <script>
+// Shop fronts and the card shop, one shape per kind of shop. Not written yet: src/street.js draws its plain ones while window.HEShops is missing.
+
+</script>
+<script>
 // The street outside: your building, the neighbours, the card shop across the road and the delivery van.
 // Your front door is at z 0 and faces +z. The shop counter is at z 13 and faces back at you. Its own scene, so the room is never drawn with it.
 (() => {
@@ -4359,6 +4363,8 @@ window.HEModels = {create(T) {
       box(.24, .14, 6.7, x, y + gh + .2, zc + dir * .16, L.snow ? 0xf6fbff : tone(tile, -.2)); if (L.snow) for (let i = 0; i < 9; i++) { const u = (i + .5) / 9 * 2 - 1, r = .2 + rnd() * .3; put('cone', .07, r, .07, x + u * w / 2, y + gh * (1 - Math.abs(u)) - .06 - r / 2, zc + dir * 3.53, 0xe4f3fb, Math.PI); } };
     const chimney = (x, y, z, h) => { put('box:brick', .8, h, .7, x, y + h / 2, z, 0x93523c); box(.96, .14, .86, x, y + h, z, 0x6d3f30); for (const s of [-.2, .2]) put('cyl', .2, .34, .2, x + s, y + h + .2, z, 0xb4694a); snowOn(.96, .86, x, y + h + .11, z); };
     const shopM = [];
+    // src/shops.js can draw the shop fronts and the card shop with the same helpers
+    const shops = window.HEShops && window.HEShops.create({ T, sc, L, city, SHOP, HOME, rnd, put, box, glass, glow, LIT, DARK, tone, board, words, picture, snowOn, win, rail, awning, lampOn, planter, cornice, chimney, solid, own, keep, cat, shopM });
 
     // a neighbour: a shop at street level and flats above, built the way each city builds
     const house = (x, w, fl, side, c, name, k) => {
@@ -4369,12 +4375,16 @@ window.HEModels = {create(T) {
           [0x008e95, 0xdb6355, 0x286d96, 0xee9650, 0x249b84],
           [0x236e70, 0x994639, 0x825333, 0x316376, 0xb56034]][city][k % 5], deep = tone(aw, -.42), Z = d => front + dir * d, up = 3.5, style = k % 3;
       put('box:' + mat, w, H, 6, x, H / 2, zc, c);
+      const gx = x - w * .15, gw = w * .52, dx = x + w * .32;
+      if (shops && shops.front) shops.front({ name, x, w, dir, side, front, Z, aw, deep, trim, k, style });
+      else {
       // shop front: posts, a board with the name, a low wall, glass with the goods behind it, and the door
-      const gx = x - w * .15, gw = w * .52, dx = x + w * .32; box(w - .1, .62, .22, x, 3.06, Z(.08), aw); box(w, .1, .42, x, 3.42, Z(.14), tone(aw, .25)); box(w, .06, .32, x, 2.72, Z(.12), deep); snowOn(w, .42, x, 3.5, Z(.14)); for (const X of [x - w / 2 + .19, gx + gw / 2 + .16, x + w / 2 - .19]) { box(.26, 2.74, .2, X, 1.37, Z(.08), aw); box(.32, .3, .26, X, .15, Z(.09), deep); box(.16, 1.7, .03, X, 1.5, Z(.19), tone(aw, .14)); }
+      box(w - .1, .62, .22, x, 3.06, Z(.08), aw); box(w, .1, .42, x, 3.42, Z(.14), tone(aw, .25)); box(w, .06, .32, x, 2.72, Z(.12), deep); snowOn(w, .42, x, 3.5, Z(.14)); for (const X of [x - w / 2 + .19, gx + gw / 2 + .16, x + w / 2 - .19]) { box(.26, 2.74, .2, X, 1.37, Z(.08), aw); box(.32, .3, .26, X, .15, Z(.09), deep); box(.16, 1.7, .03, X, 1.5, Z(.19), tone(aw, .14)); }
       box(gw + .1, .52, .14, gx, .27, Z(.05), deep); for (let i = 0; i < 3; i++) box(gw / 3 - .18, .3, .03, gx - gw / 3 + i * gw / 3, .28, Z(.13), aw); box(gw + .1, .08, .26, gx, .56, Z(.1), tone(aw, .25)); shopM.push(board(gw, 2.1, HEFacade.inside(name, 91 + k * 37), gx, 1.64, Z(.05), dir > 0 ? 0 : Math.PI, true).material); for (let i = 1; i < 3; i++) box(.05, 2.1, .1, gx - gw / 2 + gw * i / 3, 1.64, Z(.07), aw); box(gw, .05, .1, gx, 2.24, Z(.07), aw);
       box(1.3, 2.7, .1, dx, 1.35, Z(0), deep); box(.98, 2.16, .08, dx, 1.1, Z(.06), tone(aw, .08)); glass(.62, 1.15, .05, dx, 1.42, Z(.09), LIT); box(.62, .4, .04, dx, .42, Z(.11), deep); glass(.98, .3, .05, dx, 2.42, Z(.06), LIT); put('ball', .09, .09, .09, dx - .38, 1.08, Z(.15), 0xe8d9a8); box(1.4, .1, .5, dx, .06, Z(.26), tone(L.walk, -.2)); box(.34, .2, .02, dx, 1.7, Z(.125), 0xf6f0e2);
       board(Math.min(w - 1, 3.6), .5, words(name, '#' + new T.Color(aw).getHexString(), '#fff3dc'), gx, 3.06, Z(.2), side < 0 ? 0 : Math.PI); if (style === 1 || city === 2) awning(gx, gw + .4, 2.62, front, dir, aw); else for (const s of [-.3, .3]) lampOn(gx + s * gw, 3.5, Z(.12), dir);
       { const X = x + w / 2 - .5; box(.05, .05, .95, X, 4.15, Z(.5), 0x23282b); box(.07, .6, .7, X, 3.78, Z(.62), deep); for (const s of [-1, 1]) box(.02, .44, .52, X + s * .04, 3.78, Z(.62), 0xf0dfb4); put('ball', .2, .2, .2, X, 3.78, Z(.62), aw); }
+      }
       if (k % 2) planter(dx - .95, Z(.5 + setback));
       pipe(x - w / 2 + .12, H, front, dir, tone(c, -.35)); if (mat !== 'wood') for (let y = up + .3, i = 0; y < H - .5; y += .42, i++) for (const s of [-1, 1]) box(i % 2 ? .3 : .44, .34, .1, x + s * (w / 2 - (i % 2 ? .15 : .22)), y, Z(0), trim); else for (const s of [-1, 1]) box(.2, H - up, .1, x + s * (w / 2 - .1), (H + up) / 2, Z(.01), trim);
       // Recessed entrances and the characteristic joinery of each district.
@@ -4504,6 +4514,7 @@ window.HEModels = {create(T) {
     }
 
     // card shop: a hatch in the wall with a counter, shelves behind it and the owner on top
+    if (shops && shops.corner) shops.corner(); else {
     { const Z = SHOP, c = 0x4a3585, d = 0x2a1d50, t = 0xf2bd3d, C = window.HECards; for (const s of [-1, 1]) { put('box:brick', 2.1, 6.1, 6, s * 3.35, 3.05, Z + 3, c); box(.3, 6.1, .16, s * 4.2, 3.05, Z - .05, d); box(.4, .3, .24, s * 4.2, .15, Z - .07, t); for (const q of [0, 1]) box([1.5, 1.3][q], .62 - q * .16, .06, s * 3.3, .6, Z - .03 - q * .02, q ? 0x4d3a86 : 0x3a2a6b); }
       put('box:brick', 4.6, 3.5, 6, 0, 4.35, Z + 3, c); box(4.6, .98, 6, 0, .49, Z + 3, d); box(8.84, .14, 6.1, 0, 3.02, Z + 2.96, t); cornice(0, 8.8, 6.3, Z, -1, t, 1.1); box(8.8, .5, .3, 0, 6.55, Z + .2, d);
       for (const [x, id, a] of [[-1.15, 6, .2], [0, 18, 0], [1.15, 12, -.2]]) { const y = 8 - Math.abs(x) * .22, z = Z + .2 + Math.abs(x) * .12; box(1.5, 2.1, .1, x, y, z, x ? 0xfffaf0 : t, 0, 0, a); const m = board(1.28, 1.42, picture(C.art(id)), x - Math.sin(a) * .16, y + .16, z - .06, Math.PI, true); m.rotation.z = -a; for (const s of [-.4, .4]) box(.06, 1.2, .06, x * .8 + s, 6.8, z + .1, 0x23282b); }
@@ -4528,6 +4539,7 @@ window.HEModels = {create(T) {
     for(const s of [-1,1]) {
       for(let i=0;i<19;i++) glow(.07,.07,.07,(i-9)*.36,4.15+s*.79,12.81,0xffdf92);
       for(let i=0;i<3;i++) box(.35,.35,.1,s*(2.9+i*.43),5.43-.18*i,12.87,i===1?0xff7ab8:0xffcd56,0,0,.785);
+    }
     }
     // trees, lamps and small things on the pavement
     const tree = (x, z) => { solid.push([x, z, .25, .25]); const g = L.leaf; if (L.tree === 'round') { put('cyl', .22, 1.9, .22, x, .95, z, 0x6b4a33); for (const [a, b, q, r, c] of [[0, 2.7, 0, 1.7, 0], [.5, 2.4, .3, 1.2, 1], [-.5, 2.5, -.2, 1.25, 2], [.1, 3.3, .1, 1.15, 1]]) put('ball', r, r * .92, r, x + a, b, z + q, g[c]); }
