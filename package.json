@@ -2,5 +2,5 @@
   "name": "hash-empire",
   "private": true,
   "version": "2.0.0",
-  "scripts": { "build": "node build.js", "dev": "node tests/server.js", "test": "node tests/test-sim.js && node tests/api.js && node tests/flow.js && node tests/ctl.js && node tests/phone.js && node tests/social.js" }
+  "scripts": { "build": "node build.js", "dev": "node tests/server.js", "test": "node tests/test-sim.js && node tests/api.js && node tests/flow.js && node tests/ctl.js && node tests/phone.js && node tests/social.js && node tests/corner.js" }
 }

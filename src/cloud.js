@@ -32,6 +32,8 @@
       async forget() { try { const r = await post('forget', { code: me.code }); if (!r.ok) return false; } catch (e) { return false; } Object.assign(me, { code: '', name: '', rev: 0, off: true }); keep(); st.board = []; st.rank = 0; set('off'); return true; },
       async on() { me.off = false; keep(); st.state = 'wait'; await api.start(); },
       async visit(id) { if (!web || !me.code) return null; try { const r = await post('visit', { code: me.code, id }); return r.ok ? r.rig : null; } catch (e) { return null; } },
+      // trades with friends: do is new, see, take, check or cancel. Returns null when the server cannot be reached
+      async swap(b) { if (!web || me.off || !me.code) return null; try { const r = await post('swap', { code: me.code, name: me.name, ...b }); return r.status === 500 || r.status === 429 || r.status === 503 ? null : r; } catch (e) { return null; } },
       async top() { if (st.state === 'off') return; try { const r = await post('top', { code: me.code }); if (r.ok) { st.board = r.rows; change(); } } catch (e) {} }
     };
     return api;

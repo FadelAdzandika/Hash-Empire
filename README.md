@@ -31,6 +31,12 @@ Racks overheat only while the cards make more than 80% of the heat the cooling c
 
 Click the door to go outside. The street looks different in every city, and the delivery van really pulls up there. Card Corner, across the road, sells packs of three trading cards. There are 24 to collect, in four sets of six, and some are rare or holo. A full set gives a lasting bonus: better sale prices, lower power use, more output or a slower overclock. All 24 add another 25% output. Five spares can be swapped for any missing card, and the Binder on the computer shows the collection.
 
+Spare cards can be traded with friends. "Trade with a friend" in the Binder makes a link; the first friend to open it gives a spare back, or just takes the card if it is a gift. Until then the offer can be taken back. This needs online saving.
+
+The glass case in every room shows six trading cards and the trophies earned so far. Visitors see it too.
+
+Every few minutes a customer comes in and asks for a small rig. Take the job, order the cards in RigMart, and fit them into the frame on the bench within four minutes. They pay well over the price of the cards, and some leave a trading card. If time runs out, the money for the fitted cards comes back.
+
 Mystery boxes can hold special graphics cards with twice the output.
 
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
@@ -46,7 +52,7 @@ The page works on its own. When it is hosted with the `api/` folder and a Redis 
 - The game makes a random 16-character save code. Entering it on another device continues the game there.
 - A player appears on the Top rigs board only after choosing a name.
 - The database holds the save, the chosen name and a hash of the code. No email, no account. "Delete online save" removes all of it.
-- Visitors see the room, name, grade and total earned. They never see cash, coins or the code. The "Copy link" button opens that player's rig directly.
+- Visitors see the room, name, grade and total earned. They also see the display case. They never see cash, coins or the code. The "Copy link" button opens that player's rig directly.
 - Scores come from the player's browser, so a determined cheater can fake one. The server only checks that a save has a valid shape.
 
 ### Deploy on Vercel
@@ -68,6 +74,7 @@ node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the loft
 node tests/street.js     # going outside, traffic, card packs, trades, the binder
+node tests/corner.js     # display case, customers, trading cards between two players
 node tests/city.js       # selling the company and moving to a new city
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
@@ -86,10 +93,11 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
 | `src/cars.js` | Cars and the delivery van |
 | `src/street.js` | The street outside: houses per city, Card Corner, traffic |
+| `src/corner.js` | The display case, the order bench, customers |
 | `src/layout.js` | Room sizes and object positions |
 | `src/sound.js` | Synthesized sound |
 | `src/clutter.js` | Cables, boxes, mugs and notes that grow with the rig |
 | `src/cloud.js` | Online saves, browser side |
-| `api/`, `server/db.js` | Online saves and board, server side |
+| `api/`, `server/db.js` | Online saves, board and card trades, server side |
 
 3D rendering uses [three.js](https://threejs.org) r160 (MIT), included in `vendor/`.

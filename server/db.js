@@ -8,6 +8,7 @@ async function redis(...cmds) {
   if (!r.ok) throw Error('database ' + r.status);
   return (await r.json()).map(x => { if (x.error) throw Error(x.error); return x.result; });
 }
+const ID = /^[\w-]{12}$/, isCard = x => Number.isInteger(x) && x > 0 && x < 25;
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 32);
 const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
 const cleanName = n => String(n || '').normalize('NFKC').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -16,8 +17,8 @@ const cleanName = n => String(n || '').normalize('NFKC').replace(/[^\p{L}\p{N} _
 function cleanSave(s) {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
   if (!num(s.cash, 0, 1e60) || !num(s.coins, 0, 1e60) || !num(s.earned, 0, 1e60) || ![0, 1, 2].includes(s.stage) || !num(s.goal, 0, 1e4) || !num(s.tune ?? 0, 0, 1000) || ![0, 1, 2, 3].includes(s.mine ?? 0)) return null;
-  const spec = x => x === undefined || (Number.isInteger(x) && x >= 0 && x <= 16), card = c => c === null || (c && num(c.t, 1, 5) && Number.isInteger(c.t) && spec(c.s)), list = (a, n, f) => Array.isArray(a) && a.length <= n && a.every(f);
-  if (!list(s.racks, 24, r => r && list(r.c, 6, card)) || !s.racks.length || !list(s.boxes, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6)) || !list(s.ways ?? [], 8, w => w && num(w.eta, 0, 60) && num(w.d, 1, 60) && num(w.v, 0, 1e60) && list(w.b, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6))) || !list(s.hand, 6, c => c && card(c)) || !list(s.alb ?? [], 16, x => x && spec(x)) || !(s.col === undefined || (s.col && typeof s.col === 'object' && !Array.isArray(s.col) && Object.entries(s.col).every(([k, n]) => /^\d\d?$/.test(k) && +k > 0 && +k <= 24 && num(n, 1, 1e6)))) || !list(s.news ?? [], 5, n => n && typeof n === 'object') || !num(s.stars ?? 0, 0, 1e5) || !num(s.runs ?? 0, 0, 1e5) || !num(s.base ?? 0, 0, 1e60)) return null;
+  const spec = x => x === undefined || (Number.isInteger(x) && x >= 0 && x <= 16), card = c => c === null || (c && num(c.t, 1, 5) && Number.isInteger(c.t) && spec(c.s)), swap = x => x && ID.test(x.id) && isCard(x.give), list = (a, n, f) => Array.isArray(a) && a.length <= n && a.every(f);
+  if (!list(s.racks, 24, r => r && list(r.c, 6, card)) || !s.racks.length || !list(s.boxes, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6)) || !list(s.ways ?? [], 8, w => w && num(w.eta, 0, 60) && num(w.d, 1, 60) && num(w.v, 0, 1e60) && list(w.b, 8, b => b && num(b.t, 1, 5) && num(b.n, 1, 6))) || !list(s.hand, 6, c => c && card(c)) || !list(s.alb ?? [], 16, x => x && spec(x)) || !(s.col === undefined || (s.col && typeof s.col === 'object' && !Array.isArray(s.col) && Object.entries(s.col).every(([k, n]) => /^\d\d?$/.test(k) && +k > 0 && +k <= 24 && num(n, 1, 1e6)))) || !list(s.tr ?? [], 5, swap) || !list(s.inv ?? [], 5, swap) || !list(s.tk ?? [], 40, x => ID.test(x)) || !list(s.show ?? [], 6, x => Number.isInteger(x) && x >= 0 && x <= 24) || !(s.job === undefined || s.job === null || (num(s.job.w, 0, 20) && num(s.job.t, 1, 5) && num(s.job.n, 1, 6) && num(s.job.pay, 0, 1e60))) || !list(s.news ?? [], 5, n => n && typeof n === 'object') || !num(s.stars ?? 0, 0, 1e5) || !num(s.runs ?? 0, 0, 1e5) || !num(s.base ?? 0, 0, 1e60)) return null;
   if (s.cat && !(typeof s.cat.n === 'string' && s.cat.n.length <= 12 && [0, 1, 2, 3].includes(s.cat.c))) return null;
   return JSON.stringify(s).length <= MAX ? s : null;
 }
@@ -37,4 +38,4 @@ function endpoint(fn) {
     } catch (e) { if (e instanceof SyntaxError) return send(400, { error: 'Bad JSON' }); console.error(e.message); send(500, { error: 'Database error' }); }
   };
 }
-module.exports = { redis, endpoint, cleanSave, cleanName, KEEP };
+module.exports = { redis, endpoint, cleanSave, cleanName, KEEP, ID, isCard };
