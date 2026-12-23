@@ -37,6 +37,10 @@ Cards and mystery boxes come by van and take a minute. Anything ordered while th
 
 Racks overheat only while the cards make more than 80% of the heat the cooling can take, so enough cooling ends the problem. The rack mister cools overheated racks without a click.
 
+Every place used to be something else: a motorcycle workshop, a clock factory, a swimming pool, a revolving restaurant. The traces are still there, and one thing in each room tells the story when clicked.
+
+The player's building carries their nickname, first on taped cardboard and later in neon on the roof. It grows with the rig: more cards mean more cables, fans and steam. The real racks can be seen through its windows, and the shops have lit interiors.
+
 Click the door to go outside. The street looks different in every city, and the delivery van really pulls up there. Card Corner, across the road, sells packs of three trading cards. There are 24 to collect, in four sets of six, and some are rare or holo. A full set gives a lasting bonus: better sale prices, lower power use, more output or a slower overclock. All 24 add another 25% output. Five spares can be swapped for any missing card, and the Binder on the computer shows the collection.
 
 Spare cards can be traded with friends. "Trade with a friend" in the Binder makes a link; the first friend to open it gives a spare back, or just takes the card if it is a gift. Until then the offer can be taken back. This needs online saving.
@@ -95,6 +99,7 @@ node tests/medals.js     # medals, the wardrobe and its prizes
 node tests/street.js     # going outside, traffic, card packs, trades, the binder
 node tests/corner.js     # display case, customers, trading cards between two players
 node tests/homely.js     # decor shop, regular customers, people on the street
+node tests/mine.js       # the player's building outside, relics of the former occupants
 node tests/city.js       # selling the company and moving to a new city
 node tests/look.js out-  # photos of the street in every city
 node tests/api.js        # save API and online saving, with an in-memory database
@@ -115,6 +120,8 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
 | `src/cars.js` | Cars and the delivery van |
 | `src/street.js` | The street outside: houses, headquarters and landmarks per city, traffic |
+| `src/mine.js` | The player's building: name sign, cables, fans, steam, the room behind the windows |
+| `src/past.js` | What each place used to be, and the thing that tells about it |
 | `src/shops.js` | Shop fronts shaped by what they sell, and Card Corner per city |
 | `src/people.js` | The player's character and the eight customers, also on the street |
 | `src/gate.js` | The page before the game: character, account, log in |

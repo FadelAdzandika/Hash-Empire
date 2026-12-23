@@ -1132,7 +1132,7 @@
       }
 
       // Daytime sky fades in over the night sky on the same plane
-      let daySky = null, city = 0, snow = null;
+      let daySky = null, city = 0, snow = null, pool = null;
       function dayMat(kind) {
         if (!daySky) daySky = new THREE.MeshBasicMaterial({ map: textures.skyline(kind, city), transparent: true, opacity: 0, depthWrite: false });
         return daySky;
@@ -1287,10 +1287,10 @@
         // --- Sectional garage door on the +z wall ---
         const dx = L.door.x, dw = L.door.w, dh = L.door.h;
         addTexturedPlane(root, dw, dh, new THREE.MeshStandardMaterial({ map: textures.sectional(), roughness: 0.7 }), dx, dh / 2, D - 0.02, 0, Math.PI, 0, true);
-        for (const k of [-1, 1]) b.bevel('wood', 0.10, dh + 0.06, 0.07, 0.012, dx + k * (dw / 2 + 0.05), dh / 2, D - 0.03, 0x6a4a30);
-        b.bevel('wood', dw + 0.2, 0.11, 0.07, 0.012, dx, dh + 0.05, D - 0.03, 0x6a4a30);
+        for (const k of [-1, 1]) { b.bevel('wood', 0.22, dh + 0.04, 0.13, 0.03, dx + k * (dw / 2 + 0.1), dh / 2, D - 0.05, 0x6a4a30); for (const y of [0.45, 1.8]) b.cyl('metal', 0.035, 0.035, 0.03, 6, dx + k * (dw / 2 + 0.1), y, D - 0.12, 0x2b3136, Math.PI / 2, 0, 0); b.bevel('metal', 0.26, 0.3, 0.16, 0.03, dx + k * (dw / 2 + 0.1), 0.15, D - 0.055, 0x3b444b); }
+        b.bevel('wood', dw + 0.62, 0.25, 0.16, 0.035, dx, dh + 0.12, D - 0.06, 0x7b5636);
         for (const k of [-1, 1]) b.box('metal', 0.04, 0.05, 1.5, dx + k * (dw / 2 - 0.03), H - 0.16, D - 0.78, 0x8b959c);
-        b.bevel('metal', 0.30, 0.18, 0.42, 0.02, dx, H - 0.20, D - 1.35, 0x3b444b); b.box('metal', 0.05, 0.03, 1.2, dx, H - 0.15, D - 0.65, 0x8b959c); b.box('metal', 0.24, 0.035, 0.03, dx, 0.32, D - 0.045, 0x30363b);
+        b.bevel('metal', 0.30, 0.18, 0.42, 0.02, dx, H - 0.20, D - 1.35, 0x3b444b); b.box('metal', 0.05, 0.03, 1.2, dx, H - 0.15, D - 0.65, 0x8b959c); b.bevel('metal', 0.46, 0.08, 0.07, 0.02, dx, 0.34, D - 0.06, 0x30363b);
 
         // --- Workbench under a pegboard, whiteboard beside it ---
         const wx = 2.32, wz = 2.32;
@@ -1614,10 +1614,10 @@
           const x = dX + k * dW / 4; b.box('wood', dW / 2 - 0.02, dH, 0.05, x, dH / 2, D - 0.05, 0x6b4a33);
           for (let i = -2; i <= 2; i++) b.box('wood', 0.012, dH, 0.055, x + i * 0.26, dH / 2, D - 0.052, 0x3f2b1d);
           for (const y of [0.09, dH / 2, dH - 0.09]) b.box('metal', dW / 2 - 0.02, 0.13, 0.03, x, y, D - 0.085, 0x23282b);
-          for (const i of [-1, 1]) { b.box('metal', 0.11, dH, 0.03, x + i * (dW / 4 - 0.07), dH / 2, D - 0.086, 0x23282b); b.cyl('metal', 0.09, 0.09, 0.03, 16, x + i * 0.4, dH + 0.12, D - 0.1, 0x23282b, Math.PI / 2, 0, 0); }
-          b.box('metal', 0.04, 0.42, 0.05, dX + k * 0.17, 1.12, D - 0.12, 0xb9c2c8);
+          for (const i of [-1, 1]) { b.box('metal', 0.11, dH, 0.03, x + i * (dW / 4 - 0.07), dH / 2, D - 0.086, 0x23282b); b.cyl('metal', 0.16, 0.16, 0.05, 20, x + i * 0.45, dH + 0.15, D - 0.12, 0x23282b, Math.PI / 2, 0, 0); b.cyl('metal', 0.05, 0.05, 0.07, 12, x + i * 0.45, dH + 0.15, D - 0.13, 0xb9c2c8, Math.PI / 2, 0, 0); b.box('metal', 0.1, 0.42, 0.03, x + i * 0.45, dH - 0.04, D - 0.1, 0x23282b); }
+          b.bevel('metal', 0.075, 0.62, 0.075, 0.02, dX + k * 0.19, 1.15, D - 0.15, 0xb9c2c8); for (const y of [0.88, 1.42]) b.box('metal', 0.05, 0.06, 0.09, dX + k * 0.19, y, D - 0.11, 0x23282b);
         }
-        b.box('metal', dW + 0.7, 0.07, 0.04, dX, dH + 0.07, D - 0.07, 0x23282b);
+        b.box('metal', dW + 0.7, 0.13, 0.06, dX, dH + 0.02, D - 0.07, 0x23282b);
 
         // --- Bench with plants and tools in the corner; framed prints above ---
         const wbX = 4.78, wbZ = 3.62;
@@ -1831,8 +1831,9 @@
         };
 
         // --- Polished Reflective Concrete Floor & Industrial Cladding Walls ---
+        pool = pool || window.HEPast.pool(THREE); // the hall was a swimming pool once, and still has the tiles
         const floorMat = new THREE.MeshStandardMaterial({
-          map: textures.warehouseFloor(), roughness: 0.24, metalness: 0.18
+          map: pool.floor, color: 0xc4d0d6, roughness: 0.24, metalness: 0.18
         });
         const wallMat = new THREE.MeshStandardMaterial({
           map: textures.warehouseWall(), roughness: 0.74, metalness: 0.24
@@ -1846,6 +1847,7 @@
         addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, -D, 0, 0, 0, true);
         addTexturedPlane(root, W * 2, H, wallMat, 0, H / 2, D, 0, Math.PI, 0, true);
 
+        { const tile = new THREE.MeshStandardMaterial({ map: pool.wall, roughness: 0.3 }), dw = L.door.w / 2 + 0.2; for (const s of [-1, 1]) { panel(root, tile, D * 2, 2.1, s * (W - 0.02), 1.05, 0, -s * Math.PI / 2, 1.6, 0, 1.1); panel(root, tile, W - dw, 2.1, s * (W + dw) / 2, 1.05, D - 0.02, Math.PI, 1.6, 0, 1.1); } panel(root, tile, W * 2, 2.1, 0, 1.05, -D + 0.02, 0, 1.6, 0, 1.1); }
         // Left (-x) and Right (+x) walls split around high clerestory skyline windows:
         // z in [-6.6, 6.6], y in [4.75, 6.15]
         const wZ = 6.6, wY0 = 4.75, wY1 = 6.15;
@@ -2288,9 +2290,11 @@
           else if (idx === 1) currentCtrl = buildGarasi(root, L);
           else if (idx === 2) currentCtrl = buildGudang(root, L);
           else currentCtrl = buildMenara(root, L);
+          // what the last tenant left behind
+          { const was = window.HEPast.add(THREE, idx, { root, b: geomTools.createBatcher(), L, plane: addTexturedPlane, track }), upd = currentCtrl.update; currentCtrl.update = (time, dt, st) => { upd(time, dt, st); was(time, st.hour, st.power); }; }
 
           const look = window.HECity.CITY[city];
-          { const t = (look.tint || [])[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor()], seen = new Set(), own = root.userData.paint = { wall: [], floor: [] }; root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? 'wall' : floors.includes(m.map) ? 'floor' : null; if (!k) return; seen.add(m); if (t) m.color.setRGB(m.color.r * t[k][0], m.color.g * t[k][1], m.color.b * t[k][2]); if (!m.userData.up) own[k].push([m, m.color.clone(), m.map]); }); }
+          { const t = (look.tint || [])[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor(), pool && pool.floor], seen = new Set(), own = root.userData.paint = { wall: [], floor: [] }; root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? 'wall' : floors.includes(m.map) ? 'floor' : null; if (!k) return; seen.add(m); if (t) m.color.setRGB(m.color.r * t[k][0], m.color.g * t[k][1], m.color.b * t[k][2]); if (!m.userData.up) own[k].push([m, m.color.clone(), m.map]); }); }
           if (look.snow) { // flakes between the glass and the view
             const n = [170, 170, 260, 900][idx], p = new Float32Array(n * 3), spot = (i) => { const u = Math.random(), v = Math.random(); if (idx === 0) { p[i] = -L.x - 0.2 - u * 1.1; p[i + 2] = 0.4 + v * 2.4; } else if (idx === 1) { p[i] = (u * 2 - 1) * L.x; p[i + 2] = -L.z - 0.3 - v * 1.7; } else if (idx === 2) { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.3 + u * 1.3); p[i + 2] = (v * 2 - 1) * 6.6; } else if (i % 9 < 3) { p[i] = (v * 2 - 1) * 16; p[i + 2] = -L.z - 0.4 - u * 5; } else { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.4 + u * 5); p[i + 2] = (v * 2 - 1) * 12; } }, lo = [0.8, 0.7, 4.5, -2.5][idx], hi = [2.5, 4.3, 6.4, 6.5][idx];
             for (let i = 0; i < n * 3; i += 3) { spot(i); p[i + 1] = lo + Math.random() * (hi - lo); }
@@ -2324,7 +2328,7 @@
           const day = clamp01(s.day || 0), low = 1 - Math.abs(day * 2 - 1);
           cDay.copy(cSun).lerp(cDawn, low * 0.8);
           if (snow) snow(time || 0, cleanDt);
-          currentCtrl.update(time || 0, cleanDt, { power, heat, moon, load, hue, day });
+          currentCtrl.update(time || 0, cleanDt, { power, heat, moon, load, hue, day, hour: s.hour == null ? 10.15 : s.hour });
           if (daySky) { daySky.opacity = day; daySky.color.setRGB(1, 1, 1).lerp(cDawn, low * 0.55); }
           if (!currentRoot.userData.hemi) currentRoot.traverse((o) => { if (o.isHemisphereLight) currentRoot.userData.hemi = o; });
           const sky = currentRoot.userData.hemi;

@@ -136,14 +136,14 @@ window.HEModels = {create(T) {
       edge=wood?walnut:deluxe?0x52616d:iron;
     for(const s of both){
       for(const k of both){
-        a.b(frame,.711*s,1.055,.259*k,.075,2.07,.076);
-        a.b(black,.711*s,.024,.259*k,.078,.048,.082);
+        a.plate(frame,.702*s,1.055,.259*k,.104,2.07,.104,.02,.008);
+        a.plate(black,.702*s,.035,.259*k,.13,.07,.13,.02,.008);a.plate(edge,.702*s,2.105,.259*k,.128,.05,.128,.02,.01);
         if(k===1){
-          a.b(edge,s*.735,1.06,.298,.008,2.06,.004);
-          if(deluxe)e.b(0x8cf9ff,s*.704,1.06,.299,.009,1.93,.002);
+          a.b(edge,s*.735,1.06,.312,.01,1.98,.004);
+          if(deluxe)e.b(0x8cf9ff,s*.704,1.06,.3125,.012,1.93,.002);
           else for(let i=0;i<15;i++){
-            if(wood)a.b(walnut,s*(.69+.023*Math.sin(i)),.12+i*.131,.298,.002,.047+i%4*.017,.002,.019);
-            else a.b(black,s*.707,.12+i*.131,.298,.013,.03,.002);
+            if(wood)a.b(walnut,s*(.69+.023*Math.sin(i)),.12+i*.131,.3115,.002,.047+i%4*.017,.002,.019);
+            else a.b(black,s*.707,.12+i*.131,.3115,.016,.03,.002);
           }
         }
       }
@@ -151,9 +151,9 @@ window.HEModels = {create(T) {
       a.b(edge,0,1.075,-.252+s*.013,.036,2.29,.018,s*.58);
     }
     for(const y of [.11,1.03,2.045]){
-      a.plate(frame,0,y,0,1.39,.092,.564,.009,.004);
-      a.b(edge,0,y-.032,.284,1.36,.012,.005);
-      for(const s of both)for(const x of [.62,.707])a.cyl(grey,s*x,y,.299,.012,.01,6);
+      a.plate(frame,0,y,0,1.39,.112,.58,.016,.007);
+      a.b(edge,0,y-.04,.291,1.3,.014,.005);
+      for(const s of both){a.plate(edge,s*.702,y,.312,.112,.15,.014,.018,.004);for(const j of both)a.cyl(grey,s*.702,y+j*.042,.322,.017,.012,6);}
     }
     for(const base of [.16,1.08]){
       a.b(0x214638,0,base+.014,-.035,1.25,.023,.387);
@@ -244,9 +244,12 @@ window.HEModels = {create(T) {
   function desk(level){
     const g=new T.Group(),a=batch(),e=batch(),w=.72+(level-1)*.086,h=w*9/16,
       top=[0,oak,walnut,iron][level],caseColor=level===1?0xc7bba3:iron;
-    a.plate(top,0,.746,0,1.5,.068,.7,.012,.009);
+    a.plate(top,0,.739,0,1.54,.082,.72,.022,.012);
+    for(const [x,z,r] of [[-.42,.24,.045],[-.36,.27,.045],[.42,.27,.05]])a.cyl(level===3?0x262e35:walnut,x,.7805,z,r,.0012,22,0);
+    for(const [x,z,l,t] of [[.05,.3,.19,.2],[.1,.315,.12,.1],[-.2,.31,.1,-.3],[.6,.27,.13,.5],[-.66,.02,.15,1.3]])a.b(level===3?grey:0xd7ab78,x,.7808,z,l,.0012,.004,0,0,t);
+    a.b(0xd8cfa8,-.674,.3,.277,.108,.14,.106);a.b(0xd8cfa8,-.674,.36,.277,.112,.05,.11);
     for(const s of both){
-      for(const k of both)a.b(level===1?walnut:iron,s*.674,.36,k*.277,.066,.72,.068);
+      for(const k of both)a.plate(level===1?walnut:iron,s*.674,.35,k*.277,.098,.7,.098,.016,.006);
       a.b(iron,s*.674,.11,0,.055,.044,.58);
     }
     a.b(iron,-.09,.92,-.17,.067,.26,.056);

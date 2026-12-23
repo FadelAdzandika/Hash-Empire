@@ -148,7 +148,9 @@
       for(const s of both) B(s*edge,1.46,.153,.19,2.86,.17,aw);
       if (base>.5) for(let i=-2;i<=2;i++) B(i*gw/5,base*.53,.212,gw*.17,base*.54,.032,deep,i===-1?.046:0);
       // Clip the goods themselves so the timber backing shows between the panes.
-      const display=board(gw,high-base,(g,b,h)=>{
+      const display=board(gw,high-base,(g,b,h2)=>{
+        const h=h2/2;
+        HEFacade.inside(name,91+k*37)(g,b,h); g.save(); g.translate(0,h);
         const path=()=>{
           g.save(); g.scale(b,h); g.beginPath();
           if(shape==='wash'||shape==='mask') {
@@ -171,10 +173,10 @@
           } else g.roundRect(.02,.046,.96,.91,shape==='low'?.045:.19);
           g.restore();
         };
-        path();g.save();g.clip();HEFacade.inside(name,91+k*37)(g,b,h);g.restore();
-        path();g.strokeStyle=css(ink);g.lineWidth=13;g.stroke();g.lineWidth=6;g.strokeStyle=css(trim);g.stroke();
-      },gx,(base+high)/2,Z(.177),ry,true);
-      display.material.alphaTest=.46; shopM.push(display.material);
+        path();g.fillStyle='rgba(0,0,0,.25)';g.fill();
+        path();g.strokeStyle=css(ink);g.lineWidth=13;g.stroke();g.lineWidth=6;g.strokeStyle=css(trim);g.stroke(); g.restore();
+      },gx,(base+high)/2,Z(.177),ry,true,2);
+      shopM.push(display.material);
       if(['low','curve','scallop','slope','cut'].includes(shape)) for(const s of both) B(s*gw*.24,1.52,.202,.068,high-base-.27,.092,aw,s*.024);
       // Recessed door with glazed top, kick plate and brass latch.
       B(door,1.33,.132,1.44,2.65,.07,ink); B(door,1.22,.18,1.14,2.36,.085,aw);
