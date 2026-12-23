@@ -25,6 +25,10 @@ There are four coins to mine, picked in HashMarket. Each has its own price and p
 
 Shortly before a price moves there is often a story about it. Coin Ledger is usually right, Night Owl Forum about half the time. HashMarket keeps the last stories and shows which came true.
 
+Cards and mystery boxes come by van and take a minute. Anything ordered while the van is on the road comes along, and paying 15% extra brings it in five seconds.
+
+Racks overheat only while the cards make more than 80% of the heat the cooling can take, so enough cooling ends the problem. The rack mister cools overheated racks without a click.
+
 Mystery boxes can hold special cards with twice the output. There are four sets of four, and the set in the boxes changes every game day. Each full set in the Album gives a lasting bonus, even after the cards are replaced: better sale prices, lower power use, more output or a slower overclock. All 16 add another 25% output.
 
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.

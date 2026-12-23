@@ -67,6 +67,12 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #rank b:empty { display: none; }
 #rank .n { font-family: var(--num); color: var(--dim); }
 
+/* kiriman di jalan */
+#van { display: none; position: absolute; left: 50%; top: 54px; z-index: 9; transform: translateX(-50%); align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); font: 600 14px var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; pointer-events: none; }
+#van.on { display: flex; }
+#van svg, #pc .road svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+#van i { position: absolute; left: 0; bottom: 0; width: calc(var(--p, 0) * 100%); height: 3px; background: var(--gold); }
+
 /* catatan tugas dari kertas, ditempel selotip */
 #goal { position: absolute; right: 18px; top: 20px; z-index: 9; display: grid; grid-template-columns: 17px 1fr auto; column-gap: 9px; align-items: baseline; width: 282px; padding: 12px 13px 11px; background: #f3ead0; color: #26221a; transform: rotate(.7deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); pointer-events: none; }
 #goal::before { content: ""; position: absolute; left: 50%; top: -9px; width: 76px; height: 18px; margin-left: -38px; background: rgba(255, 255, 255, .5); transform: rotate(-1.4deg); }
@@ -144,6 +150,15 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); opacity: 0; transition: opacity .18s; background: #0f1214; color: #fff; padding: 10px 18px; border-radius: 4px; font-size: 15px; pointer-events: none; white-space: nowrap; }
 #pc .toast.on { opacity: 1; }
 #pc .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+
+#pc .way { display: flex; align-items: center; gap: 14px; height: 48px; margin: 14px 0 0; padding: 0 8px 0 14px; border-radius: 8px; background: #242b30; font-size: 14px; }
+#pc .way .wt { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a5abaf; }
+#pc .way.on .wt { color: #f1eee8; }
+#pc .way .road { position: relative; flex: 1; min-width: 40px; height: 24px; margin-right: 20px; border-bottom: 2px dashed #4a555c; visibility: hidden; }
+#pc .way.on .road { visibility: visible; }
+#pc .road i { position: absolute; left: calc(var(--p, 0) * 100%); bottom: 0; height: 20px; color: var(--gold); transition: left .2s linear; }
+#pc .way b { min-width: 34px; font-size: 16px; font-weight: 600; }
+#pc .way .go { height: 32px; min-width: 0; padding: 0 12px; }
 
 /* daftar barang: kartu produk */
 #pc .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 10px; }
@@ -392,6 +407,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #goal { width: 272px; right: 12px; padding: 11px 11px 9px; }
   #goal .t { font-size: 14px; }
   #rank { left: 126px; transform: none; }
+  #van { left: 126px; transform: none; }
   #keys { left: auto; right: 12px; bottom: 60px; transform: none; gap: 13px; padding: 0 12px; }
   #pc .trade { grid-template-columns: minmax(0, 1fr) 196px; }
   #pc .trade .l { padding: 12px 14px 6px; }
@@ -424,6 +440,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 @container (max-width: 640px) {
   #full { display: none !important; }
   #rank { left: 92px; }
+  #van { left: 12px; top: 138px; }
   #goal { top: 60px; width: auto; left: 12px; }
   #wallet { bottom: 64px; }
   #acts { left: 12px; }
@@ -478,6 +495,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #sys { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); }
   #sys button { width: 42px; height: 40px; }
   #rank { left: 278px; top: 12px; transform: none; }
+  #van { left: 278px; top: 52px; transform: none; }
   #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
   #msg { bottom: 78px; font-size: 16px; }
   #pc .tabs .x::after { content: none; }
@@ -589,7 +607,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const HOUR = 15, START = 19.6 * HOUR, DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const date = d => { const t = new Date(Date.UTC(2029, 0, 1 + d)); return { w: t.getUTCDay(), s: DN[t.getUTCDay()] + ' ' + t.getUTCDate() + ' ' + MN[t.getUTCMonth()], y: t.getUTCFullYear() }; };
   const SLOTS = [4, 10, 24], POW = [10, 26, 60, 150, 380, 900, 2700], POWC = [90, 420, 2400, 14000, 70000, 260000],
-    COOL = [12, 32, 80, 220, 560, 2700], COOLC = [110, 650, 5000, 32000, 180000], MOVEC = [5000, 260000], RACKLC = [1800, 45000], DESKC = [900, 30000], ROBOTC = 6500, SWITCHC = 24000, AUTOC = 1600, WIN = 5e6, STAR = .5;
+    COOL = [12, 32, 80, 220, 560, 2700], COOLC = [110, 650, 5000, 32000, 180000], MOVEC = [5000, 260000], RACKLC = [1800, 45000], DESKC = [900, 30000], ROBOTC = 6500, SWITCHC = 24000, MISTC = 2500, AUTOC = 1600, WIN = 5e6, STAR = .5, VAN = 60, VAN1 = 20;
   // [title, done?, reward, how to do it]
   const GOALS = [
     ['Open the box by the door', s => s.st.open > 0, 20, 'Aim at the box, then click'],
@@ -617,12 +635,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const short = n => { const U = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No']; let i = 0; while (n >= 999.5 && i < U.length - 1) { n /= 1000; i++; } return n >= 1e4 ? n.toExponential(1) + U[i] : +n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + U[i]; };
   // a believable rig for each house player, from what they earned
   const house = i => { const [n, e] = RIVALS[i], stage = e < 5e3 ? 0 : e < 26e4 ? 1 : 2, lo = [60, 5e3, 26e4][stage], hi = [5e3, 26e4, 1e8][stage], u = Math.min(1, Math.log(e / lo) / Math.log(hi / lo)), racks = Math.max(1, Math.round(SLOTS[stage] * (.25 + .75 * u))), top = stage ? 2 + stage + Math.round(u) : 1 + Math.round(2 * u); return { name: n, stage, earned: e, grade: 2 + Math.round(3 * u), house: 1, rackLv: stage + 1, desk: stage + 1, cool: stage * 2 + 1, robot: stage, tune: 0, racks: Array.from({ length: racks }, (_, r) => ({ c: Array.from({ length: 6 }, (_, j) => r === racks - 1 && j > 3 ? null : { t: Math.max(1, top - ((r * 3 + j * 2 + i) % 5 === 0 ? 1 : 0)), g: (r * 7 + j + i) % 23 === 0 ? 1 : 0, ...((r * 5 + j * 3 + i) % 19 === 7 && { s: 1 + (r * 3 + j + i) % 16 }) }) })) }; };
-  const fresh = () => ({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], alb: [], news: [], tune: 0, mine: 0, clk: 0, runs: 0, stars: 0, base: 0, cat: null, v: 3 });
+  const fresh = () => ({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], ways: [], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], alb: [], news: [], tune: 0, mine: 0, clk: 0, runs: 0, stars: 0, base: 0, cat: null, v: 3 });
   function create(saved, on = () => {}, rnd = Math.random) {
     const S = Object.assign(fresh(), saved || {});
     // two goals were added in version 2, one more in version 3
     if (saved && !(saved.v >= 2)) { const g = saved.goal || 0; S.goal = g + (g >= 2) + (g >= 9); } if (saved && !(saved.v >= 3)) S.goal += S.goal >= 8; S.v = 3;
-    if (!COIN[S.mine]) S.mine = 0; if (!Array.isArray(S.px) || S.px.length !== COIN.length || !S.px.every(v => v > 0 && isFinite(v))) { S.px = COIN.map(c => c.p); if (!S.mine && S.price > 0) S.px[0] = S.price; } S.price = S.px[S.mine]; if (!S.led) S.led = { in: 0, pw: 0 }; S.alb = Array.isArray(S.alb) ? [...new Set(S.alb.filter(x => Number.isInteger(x) && x > 0 && x < 17))] : []; S.news = Array.isArray(S.news) ? S.news.filter(n => n && n.r && STORY[n.c] && SRC[n.s]).slice(0, 5) : [];
+    if (!COIN[S.mine]) S.mine = 0; if (!Array.isArray(S.px) || S.px.length !== COIN.length || !S.px.every(v => v > 0 && isFinite(v))) { S.px = COIN.map(c => c.p); if (!S.mine && S.price > 0) S.px[0] = S.price; } S.price = S.px[S.mine]; S.ways = Array.isArray(S.ways) ? S.ways.filter(w => w && w.eta >= 0 && w.d > 0 && Array.isArray(w.b)) : []; if (!S.led) S.led = { in: 0, pw: 0 }; S.alb = Array.isArray(S.alb) ? [...new Set(S.alb.filter(x => Number.isInteger(x) && x > 0 && x < 17))] : []; S.news = Array.isArray(S.news) ? S.news.filter(n => n && n.r && STORY[n.c] && SRC[n.s]).slice(0, 5) : [];
     const st = { open: 0, inst: 0, sold: 0, myst: 0, high: 0, swap: 0, trips: 0, smokes: 0, booms: 0, moons: 0 }, hists = COIN.map((c, k) => Array(90).fill(S.px[k]));
     let trip = false, over = 0, oc = 0, ocOn = false, ocLock = 0, temp = 0, ev = null, nx = null, evT = 70, ht = 0, smokeT = 45, robT = 0, autoT = 0, boot = 0, swT = 0, due = 0; const noise = COIN.map(() => 0);
     const me = { S, st, hists, get hist() { return hists[S.mine]; }, CARD, GOALS };
@@ -643,7 +661,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (n % 2) return ['Reach tuning level ' + (m + 1) * 3, () => (S.tune || 0) >= (m + 1) * 3, pay, 'RigMart, in the Racks section', () => [S.tune || 0, (m + 1) * 3]];
       const x = [1e7, 2.5e7, 5e7][m % 3] * Math.pow(10, m / 3 | 0); return ['Earn $' + short(x) + ' in this city', () => me.run() >= x, pay, 'Sell coins at a high price', () => [me.run(), x]]; };
     // time away counts at low power: 20 seconds of income plus 0.5% of the time, two minutes at most, so it never skips the game
-    me.away = sec => { if (!(sec > 300) || trip) return 0; const v = Math.floor(calm() * Math.min(120, 20 + sec * .005)); S.cash += v; S.earned += v; return v; };
+    me.away = sec => { if (sec > 0) S.ways.forEach(w => w.eta = Math.max(0, w.eta - sec)); if (!(sec > 300) || trip) return 0; const v = Math.floor(calm() * Math.min(120, 20 + sec * .005)); S.cash += v; S.earned += v; return v; };
     me.powCap = () => POW[S.pow]; me.coolCap = () => COOL[S.cool]; me.bonus = () => (1 + (S.desk - 1) * .15) * (done(0) ? 1.1 : 1); 
     // money per second for any coin: what it sells for, and the power it takes. Power is half price at the weekend
     me.coin = () => COIN[S.mine]; me.rel = (k = S.mine) => S.px[k] / COIN[k].p; me.tariff = () => date(me.day()).w % 6 ? 1 : .5; me.time = () => START + S.clk; me.day = () => Math.floor(me.time() / HOUR / 24); me.hour = () => me.time() / HOUR % 24; me.date = () => date(me.day());
@@ -653,17 +671,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const pay = v => { if (v < .01) return; S.led.pw += v; const r = v - S.cash; S.cash = Math.max(0, S.cash - v); if (r > 0) S.coins = Math.max(0, S.coins - r / (S.price * me.bonus())); on('bill', v); };
     me.hashOf = hashOf; me.info = () => ({ trip, oc, ocOn, ocLock, temp, ev: ev && ev.c === S.mine ? ev.k : null, any: ev && ev.k, evc: ev && ev.c, over });
     me.maxT = () => 3 + S.stage; me.best = () => { let b = 1; each(c => b = Math.max(b, c.t)); return Math.min(b, me.maxT()); };
-    const cost = me.cost = k => k.startsWith('card') ? CARD[+k[4]].c : ({ mystery: () => Math.round(CARD[me.best()].c * 1.25), rack: () => S.racks.length >= slots() ? null : Math.round(60 * Math.pow(1.42, S.racks.length - 1) / 5) * 5, power: () => POWC[S.pow] ?? null, cooler: () => COOLC[S.cool] ?? null, racklv: () => RACKLC[S.rackLv - 1] ?? null, tune: () => Math.round(2e6 * Math.pow(1.4, S.tune || 0)), desk: () => DESKC[S.desk - 1] ?? null, robot: () => S.robot ? null : ROBOTC, autosell: () => S.auto ? null : AUTOC, autoswitch: () => S.swt ? null : SWITCHC, move: () => MOVEC[S.stage] ?? null })[k]();
+    const cost = me.cost = k => k.startsWith('card') ? CARD[+k[4]].c : ({ mystery: () => Math.round(CARD[me.best()].c * 1.25), rack: () => S.racks.length >= slots() ? null : Math.round(60 * Math.pow(1.42, S.racks.length - 1) / 5) * 5, power: () => POWC[S.pow] ?? null, cooler: () => COOLC[S.cool] ?? null, racklv: () => RACKLC[S.rackLv - 1] ?? null, tune: () => Math.round(2e6 * Math.pow(1.4, S.tune || 0)), desk: () => DESKC[S.desk - 1] ?? null, robot: () => S.robot ? null : ROBOTC, autosell: () => S.auto ? null : AUTOC, autoswitch: () => S.swt ? null : SWITCHC, mist: () => S.mist ? null : MISTC, move: () => MOVEC[S.stage] ?? null })[k]();
     me.locked = k => (k.startsWith('card') && (CARD[+k[4]].st || 0) > S.stage) || ((k === 'robot' || k === 'autoswitch') && S.stage < 1) || (k === 'racklv' && S.stage < 1 && S.racks.length < 3) || (k === 'tune' && (S.stage < 2 || S.rackLv < 3));
-    const boxN = () => S.boxes.length;
-    me.buy = k => { const c = cost(k); if (c === null || me.locked(k) || S.cash < c) { on('no', k); return false; }
-      if (k.startsWith('card')) { const t = +k[4], b = S.boxes.find(b => b.k === 'card' && b.t === t && b.n < 6); if (b) b.n++; else if (boxN() >= 8) { on('full'); return false; } else S.boxes.push({ k: 'card', t, g: 0, n: 1 }); }
+    const boxN = () => S.boxes.length + S.ways.reduce((a, w) => a + w.b.length, 0);
+    // orders ride in a van: whatever is bought while it is on the road joins it. The first ones of a new company come from around the corner
+    const load1 = (b, v) => { let w = S.ways[S.ways.length - 1]; if (!w || w.eta < 10) { const d = S.goal < 5 ? VAN1 : VAN; S.ways.push(w = { eta: d, d, v: 0, b: [] }); } w.v += v; const m = b.k === 'card' && w.b.find(x => x.k === 'card' && x.t === b.t && x.n < 6); if (m) m.n++; else w.b.push(b); };
+    const joins = t => { const w = S.ways[S.ways.length - 1]; return w && w.eta >= 10 && w.b.some(x => x.k === 'card' && x.t === t && x.n < 6); };
+    const drop = () => { const w = S.ways.shift(); S.boxes.push(...w.b); on('deliver', w.b); };
+    me.land = () => { while (S.ways.length) drop(); }; // everything at the door now
+    me.rushCost = () => { const w = S.ways[0]; return w && w.eta > 6 ? Math.max(5, Math.round(w.v * .15)) : 0; };
+    me.rush = () => { const c = me.rushCost(); if (!c || S.cash < c) return false; S.cash -= c; S.ways[0].eta = 5; on('rush', c); return true; };
+    me.buy = (k, gift) => { const c = cost(k); if (c === null || me.locked(k) || S.cash < c) { on('no', k); return false; }
+      if (k.startsWith('card')) { const t = +k[4]; if (!joins(t) && boxN() >= 8) { on('full'); return false; } load1({ k: 'card', t, g: 0, n: 1 }, c); }
       else if (k === 'mystery') { if (boxN() >= 8) { on('full'); return false; } const m = me.best(), r = rnd(); let t = m, g = 0; if (r < .25) t = Math.max(1, m - 1); else if (r < .37) t = Math.min(5, m + 1); else if (r < .43) g = 1;
         // a special from today's set: about one box in three, never three misses in a row, and mostly ones you still need
-        let s = 0; const have = [...S.alb, ...S.boxes.map(b => b.s)], ids = [1, 2, 3, 4].map(x => me.today() * 4 + x), miss = ids.filter(x => !have.includes(x)); if (rnd() < .35 || S.pty >= 2 || !have.some(Boolean)) { const from = miss.length && rnd() < .7 ? miss : ids; s = from[Math.floor(rnd() * from.length)]; g = 0; t = Math.max(t, m); } S.pty = s ? 0 : (S.pty || 0) + 1;
-        S.boxes.push({ k: 'mystery', t, g, s, n: 1 }); }
+        let s = 0; const have = [...S.alb, ...S.boxes.map(b => b.s), ...S.ways.flatMap(w => w.b.map(b => b.s))], ids = [1, 2, 3, 4].map(x => me.today() * 4 + x), miss = ids.filter(x => !have.includes(x)); if (rnd() < .35 || S.pty >= 2 || !have.some(Boolean)) { const from = miss.length && rnd() < .7 ? miss : ids; s = from[Math.floor(rnd() * from.length)]; g = 0; t = Math.max(t, m); } S.pty = s ? 0 : (S.pty || 0) + 1;
+        const b = { k: 'mystery', t, g, s, n: 1 }; gift ? S.boxes.push(b) : load1(b, c); }
       else if (k === 'rack') S.racks.push({ p: 0, c: Array(6).fill(null) });
-      else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'tune') S.tune = (S.tune || 0) + 1; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'autoswitch') S.swt = 1; else if (k === 'move') { S.stage++; }
+      else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'tune') S.tune = (S.tune || 0) + 1; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'autoswitch') S.swt = 1; else if (k === 'mist') S.mist = 1; else if (k === 'move') { S.stage++; }
       S.cash -= c; on('buy', k); return true; };
     me.open = i => { const b = S.boxes[i]; if (!b) return null; const room = 6 - S.hand.length; if (room <= 0) { on('handfull'); return null; } const n = Math.min(room, b.n); for (let j = 0; j < n; j++) S.hand.push({ t: b.t, g: b.g, ...(b.s && { s: b.s }) }); b.n -= n; if (b.n <= 0) S.boxes.splice(i, 1); st.open++; if (b.k === 'mystery') st.myst++; on('open', b, n); collect(b); return b; };
     // satu kartu ke satu rak: isi yang kosong, atau ganti yang lebih lemah
@@ -680,11 +705,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { const px = S.px.slice(), own = S.price; for (let i = 0; i < 90; i++) { for (let n = 0; n < 5; n++) drift(.1); hists.forEach((h, k) => h[i] = S.px[k]); } if (saved) { hists.forEach((h, k) => { const m = px[k] / h[89]; for (let i = 0; i < 90; i++) h[i] *= m; }); S.px = px; S.price = own; } }
     me.step = dt => { const load = me.load(), rel = load / me.powCap();
       const h0 = Math.floor(me.time() / HOUR), d0 = me.day(); if (boot > 0) boot -= dt; else { S.coins += me.hash() * .05 * GAIN * COIN[S.mine].y * dt; due += me.power() * dt; }
+      S.ways.forEach(w => { if (w.eta > 2.6 && w.eta - dt <= 2.6) on('van'); w.eta -= dt; }); while (S.ways.length && S.ways[0].eta <= 0) drop();
       S.clk += dt; if (Math.floor(me.time() / HOUR) !== h0) { pay(due); due = 0; } if (me.day() !== d0) { S.yd = S.led; S.log = [...(Array.isArray(S.log) ? S.log : []), S.led].slice(-6); S.led = { in: 0, pw: 0 }; on('day', date(d0), S.yd); }
       if (!trip && rel > 1) { over += dt * (.6 + rel); if (over > 9) { trip = true; ocOn = false; st.trips++; on('power', false); } } else over = Math.max(0, over - dt);
       const hr = load / me.coolCap(); temp += ((trip ? 0 : Math.min(1.35, hr * .75)) - temp) * dt * .25;
+      if (S.mist) S.racks.forEach((r, i) => { if (r.smoke && (r.smoke = r.smoke + dt) > 4) { r.smoke = 0; on('misted', i); } });
       if (ocLock > 0) ocLock -= dt; if (ocOn) { oc += dt / 7 * (done(3) ? .6 : 1); if (oc >= 1) { oc = 1; ocOn = false; ocLock = 9; st.booms++; const g = S.racks.map((r, i) => i).filter(i => live(S.racks[i]) && S.racks[i].c.some(Boolean)); for (let k = 0; k < 2 && g.length; k++) { const i = g.splice(Math.floor(rnd() * g.length), 1)[0]; S.racks[i].smoke = 1; } on('boom'); } } else oc = Math.max(0, oc - dt / 5);
-      smokeT -= dt * (temp < .55 ? .6 : temp < .8 ? 1.2 : 1 + (temp - .8) * 14); if (smokeT <= 0 && !trip) { smokeT = 50 + rnd() * 40; const g = S.racks.filter(r => live(r) && r.c.filter(Boolean).length > 1); if (g.length && me.cards() > 3) { const r = g[Math.floor(rnd() * g.length)]; r.smoke = 1; st.smokes++; on('smoke', S.racks.indexOf(r)); } }
+      // racks only overheat while the cards make more than 80% of the heat the cooling can take
+      if (temp > .6) smokeT -= dt * (.8 + (temp - .6) * 7); else smokeT = Math.min(60, smokeT + dt); if (smokeT <= 0 && !trip) { smokeT = 50 + rnd() * 40; const g = S.racks.filter(r => live(r) && r.c.filter(Boolean).length > 1); if (g.length && me.cards() > 3) { const r = g[Math.floor(rnd() * g.length)]; r.smoke = 1; st.smokes++; on('smoke', S.racks.indexOf(r)); } }
       evT -= dt; if (!ev && !nx && evT <= 25) { nx = { k: rnd() < .72 ? 'moon' : 'crash', c: rnd() < .6 ? S.mine : Math.floor(rnd() * COIN.length) }; const u = rnd();
         if (S.goal > 3 && u < .85) { const s = u < .5 ? 0 : 1, ok = rnd() < SRC[s].p, n = { t: Math.floor(me.time() / HOUR), s, c: ok ? nx.c : (nx.c + 1 + Math.floor(rnd() * 3)) % 4, up: ok ? +(nx.k === 'moon') : +(rnd() < .5), x: Math.floor(rnd() * 2), r: 0 }; S.news = [n, ...S.news].slice(0, 5); on('news', n); } }
       if (!ev && nx && evT <= 0) { ev = { k: nx.k, t: 0, c: nx.c }; nx = null; const n = me.news(); if (n) n.r = n.c === ev.c && n.up === +(ev.k === 'moon') ? 1 : 2; if (ev.k === 'moon') st.moons++; on(ev.k, ev.c); }
@@ -697,7 +725,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!S.cat && S.goal > 5) { S.cat = { n: 'Miso', c: Math.floor(rnd() * 4), d: -1, p: 0 }; on('cat'); }
       const g = me.goal(); if (g[1](me)) { S.goal++; S.cash += g[2]; on('goal', g, S.goal === GOALS.length); } };
     // the cat moves in after the second rack. Petting it brings a present once a day
-    me.pet = () => { const c = S.cat; if (!c) return null; c.p++; if (c.d === me.day()) return null; c.d = me.day(); if (c.p > 1 && S.boxes.length < 8 && rnd() < .3) { const cash = S.cash; S.cash = Infinity; me.buy('mystery'); S.cash = cash; return { box: 1 }; } const v = Math.max(25, Math.round(calm() * 15)); S.cash += v; S.earned += v; return { cash: v }; };
+    me.pet = () => { const c = S.cat; if (!c) return null; c.p++; if (c.d === me.day()) return null; c.d = me.day(); if (c.p > 1 && boxN() < 8 && rnd() < .3) { const cash = S.cash; S.cash = Infinity; me.buy('mystery', true); S.cash = cash; return { box: 1 }; } const v = Math.max(25, Math.round(calm() * 15)); S.cash += v; S.earned += v; return { cash: v }; };
     // selling the company: everything goes except the album, the cat, the rank and the stars. One star at $5M, one more for every ten times that
     me.run = () => S.earned - S.base; me.worth = () => me.run() < WIN ? 0 : 1 + Math.floor(Math.log10(me.run() / WIN) + 1e-9); me.cityOf = n => n % 4;
     me.sellUp = () => { const n = me.worth(); if (!n) return 0; const k = { px: S.px, price: S.price, mine: S.mine, clk: S.clk, led: S.led, yd: S.yd, log: S.log, news: S.news, alb: S.alb, pty: S.pty, cat: S.cat, sec: S.sec, at: S.at, earned: S.earned, base: S.earned, stars: S.stars + n, runs: S.runs + 1 }; for (const x in S) delete S[x]; Object.assign(S, fresh(), k, { cash: 200, goal: 4, boxes: [], racks: [{ p: 2, c: [{ t: 1 }, null, null, null, null, null] }] });
@@ -3924,6 +3952,7 @@ app.insertAdjacentHTML('beforeend', `<div id="rank"><span class="d"></span><span
 <div id="wallet"><div id="pick" role="menu"></div><div class="money"><span id="cash"></span><span id="rate"></span></div><div class="plate"><div class="sale"><button id="coins" aria-label="Choose a coin"></button><span id="price"></span><button id="sell" data-key="Q">Sell</button></div>
 <div id="meters">${met('mPow', 'Power')}${met('mHeat', 'Heat')}</div></div></div>
 <div id="goal"><span class="c"></span><span class="t"></span><span class="r"></span><span class="h"></span><i class="pg"></i></div>
+<div id="van">${line('M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8M6 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0')}<span></span><i></i></div>
 <div id="cross"></div><div id="hint"></div><div id="msg" role="status"></div>
 <div id="keys"></div><div id="fps"></div><div id="stick"><i></i></div>
 <div id="acts"><button id="oc" data-key="Hold Space" aria-label="Hold to overclock">Overclock<i></i></button><button id="pcb" data-key="B">Computer<i class="dot"></i></button></div><div id="fade"></div><div id="dlg" role="dialog"></div><div id="turn"><i></i><b>Turn your phone sideways</b><span>Hash Empire plays in landscape. If nothing happens, turn off rotation lock.</span></div>`);
@@ -3934,6 +3963,7 @@ const SPK = 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', sndIc = () => { $('snd').innerH
 $('full').innerHTML = line('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'); $('gear').innerHTML = line('M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0');
 const tapTx = m => fing ? m.replace(/press Q/g, 'tap Sell').replace(/Press C/g, 'Tap the coin name').replace(/\bclick\b/g, 'tap').replace(/\bClick\b/g, 'Tap') : m;
 let msgT = 0; const say = (m, t = 2.2) => { m = tapTx(m); if (pc) toast(m); $('msg').textContent = m; $('msg').classList.add('show'); msgT = t; };
+const left = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const pops = [], pop = (m, x = .5, y = .45) => { if (pops.length > 7) pops.shift().e.remove(); const e = document.createElement('div'); e.className = 'pop'; e.textContent = m; app.append(e); pops.push({ e, x, y, l: 1 }); };
 
 // ---------- pengaturan dan jendela kecil
@@ -4149,15 +4179,17 @@ const handStep = dt => { if (empty > 0 && (empty -= dt) <= 0) { cardShow(true); 
 // ---------- kejadian
 let inst = null, shakeV = 0, wonT = 0, push = 0, bedT = 0, fanS = 1;
 const slotW = (i, j) => { const s = rackG[i].userData.slots[j]; return V(s.x, s.y, s.z).applyMatrix4(rackG[i].matrixWorld); };
-const doneTx = { rack: 'New rack installed', power: 'Power limit raised', cooler: 'Better cooling installed', racklv: 'All racks upgraded, +25% output', tune: 'Tuned, 25% more output', desk: 'New desk, coins sell for 15% more', robot: 'Technician robot is on duty', autosell: 'Auto-sell is on', autoswitch: 'Auto-switch is on' };
+const doneTx = { rack: 'New rack installed', power: 'Power limit raised', cooler: 'Better cooling installed', racklv: 'All racks upgraded, +25% output', tune: 'Tuned, 25% more output', desk: 'New desk, coins sell for 15% more', robot: 'Technician robot is on duty', autosell: 'Auto-sell is on', autoswitch: 'Auto-switch is on', mist: 'Racks now cool themselves down' };
 let specT = 0; // pesan kartu baru jangan tertimpa pesan lain
 Object.assign(ev, {
   no: () => { sfx.no(); say('Not enough money', 1.2); }, full: () => say('Too many boxes, open some first', 1.6), handfull: () => say('Hands full, install those cards first', 1.6),
   buy: k => {
     sfx.buy();
-    if (k.startsWith('card') || k === 'mystery') syncBoxes();
+    if (k.startsWith('card') || k === 'mystery') hudT = 0;
     else if (k === 'move') { closePC(); moveStage(); } else { furnish(); say(doneTx[k]); sfx.build(); } save();
   },
+  van: () => sfx.drive(), rush: () => { sfx.buy(); toast('The driver is stepping on it'); save(); },
+  deliver: () => { syncBoxes(); if (pc) { toast('Your order is at the door'); sfx.bell(); } save(); },
   open: b => { sfx.rip(); if (b.k !== 'mystery' || b.s) return; const c = sim.CARD[b.t]; say((b.g ? 'Gold ' + c.n + ', 4x the output' : 'You got a ' + c.n), 2.4); if (b.g) sfx.big(); else if (b.t >= sim.best()) sfx.goal(); if (b._m) sparks(b._m.position.clone().setY(.5), b.g ? GOLD : TC[b.t], b.g ? 40 : 18); },
   special: (b, fresh, set, all) => { specT = performance.now() + (set >= 0 ? 7000 : 3200); const c = HESim.special(b.s), g = HESim.SETS[c.set], n = S.alb.filter(x => (x - 1) >> 2 === c.set).length; if (b._m) sparks(b._m.position.clone().setY(.5), c.led, 40);
     if (set >= 0) { say(c.n + ' completes ' + g.n + '. ' + g.b + (all ? '. Album full, ' + HESim.ALLB : ''), 7); sfx.win(); if (!calm) for (let i = 0; i < 4; i++) sparks(V(P.x + R(1.2), 1.7, P.z + R(1.2)), g.c[i][3], 14); } else { say(fresh ? 'New for the album: ' + c.n + ', ' + g.n + ' ' + n + '/4' : c.n + ' again, it still mines at 2x', 3.2); fresh ? sfx.big() : sfx.goal(); } save(); },
@@ -4169,7 +4201,7 @@ Object.assign(ev, {
   robot: (i, j, c, b) => { fly(c, i, robo ? robo.position.clone().setY(.75) : null); if (robo) { const f = front(L.racks[i], .95); robo.userData.to.set(f.x, 0, f.z); } if (b.n <= 0 && b._m) opening.push({ m: b._m, t: 0 }); syncBoxes(true); if (b.g) say('The robot installed a gold card'); },
   sell: v => { pop('+' + fmt(v), .5, .4); const n = clamp(3 + Math.log10(v + 1) * 4 | 0, 4, 24); if (!S.auto || sim.rel() > 2) coinBurst(n); sfx.coins(n); save(); },
   power: on => { if (on) { sfx.reset(); say('Power is back'); } else { sfx.trip(); shakeV = calm ? 0 : .6; say('Breaker tripped. Reset it at the breaker box', 4); } },
-  smoke: i => { say('Rack ' + (i + 1) + ' is smoking. Click it to cool it down', 3); sfx.alarm(); }, cooled: (i, v) => { pop('+' + fmt(v), .5, .42); sfx.hiss(); },
+  smoke: i => { say('Rack ' + (i + 1) + ' overheated' + (S.mist ? '' : ', click it to cool it down') + '. Heat is at ' + Math.round(sim.load() / sim.coolCap() * 100) + '%, cooling keeps it under 80%', 4); sfx.alarm(); }, misted: i => { sfx.hiss(); if (rackG[i]) for (let q = 0; q < 14; q++) { const w = V(R(1), .5 + R(1.2), .3).applyMatrix4(rackG[i].matrixWorld); puff(w.x, w.y, w.z, R(.3), .3, R(.3), '#e8fbff', .5, .9, .4); } }, cooled: (i, v) => { pop('+' + fmt(v), .5, .42); sfx.hiss(); },
   boom: () => { if (cat) catGo(true); shakeV = calm ? 0 : 1; sfx.boom(); say('Overheated. You held the overclock too long', 2.6); }, moon: k => { const n = HESim.COIN[k].n; say(k === S.mine ? n + ' is rallying. Hold, then sell near the top' : n + ' is rallying. You could switch to it', 4); if (k === S.mine) sfx.rally(); }, crash: k => { if (k !== S.mine) return; say(sim.coin().n + ' crashed. Hold, or switch to another coin', 3.5); sfx.crash(); },
   mine: k => { say('Now mining ' + HESim.COIN[k].n, 2.2); sfx.boot(); S.racks.forEach(r => r.c.forEach((c, j) => { if (c) c._w = .3 + j * .1; })); save(); },
   bill: v => { const c = $('cash'); c.dataset.b = '-' + fmt(v); c.classList.remove('bill'); void c.offsetWidth; c.classList.add('bill'); },
@@ -4253,21 +4285,23 @@ $('gear').onclick = () => { audio(); sfx.ui(); let rs = 0;
 
 // ---------- komputer: belanja lewat browser
 const SITES = { home: { t: 'Home' }, toko: { t: 'RigMart' }, koin: { t: 'HashMarket' }, pindah: { t: 'BigSpace' }, tes: { t: 'RigTest' }, album: { t: 'Album' }, papan: { t: 'Top rigs' }, simpan: { t: 'Save' } };
-const AISLES = [['cards', 'Mining cards', 'Delivered to your door when you close the computer', ['card1', 'card2', 'card3', 'card4', 'card5', 'mystery']], ['racks', 'Racks', 'Installed as soon as you pay', ['rack', 'racklv', 'tune']], ['power', 'Power and cooling', 'Installed as soon as you pay', ['power', 'cooler']], ['auto', 'Automation', 'Starts working right away', ['robot', 'autosell', 'autoswitch']], ['desk', 'Desk', 'Replaces the one you have', ['desk']]];
-const TX = { mystery: ['Mystery box', ''], rack: ['Rack', 'Holds 6 cards'], cooler: ['Cooling', 'Racks smoke less often'], power: ['Power panel', 'Load limit before the breaker trips'], robot: ['Technician robot', 'Unpacks and installs cards for you'], autosell: ['Auto-sell', 'Sells when the price is at or above usual'], autoswitch: ['Auto-switch', 'Mines the coin that pays best'], racklv: ['Rack upgrade', 'Every rack mines faster'], tune: ['Tuning', '25% more output each time, no last level'], desk: ['Desk', 'Coins sell for more'] };
+const AISLES = [['cards', 'Mining cards', 'Brought to your door. Everything you order while the van is on its way comes along', ['card1', 'card2', 'card3', 'card4', 'card5', 'mystery']], ['racks', 'Racks', 'Installed as soon as you pay', ['rack', 'racklv', 'tune']], ['power', 'Power and cooling', 'Installed as soon as you pay', ['power', 'cooler', 'mist']], ['auto', 'Automation', 'Starts working right away', ['robot', 'autosell', 'autoswitch']], ['desk', 'Desk', 'Replaces the one you have', ['desk']]];
+const TX = { mystery: ['Mystery box', ''], rack: ['Rack', 'Holds 6 cards'], cooler: ['Cooling', ''], mist: ['Rack mister', 'Overheated racks cool themselves down in a few seconds'], power: ['Power panel', 'Load limit before the breaker trips'], robot: ['Technician robot', 'Unpacks and installs cards for you'], autosell: ['Auto-sell', 'Sells when the price is at or above usual'], autoswitch: ['Auto-switch', 'Mines the coin that pays best'], racklv: ['Rack upgrade', 'Every rack mines faster'], tune: ['Tuning', '25% more output each time, no last level'], desk: ['Desk', 'Coins sell for more'] };
 const lvl = (a, b) => a + ' → <strong>' + b + '</strong>', nx = (A, v) => A[Math.min(A.length - 1, A.indexOf(v) + 1)], pct = n => '+' + n + '%';
-const BA = { rack: () => lvl(S.racks.length, S.racks.length + 1 + ' racks'), cooler: () => lvl('level ' + S.cool, S.cool + 1), power: () => lvl(sim.powCap(), nx(HESim.POW, sim.powCap()) + ' W'), robot: () => '', autosell: () => '', autoswitch: () => '', racklv: () => lvl(pct((S.rackLv - 1) * 25), pct(S.rackLv * 25) + ' output'), tune: () => lvl('level ' + (S.tune || 0), (S.tune || 0) + 1), desk: () => lvl(pct((S.desk - 1) * 15), pct(S.desk * 15) + ' price') };
+const BA = { rack: () => lvl(S.racks.length, S.racks.length + 1 + ' racks'), cooler: () => lvl('level ' + S.cool, S.cool + 1), power: () => lvl(sim.powCap(), nx(HESim.POW, sim.powCap()) + ' W'), robot: () => '', autosell: () => '', autoswitch: () => '', mist: () => '', racklv: () => lvl(pct((S.rackLv - 1) * 25), pct(S.rackLv * 25) + ' output'), tune: () => lvl('level ' + (S.tune || 0), (S.tune || 0) + 1), desk: () => lvl(pct((S.desk - 1) * 15), pct(S.desk * 15) + ' price') };
 const pcEl = document.createElement('div'); pcEl.id = 'pc'; app.append(pcEl);
 pcEl.innerHTML = '<div class="win"><div class="desk"><div class="frame"><div class="bar"><img alt=""><b></b><button aria-label="Back to the desktop">' + line('M6 6l12 12M18 6L6 18') + '</button></div><div class="page"></div></div></div><div class="tabs">' + Object.entries(SITES).map(([k, s]) => `<button data-site="${k}" title="${s.t}" aria-label="${s.t}"><span class="ic">${k === 'home' ? line('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z') : '<img alt="">'}</span><span class="tt">${s.t}</span><i class="dot"></i></button>`).join('') + '<span class="cash"></span><span class="tm"><b></b><span></span></span><button class="x" aria-label="Close computer">Close</button></div><div class="toast" role="status"></div></div>';
 const pq = s => pcEl.querySelector(s); let pick7 = -1, site = 'home', pc = 0, pcK = 0, toastT = 0, pcBtn = {}, pcC = null;
 const toast = m => { m = tapTx(m); pq('.toast').textContent = m; pq('.toast').classList.add('on'); toastT = 2.4; };
 
 // foto produk dipotret dari model 3D yang sama
+// a tank with a pump and a spray bar, for the shop picture
+const mister = () => { const g = new T3.Group(), m = (geo, c, x, y, z, rz = 0) => { const o = new T3.Mesh(geo, new TL.MeshStandardMaterial({ color: c, roughness: .5 })); o.position.set(x, y, z); o.rotation.z = rz; g.add(o); }; m(new T3.CylinderGeometry(.2, .2, .5, 24), '#3f8fc4', -.22, .3, 0); m(new T3.SphereGeometry(.2, 24, 12), '#3f8fc4', -.22, .55, 0); m(new T3.CylinderGeometry(.21, .21, .05, 24), '#e8edf0', -.22, .34, 0); m(new T3.CylinderGeometry(.03, .03, .3, 10), '#cfd6da', -.22, .82, 0); m(new T3.CylinderGeometry(.026, .026, .72, 10), '#cfd6da', .14, .95, 0, Math.PI / 2); for (const x of [.08, .27, .46]) { m(new T3.CylinderGeometry(.022, .05, .09, 10), '#f2bd3d', x, .89, 0); for (let k = 0; k < 4; k++) m(new T3.SphereGeometry(.017, 8, 6), '#9fdcff', x + (k % 2 ? .035 : -.03), .78 - k * .1, 0); } return g; };
 const shots = {}; let shotR = null;
 function shotOf(k) {
   const lv = k === 'rack' ? S.rackLv : k === 'racklv' ? Math.min(3, S.rackLv + 1) : k === 'tune' ? 3 : k === 'desk' ? Math.min(3, S.desk + 1) : k === 'cooler' ? clamp(S.cool + 1, S.stage ? 2 : 1, 4) : 0, id = k + lv; if (shots[id]) return shots[id];
   let g; if (k.startsWith('card') || k.startsWith('sp')) { const id = k[0] === 's' ? +k.slice(2) : 0, tt = id ? 2 + (id - 1) % 4 : +k[4], p = models.cardParts(tt, id ? id + 1 : 0); g = new T3.Group(); g.add(new T3.Mesh(p.body.geometry, p.body.material), new T3.Mesh(p.led.geometry, new T3.MeshBasicMaterial({ color: lit(tt, id ? id + 1 : 0) }))); p.pivots.forEach(v => { const f = new T3.Mesh(p.fan.geometry, p.fan.material); f.position.set(v.x, v.y, v.z); g.add(f); }); }
-  else g = k === 'mystery' ? models.box('mystery') : k === 'rack' || k === 'racklv' || k === 'tune' ? models.rack(lv) : k === 'cooler' ? models.cooler(lv) : k === 'power' ? models.breaker() : k === 'robot' ? models.robot() : k === 'desk' ? models.desk(lv) : models.coin();
+  else g = k === 'mystery' ? models.box('mystery') : k === 'rack' || k === 'racklv' || k === 'tune' ? models.rack(lv) : k === 'cooler' ? models.cooler(lv) : k === 'mist' ? mister() : k === 'power' ? models.breaker() : k === 'robot' ? models.robot() : k === 'desk' ? models.desk(lv) : models.coin();
   const W = 288, H = 200; if (!shotR) { shotR = { rt: new T3.WebGLRenderTarget(W, H, { samples: 4 }), s: new T3.Scene(), c: new T3.PerspectiveCamera(28, W / H, .01, 50) }; const l = new T3.DirectionalLight('#fff', 3); l.position.set(2, 3, 4); shotR.s.add(l, new T3.HemisphereLight('#ffffff', '#8a90a0', 2.4)); }
   const { rt, s, c } = shotR; s.add(g); g.updateMatrixWorld(true); const b = new T3.Box3().setFromObject(g), m = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2; c.position.copy(m).add(V(.55, .32, 1).normalize().multiplyScalar(r / Math.sin(.245) * .92)); c.lookAt(m);
   const px = new Uint8Array(W * H * 4), pa = ren.getClearAlpha(); ren.setClearAlpha(0); ren.setRenderTarget(rt); ren.clear(); ren.render(s, c); ren.readRenderTargetPixels(rt, 0, 0, W, H, px); ren.setRenderTarget(null); ren.setClearAlpha(pa); s.remove(g);
@@ -4276,8 +4310,8 @@ function shotOf(k) {
 let aisle = null; const later = k => k === 'racklv' ? 'Needs 3 racks' : k === 'tune' ? 'After the last rack upgrade, in the data hall' : k === 'robot' || k === 'autoswitch' || sim.CARD[+k[4]].st === 1 ? 'Unlocks in the loft' : 'Unlocks in the data hall';
 const APPS = [['toko', 'mystery'], ['koin', 'coin'], ['pindah', 'desk'], ['tes', 'card3'], ['album', 'sp10'], ['papan', 'rack'], ['simpan', 'power']], clock = () => { const h = hour(), m = Math.floor(h % 1 * 60); return String(Math.floor(h)).padStart(2, '0') + ':' + String(m - m % 5).padStart(2, '0'); };
 const alerts = () => { // satu alasan per aplikasi, kosong kalau tidak ada yang perlu dibuka
-  const A = {}; if (S.goal < 4) return A; const i = sim.info(), can = k => { const c = sim.cost(k); return c !== null && !sim.locked(k) && S.cash >= c; }, load = sim.load(), room = S.racks.reduce((a, r) => a + r.c.filter(c => !c).length, 0) - S.hand.length - S.boxes.reduce((a, b) => a + b.n, 0);
-  A.toko = load > sim.powCap() * .85 && can('power') ? 'Power is nearly full' : load > sim.coolCap() && can('cooler') ? 'Cooling is behind' : room > 0 && [1, 2, 3, 4, 5].some(t => can('card' + t) && sim.gain('card' + t) > 0) ? room + (room > 1 ? ' empty slots' : ' empty slot') + ' to fill' : room <= 0 && can('rack') ? 'You can afford a rack' : ['racklv', 'desk', 'tune'].some(can) ? 'An upgrade is in reach' : '';
+  const A = {}; if (S.goal < 4) return A; const i = sim.info(), can = k => { const c = sim.cost(k); return c !== null && !sim.locked(k) && S.cash >= c; }, load = sim.load(), room = S.racks.reduce((a, r) => a + r.c.filter(c => !c).length, 0) - S.hand.length - [...S.boxes, ...S.ways.flatMap(w => w.b)].reduce((a, b) => a + b.n, 0);
+  A.toko = load > sim.powCap() * .85 && can('power') ? 'Power is nearly full' : load > sim.coolCap() * .8 && can('cooler') ? 'Racks are overheating' : room > 0 && [1, 2, 3, 4, 5].some(t => can('card' + t) && sim.gain('card' + t) > 0) ? room + (room > 1 ? ' empty slots' : ' empty slot') + ' to fill' : room <= 0 && can('rack') ? 'You can afford a rack' : ['racklv', 'desk', 'tune'].some(can) ? 'An upgrade is in reach' : '';
   if (sim.hash() && !i.trip) { let b = S.mine; HESim.COIN.forEach((_, k) => { if (sim.rate(k) > sim.rate(b)) b = k; }); A.koin = sim.rate() < 0 ? sim.coin().n + ' is losing money' : sim.news() ? HESim.COIN[sim.news().c].n + ' ' + may(sim.news()) : sim.rel() > 2.5 && S.coins > 0 ? 'The price is high, sell now' : sim.rate(b) - sim.rate() > sim.hash() * .6 ? HESim.COIN[b].n + ' pays more now' : ''; }
   { const t = sim.today(), n = S.alb.filter(x => (x - 1) >> 2 === t).length; A.album = n === 3 && can('mystery') ? '1 card to go' : ''; }
   A.pindah = sim.worth() && S.seen !== S.runs + 1 ? 'You can sell the company' : can('move') ? 'You can afford the ' + HELayout[S.stage + 1].name.toLowerCase() : ''; A.tes = sim.live() && sim.grade() > (S.gr[S.stage] || 0) ? 'A better grade is waiting' : ''; return A;
@@ -4286,7 +4320,7 @@ let al = {}; const dots = () => { al = alerts(); $('pcb').classList.toggle('new'
 // gambar meja = foto ruangan pemain sendiri, diperbarui saat rig berubah
 let wpK = '', wp = ''; const wallpaper = () => { const k = [S.runs, S.stage, S.racks.length, cardN(), S.rackLv, S.desk, Math.floor(hour() / 6)].join(); if (k !== wpK) { wpK = k; wp = roomShot(1280, 720).toDataURL('image/jpeg', .82); } return wp; };
 const saveTx = () => ({ ok: 'Saved online', wait: 'Connecting', err: 'Offline, saved on this device', off: 'Saved on this device' })[cloud.st.state];
-const appTx = { toko: () => { const w = !S.racks.some(r => r.c.some(c => !c)), c = sim.cost('rack'); return S.boxes.length ? 'Delivery at the door' : w && c ? 'Next rack ' + fmt(c) : 'Cards from $25'; }, koin: () => sim.coin().n + ', ' + sgn(sim.rate() * 15) + '/h', pindah: () => S.stage < 2 ? HELayout[S.stage + 1].name + ', ' + fmt(HESim.MOVEC[S.stage]) : sim.worth() ? cityN(S.runs + 1) + ' is waiting' : 'You have the biggest place', tes: () => { const n = 5 - sim.checks().filter(c => c[1]).length; return n ? n + (n > 1 ? ' fixes' : ' fix') + ' needed' : 'Ready for an S grade'; }, album: () => S.alb.length + ' of 16 cards', papan: () => '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1), simpan: saveTx };
+const appTx = { toko: () => { const w = !S.racks.some(r => r.c.some(c => !c)), c = sim.cost('rack'); return S.boxes.length ? 'Delivery at the door' : S.ways.length ? 'Delivery in ' + left(S.ways[0].eta) : w && c ? 'Next rack ' + fmt(c) : 'Cards from $25'; }, koin: () => sim.coin().n + ', ' + sgn(sim.rate() * 15) + '/h', pindah: () => S.stage < 2 ? HELayout[S.stage + 1].name + ', ' + fmt(HESim.MOVEC[S.stage]) : sim.worth() ? cityN(S.runs + 1) + ' is waiting' : 'You have the biggest place', tes: () => { const n = 5 - sim.checks().filter(c => c[1]).length; return n ? n + (n > 1 ? ' fixes' : ' fix') + ' needed' : 'Ready for an S grade'; }, album: () => S.alb.length + ' of 16 cards', papan: () => '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1), simpan: saveTx };
 let testing = 0;
 function board() { // house rigs, online players and you, by total earned
   const on = cloud.st.board.filter(r => !r.me).map(r => ({ n: r.name, e: r.earned, g: r.grade, p: r.stage, id: r.id })), me = { n: cloud.name || 'You', e: S.earned, g: S.gr[S.stage], p: S.stage, me: 1 };
@@ -4337,7 +4371,8 @@ function shop(quiet) {
     pg.innerHTML = '<div class="visit"><canvas></canvas><span class="drag"></span><button class="fwd" aria-label="Walk forward">Walk</button></div><div class="places">' + HELayout.map((l, i) => `<button data-place="${i}"><b>${l.name}</b><span>${i < S.stage ? 'Moved out' : i === S.stage ? 'You are here' : fmt(HESim.MOVEC[i - 1])}</span></button>`).join('') + `<button data-place="3"><b>${cityN(S.runs + 1)}</b><span>New city</span></button>` + '</div><div class="deal"><span class="d"></span><button class="go"></button></div>';
     look360(pg);
     pg.querySelectorAll('[data-place]').forEach(b => b.onclick = () => { sfx.ui(); visit(+b.dataset.place); shopUp(); }); let sure = 0; pg.querySelector('.go').onclick = () => { if (tour.i < 3) return order('move', 1); audio(); if (Date.now() - sure > 4000) { sure = Date.now(); return toast('This sells every rack and card. Click again to go'); } leave(); }; visit(sim.worth() ? 3 : Math.min(2, S.stage + 1)); if (sim.worth()) S.seen = S.runs + 1; return shopUp(); }
-  pg.innerHTML = `<div class="store"><nav>${AISLES.map(a => `<button data-aisle="${a[0]}">${a[1]}</button>`).join('')}</nav><div class="shelves">${AISLES.map(a => `<section data-sec="${a[0]}"><h2>${a[1]}</h2><p class="sub">${a[2]}</p><div class="grid"></div></section>`).join('')}</div></div>`;
+  pg.innerHTML = `<div class="store"><nav>${AISLES.map(a => `<button data-aisle="${a[0]}">${a[1]}</button>`).join('')}</nav><div class="shelves"><div class="way"><span class="wt"></span><span class="road"><i>${line('M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8M6 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0')}</i></span><b class="num"></b><button class="go rush"></button></div>${AISLES.map(a => `<section data-sec="${a[0]}"><h2>${a[1]}</h2><p class="sub">${a[2]}</p><div class="grid"></div></section>`).join('')}</div></div>`;
+  pg.querySelector('.rush').onclick = () => { audio(); sim.rush(); shopUp(); };
   AISLES.forEach(a => { const gr = pg.querySelector('[data-sec=' + a[0] + '] .grid'); a[3].forEach(k => {
     const c = k.startsWith('card') && sim.CARD[+k[4]], e = document.createElement('div'); e.className = 'item'; e.dataset.k = k;
     e.innerHTML = `<div class="ph"><img alt="" src="${shotOf(k)}"><i class="own"></i><i class="best">Best payback</i></div><b>${c ? c.n : TX[k][0]}</b><span class="ba num">${c ? '<strong>' + c.h + 'x</strong> output, ' + c.w + ' W' : ''}</span><span class="d"></span><div class="buy"><span class="pr num"></span>${c ? '<button class="go six">Buy 6</button>' : ''}<button class="go one">Buy</button></div>`;
@@ -4399,7 +4434,7 @@ function shareCard() {
 }
 function order(k, n) {
   audio(); let c = 0; while (c < n && sim.buy(k)) c++; if (!c || k === 'move') return; const box = k.startsWith('card') || k === 'mystery';
-  toast(box ? (c > 1 ? c + ' cards' : 'Order') + ' placed. Close the computer to receive it' : doneTx[k]); if (box) shopUp(); else { const y = pq('.page').scrollTop; shop(); pq('.page').scrollTop = y; pq('.page').onscroll(); }
+  toast(box ? (c > 1 ? c + ' cards' : 'Order') + ' placed, at your door in ' + left(S.ways[S.ways.length - 1].eta) : doneTx[k]); if (box) shopUp(); else { const y = pq('.page').scrollTop; shop(); pq('.page').scrollTop = y; pq('.page').onscroll(); }
 }
 function shopUp() {
   if (!pc) return; txt(pq('.cash'), fmt(S.cash)); txt(pq('.tm b'), clock()); txt(pq('.tm span'), sim.date().s);
@@ -4416,11 +4451,12 @@ function shopUp() {
     txt(q('.sel'), S.coins > 0 ? 'Sell for ' + fmt(S.coins * S.price * sim.bonus()) : 'No coins yet'); q('.sel').disabled = !(S.coins > 0); return; }
   if (site === 'pindah' && tour.i === 3) { const n = sim.worth(), b = pq('.deal .go'), run = sim.run(), up = HESim.WIN * Math.pow(10, n), pc7 = HESim.STAR * 100; txt(pq('.deal .d'), n ? 'Sell everything for ' + starTx(n) + ': +' + n * pc7 + '% output for good. Album, cat and rank stay.' + (n < 3 ? ' One more star at ' + fmt(up) + '.' : '') : 'Earn ' + fmt(HESim.WIN) + ' here, then sell it all and start again with a star: +' + pc7 + '% output for good. Album, cat and rank stay.'); txt(b, n ? 'Sell the company' : fmt(Math.ceil(up - run)) + ' to go'); b.disabled = !n; return; }
   if (site === 'pindah') { const i = tour.i, l = HELayout[i], next = i === S.stage + 1, p = next ? sim.cost('move') : 0, b = pq('.deal .go'), was = HELayout[S.stage].racks.length; txt(pq('.deal .d'), l.racks.length + ' rack spaces, ' + Math.round(l.x * l.z * 4) + ' m². ' + (i > S.stage ? 'You have ' + was + ' spaces now. Racks and cards move with you.' : i === S.stage ? S.racks.length + ' in use.' : 'Too small for what you run today.')); txt(b, next ? (S.cash < p ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Move for ' + fmt(p)) : i > S.stage ? 'Move to the loft first' : i === S.stage ? 'Your current place' : 'Not available'); b.disabled = !next || S.cash < p; return; }
+  { const e = pq('.way'); if (!e) return; const w = S.ways[0], b = e.querySelector('.rush'), c = sim.rushCost(), nm = x => x.k === 'mystery' ? 'Mystery box' : x.n + ' ' + sim.CARD[x.t].n; e.classList.toggle('on', !!w); txt(e.querySelector('.wt'), w ? w.b.map(nm).join(', ') + (S.ways.length > 1 ? ', and another van' : '') : S.boxes.length ? 'Your order is at the door' : 'Nothing on the way'); txt(e.querySelector('b'), w ? left(w.eta) : ''); e.style.setProperty('--p', w ? clamp(1 - w.eta / w.d, 0, 1).toFixed(3) : 0); txt(b, c ? 'Rush for ' + fmt(c) : ''); b.style.display = c ? '' : 'none'; b.disabled = S.cash < c; }
   let top = null, hrs = 1e9; for (const k in pcBtn) { const p = sim.cost(k), g = p !== null && !sim.locked(k) && S.cash >= p ? sim.gain(k) : 0, c = pcBtn[k].c; if (g > 0 && !(c && sim.load() + c.w > sim.powCap()) && p / g < hrs) { hrs = p / g; top = k; } }
   for (const k in pcBtn) { const { e, one, six, c, d, pr, ba } = pcBtn[k], p = sim.cost(k), lock = sim.locked(k), max = p === null, poor = S.cash < p; e.classList.toggle('lock', !!lock); e.classList.toggle('top', k === top);
-    if (d) { const own = c ? S.racks.reduce((a, r) => a + r.c.filter(x => x && x.t === +k[4]).length, 0) : 0; const gn = !lock && !max ? sim.gain(k) : null, hr = gn ? p / gn : 0, tight = c && !lock && sim.load() + c.w > sim.powCap(); if (c) txt(e.querySelector('.own'), own ? 'x' + own : ''); d.classList.toggle('good', !!gn && !tight); txt(d, lock ? later(k) : tight ? 'Needs a bigger power panel' : gn === 0 && c ? 'No better than your cards' : gn ? '+' + fmt(gn) + '/h, pays back in ' + (hr < 1 ? 'under 1 h' : hr > 99 ? Math.round(hr / 24) + ' days' : Math.ceil(hr) + ' h') : k === 'rack' && max ? 'No space left, move to a bigger place' : k === 'mystery' ? 'May hold a ' + HESim.SETS[sim.today()].n + ' special with 2x output, or gold with 4x' : TX[k][1]); }
+    if (d) { const own = c ? S.racks.reduce((a, r) => a + r.c.filter(x => x && x.t === +k[4]).length, 0) : 0; const gn = !lock && !max ? sim.gain(k) : null, hr = gn ? p / gn : 0, tight = c && !lock && sim.load() + c.w > sim.powCap(); if (c) txt(e.querySelector('.own'), own ? 'x' + own : ''); d.classList.toggle('good', !!gn && !tight); txt(d, lock ? later(k) : tight ? 'Needs a bigger power panel' : gn === 0 && c ? 'No better than your cards' : gn ? '+' + fmt(gn) + '/h, pays back in ' + (hr < 1 ? 'under 1 h' : hr > 99 ? Math.round(hr / 24) + ' days' : Math.ceil(hr) + ' h') : k === 'rack' && max ? 'No space left, move to a bigger place' : k === 'cooler' ? (max ? 'The best there is' : 'Racks overheat above 80% heat, you are at ' + Math.round(sim.load() / sim.coolCap() * 100) + '%') : k === 'mystery' ? 'May hold a ' + HESim.SETS[sim.today()].n + ' special with 2x output, or gold with 4x' : TX[k][1]); }
     if (ba) { const h = max || lock ? '' : BA[k](); if (ba._h !== h) ba.innerHTML = ba._h = h; }
-    txt(pr, max ? '' : fmt(p)); txt(one, max ? (k === 'autosell' || k === 'autoswitch' || k === 'robot' ? 'Active' : k === 'rack' ? 'Full' : 'Maxed out') : lock ? 'Locked' : poor ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Buy'); one.disabled = max || lock || poor; if (six) { six.disabled = lock || S.cash < p * 6; six.style.display = six.disabled ? 'none' : ''; } }
+    txt(pr, max ? '' : fmt(p)); txt(one, max ? (k === 'mist' || k === 'autosell' || k === 'autoswitch' || k === 'robot' ? 'Active' : k === 'rack' ? 'Full' : 'Maxed out') : lock ? 'Locked' : poor ? fmt(Math.ceil(p - S.cash)) + ' short' : 'Buy'); one.disabled = max || lock || poor; if (six) { six.disabled = lock || S.cash < p * 6; six.style.display = six.disabled ? 'none' : ''; } }
 }
 pcEl.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { site = b.dataset.site; sfx.ui(); shop(); }); pq('.x').onclick = () => { closePC(); lock(); };
 const from = { p: V(0, 0, 0), q: new T3.Quaternion() }, to = { p: V(0, 0, 0), q: new T3.Quaternion() };
@@ -4443,7 +4479,8 @@ function hud(dt) {
   const i = sim.info(), g = sim.goal(); txt($('rate'), i.trip ? 'No power' : sgn(sim.rate() * 15) + '/h'); { const g = S.gr[S.stage], e = document.querySelector('#rank'); txt(e.children[0], sim.date().s); txt(e.children[1], clock()); txt(e.children[2], g ? HESim.LETTER[g] : ''); txt(e.children[3], '#' + sim.place() + ' of ' + (HESim.RIVALS.length + 1)); const b = sim.place(); if (seenPl && b < seenPl) { say('You passed ' + HESim.RIVALS[b - 1][0], 2.6); sfx.goal(); } seenPl = b; }
   txt($('coins'), (S.coins < 100 ? S.coins.toFixed(1) : S.coins < 1e3 ? Math.floor(S.coins) : HESim.short(S.coins)) + ' ' + sim.coin().n); txt($('price'), prc(S.price)); $('price').className = sim.rel() >= 1 ? 'up' : 'down';
   txt($('sell'), 'Sell ' + fmt(S.coins * S.price * sim.bonus())); $('sell').classList.toggle('nil', S.coins < .01); $('rate').classList.toggle('off', i.trip || sim.rate() < 0); txt(gT, g ? g[0] : 'All goals done'); txt(gR, g && g[2] ? '+' + fmt(g[2]) : ''); { const q = g && g[4] && g[4](sim), e = document.querySelector('#goal .pg'); e.style.display = q ? '' : 'none'; if (q) e.style.setProperty('--w', clamp(q[0] / q[1], 0, 1) * 100 + '%'); txt(gH, tapTx(!g ? 'Keep growing the rig' : q && q[1] <= 100 ? q[0] + ' of ' + q[1] + '. ' + g[3] : g[3])); }
-  meter('mPow', sim.load() / sim.powCap(), Math.round(sim.load()) + '/' + sim.powCap() + ' W'); meter('mHeat', i.temp / .95, Math.round(24 + i.temp * 40) + '°C'); oc.style.setProperty('--p', i.oc.toFixed(3)); oc.classList.toggle('on', i.ocOn); oc.classList.toggle('lock', i.ocLock > 0);
+  { const w = S.ways[0], e = $('van'); e.classList.toggle('on', !!w); if (w) { txt(e.querySelector('span'), 'Delivery ' + left(w.eta)); e.style.setProperty('--p', clamp(1 - w.eta / w.d, 0, 1).toFixed(3)); } }
+  meter('mPow', sim.load() / sim.powCap(), Math.round(sim.load()) + '/' + sim.powCap() + ' W'); meter('mHeat', i.temp / .75, Math.round(i.temp / .75 * 100) + '%'); oc.style.setProperty('--p', i.oc.toFixed(3)); oc.classList.toggle('on', i.ocOn); oc.classList.toggle('lock', i.ocLock > 0);
   if (picking) { pickUp(); if ((picking -= .12) <= 0) pickOn(false); } shopUp(); if ((scrT -= .12) < 0) { scrT = .6; dots(); chart(sc2, 1); stx.needsUpdate = true; }
   if (pad) { const p = sim.cost('rack'), ok = S.cash >= p, s = p + '' + ok; if (s !== padS) { padS = s; const c = padC.getContext('2d'); c.clearRect(0, 0, 256, 128); c.textAlign = 'center'; c.fillStyle = ok ? '#ffc93c' : '#aeb9bf'; c.font = '800 34px system-ui'; c.fillText('New rack', 128, 48); c.font = '800 46px system-ui'; c.fillText(fmt(p), 128, 98); padT.needsUpdate = true; } }
 }

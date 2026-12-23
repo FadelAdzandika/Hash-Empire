@@ -63,6 +63,12 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #rank b:empty { display: none; }
 #rank .n { font-family: var(--num); color: var(--dim); }
 
+/* kiriman di jalan */
+#van { display: none; position: absolute; left: 50%; top: 54px; z-index: 9; transform: translateX(-50%); align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); font: 600 14px var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; pointer-events: none; }
+#van.on { display: flex; }
+#van svg, #pc .road svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+#van i { position: absolute; left: 0; bottom: 0; width: calc(var(--p, 0) * 100%); height: 3px; background: var(--gold); }
+
 /* catatan tugas dari kertas, ditempel selotip */
 #goal { position: absolute; right: 18px; top: 20px; z-index: 9; display: grid; grid-template-columns: 17px 1fr auto; column-gap: 9px; align-items: baseline; width: 282px; padding: 12px 13px 11px; background: #f3ead0; color: #26221a; transform: rotate(.7deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); pointer-events: none; }
 #goal::before { content: ""; position: absolute; left: 50%; top: -9px; width: 76px; height: 18px; margin-left: -38px; background: rgba(255, 255, 255, .5); transform: rotate(-1.4deg); }
@@ -140,6 +146,15 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); opacity: 0; transition: opacity .18s; background: #0f1214; color: #fff; padding: 10px 18px; border-radius: 4px; font-size: 15px; pointer-events: none; white-space: nowrap; }
 #pc .toast.on { opacity: 1; }
 #pc .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+
+#pc .way { display: flex; align-items: center; gap: 14px; height: 48px; margin: 14px 0 0; padding: 0 8px 0 14px; border-radius: 8px; background: #242b30; font-size: 14px; }
+#pc .way .wt { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a5abaf; }
+#pc .way.on .wt { color: #f1eee8; }
+#pc .way .road { position: relative; flex: 1; min-width: 40px; height: 24px; margin-right: 20px; border-bottom: 2px dashed #4a555c; visibility: hidden; }
+#pc .way.on .road { visibility: visible; }
+#pc .road i { position: absolute; left: calc(var(--p, 0) * 100%); bottom: 0; height: 20px; color: var(--gold); transition: left .2s linear; }
+#pc .way b { min-width: 34px; font-size: 16px; font-weight: 600; }
+#pc .way .go { height: 32px; min-width: 0; padding: 0 12px; }
 
 /* daftar barang: kartu produk */
 #pc .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 10px; }
@@ -388,6 +403,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #goal { width: 272px; right: 12px; padding: 11px 11px 9px; }
   #goal .t { font-size: 14px; }
   #rank { left: 126px; transform: none; }
+  #van { left: 126px; transform: none; }
   #keys { left: auto; right: 12px; bottom: 60px; transform: none; gap: 13px; padding: 0 12px; }
   #pc .trade { grid-template-columns: minmax(0, 1fr) 196px; }
   #pc .trade .l { padding: 12px 14px 6px; }
@@ -420,6 +436,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 @container (max-width: 640px) {
   #full { display: none !important; }
   #rank { left: 92px; }
+  #van { left: 12px; top: 138px; }
   #goal { top: 60px; width: auto; left: 12px; }
   #wallet { bottom: 64px; }
   #acts { left: 12px; }
@@ -474,6 +491,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #sys { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); }
   #sys button { width: 42px; height: 40px; }
   #rank { left: 278px; top: 12px; transform: none; }
+  #van { left: 278px; top: 52px; transform: none; }
   #goal { width: 236px; right: 12px; top: 18px; left: auto; padding: 10px 11px 9px; }
   #msg { bottom: 78px; font-size: 16px; }
   #pc .tabs .x::after { content: none; }
