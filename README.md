@@ -91,6 +91,7 @@ node tests/street.js     # going outside, traffic, card packs, trades, the binde
 node tests/corner.js     # display case, customers, trading cards between two players
 node tests/homely.js     # decor shop, regular customers, people on the street
 node tests/city.js       # selling the company and moving to a new city
+node tests/look.js out-  # photos of the street in every city
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
 ```
@@ -108,7 +109,8 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/cards.js` | The 24 trading cards, drawn in SVG |
 | `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
 | `src/cars.js` | Cars and the delivery van |
-| `src/street.js` | The street outside: houses per city, Card Corner, traffic |
+| `src/street.js` | The street outside: houses, headquarters and landmarks per city, traffic |
+| `src/shops.js` | Shop fronts shaped by what they sell, and Card Corner per city |
 | `src/people.js` | The player's character and the eight customers, also on the street |
 | `src/gate.js` | The page before the game: character, account, log in |
 | `src/lab.js` | The Card lab page |

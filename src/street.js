@@ -3,20 +3,24 @@
 (() => {
   const HOME = 0, SHOP = 13, ENDX = 14.6, LANE = 6.9, CURB = 4.72;
   // walls of the neighbours, tree kind and ground per city
+  // five colours a city, everything else is a lighter or darker step of them: two walls, trim, roof, accent, then shade and evening light
+  const step = (c, k) => { const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return f(c >> 16) << 16 | f(c >> 8 & 255) << 8 | f(c & 255); };
   const LOOK = [
-    { mat: ['brick', 'plast', 'brick', 'brick', 'plast'], trim: [0xe9dfca, 0xf4efe2, 0xd8cdb8], tile: [0x7a3f30, 0x4b5560, 0x8a4a36], wall: [0xa8583f, 0xd9b27c, 0x7f8f86, 0xc4785a, 0xe0cfae, 0x6d7f94], tree: 'round', walk: 0x9b978e, road: 0x3b3e42, leaf: [0x4f8a4a, 0x63a057, 0x3f743f] },
-    { mat: ['wood', 'wood', 'brick', 'wood'], trim: [0xf6f6f2, 0xe6edf0], tile: [0x4b5b6a, 0x6a4038, 0x3f5a57], wall: [0x8fa9c0, 0xb7574a, 0xdfe6ea, 0x5f7f97, 0xc98f5a, 0x9db8c4], tree: 'pine', walk: 0xe6eef3, road: 0x59636d, leaf: [0x2f5a49, 0x3b6b55, 0x28503f], snow: 1 },
-    { mat: ['plast'], trim: [0xfbf8ef, 0xf6f0e2], tile: [0xc96a4a, 0xb85a3e], wall: [0xf2e3c6, 0x7fc4c0, 0xf0a58a, 0xf6d683, 0xa8d5e2, 0xf4f0e6], tree: 'palm', walk: 0xe3d3ad, road: 0x55565a, leaf: [0x3d8a4f, 0x4fa35c, 0x347a45] },
-    { mat: ['plast'], trim: [0xf0d9b0, 0xe6c48e], tile: [0x8f4a34, 0x2f8a8f], wall: [0xd59a63, 0xc27248, 0xe8c08a, 0xb5613f, 0xdcae78, 0xcf8a5a], tree: 'cactus', walk: 0xd8ac76, road: 0x5a4a42, leaf: [0x4d7a48, 0x5b8a52, 0x426b3f] }];
-  const NAMES = [['BAKERY', 'LAUNDRY', 'HARDWARE', 'NOODLES', 'BOOKS'], ['COCOA', 'SKI HIRE', 'HARDWARE', 'SOUP', 'WOOL'], ['SURF', 'ICE POPS', 'DIVE SHOP', 'JUICE', 'KITES'], ['TEA', 'RUGS', 'HARDWARE', 'DATES', 'LAMPS']];
+    { pal: [0xc88a52, 0x8c4636, 0xe7d8be, 0x3b464e, 0x2d6e64, 0x7d70a0, 0xffb85c], mat: ['brick', 'plast', 'brick', 'brick', 'plast'], tree: 'round', walk: 0xa39a8a, road: 0x6d665f, way: 'cobb', leaf: [0x4f7a45, 0x68924e, 0x3d6640] },
+    { pal: [0xdce6ee, 0x4d6d8a, 0xf7fafc, 0x243a4a, 0xb8323a, 0x6f8cc4, 0xffd28a], mat: ['wood', 'wood', 'brick', 'wood'], tree: 'pine', walk: 0xe6eef3, road: 0x707c88, way: 'road', leaf: [0x2f5a49, 0x3b6b55, 0x28503f], snow: 1 },
+    { pal: [0xfaf3e3, 0x78cfc8, 0xfffdf7, 0xe26d47, 0xf4b93b, 0x7f9fd0, 0xff9d72], mat: ['plast'], tree: 'palm', walk: 0xeadbb8, road: 0xb9ab92, way: 'slab', leaf: [0x3d8a4f, 0x58a35c, 0x2f7a4a] },
+    { pal: [0xdfab66, 0xa94e32, 0xf2d9b1, 0x6e3829, 0x1f4f96, 0x9a6c94, 0xff8c42], mat: ['plast'], tree: 'cactus', walk: 0xd9b27e, road: 0xb08558, way: 'slab', leaf: [0x5c7d4a, 0x6f8f55, 0x4b6b40] }];
+  for (const L of LOOK) { const [a, b, t, r, x, shade, dusk] = L.pal; Object.assign(L, { wall: [a, b, step(a, -.13), step(b, .16), step(a, .22), step(b, -.16)], trim: [t, step(t, -.07)], tile: [r, step(r, .13), step(r, -.14)], aw: [x, step(b, -.28), step(r, .06), step(x, -.3), step(b, -.42)], accent: x, shade, dusk }); }
+  // the first four stand next to your building and the card shop, the next four one door further
+  const NAMES = [['BOOKS', 'LAUNDRY', 'BAKERY', 'NOODLES', 'HARDWARE', 'TEA', 'WOOL', 'JUICE'], ['WOOL', 'SKI HIRE', 'COCOA', 'BOOKS', 'SOUP', 'HARDWARE', 'BAKERY', 'TEA'], ['KITES', 'ICE POPS', 'SURF', 'JUICE', 'DIVE SHOP', 'NOODLES', 'LAUNDRY', 'BOOKS'], ['LAMPS', 'RUGS', 'TEA', 'DATES', 'HARDWARE', 'BAKERY', 'SOUP', 'LAUNDRY']], SPOT = k => k % 4 < 2 ? k % 4 * 4 + (k >> 2) : k * 3 % 8;
 
   window.HEStreet = { ENDX, create(T, { Std, sky, city, stage, cat, people, day0 = .5 }) {
     const L = LOOK[city], sc = new T.Scene(), V = (x, y, z) => new T.Vector3(x, y, z), solid = [], hits = [], own = [], keep = x => (own.push(x), x);
     let sd = 40 + city * 7 + stage; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd % 10000) / 10000; };
     // everything still is collected per shape and surface and drawn as a few instanced meshes. put('box:brick', ...)
     const squeeze = (kx, kz) => { const g = new T.BoxGeometry(1, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * kx, .5, p.getZ(i) * kz); g.computeVertexNormals(); return g; };
-    const SH = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(.5, .5, 1, 12), rim: new T.TorusGeometry(.31,.027,5,20), cone: new T.ConeGeometry(.5, 1, 9), ball: new T.IcosahedronGeometry(.5, 1), gab: squeeze(0, 1), mans: squeeze(.95, .74), dome: new T.SphereGeometry(.5, 20, 9, 0, Math.PI * 2, 0, Math.PI / 2) }, Q = {}, F = HEFacade.create(T, { Std, keep }); for (const k in SH) keep(SH[k]);
-    const put = (k, w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => (Q[k] ||= []).push([new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), V(w, h, d)), c]);
+    const SH = { box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(.5, .5, 1, 12), rim: new T.TorusGeometry(.31,.027,5,20), cone: new T.ConeGeometry(.5, 1, 9), ball: new T.IcosahedronGeometry(.5, 1), gab: squeeze(0, 1), mans: squeeze(.95, .74), arc: new T.CylinderGeometry(.5, .5, 1, 18, 1, false, Math.PI / 2, Math.PI), dome: new T.SphereGeometry(.5, 20, 9, 0, Math.PI * 2, 0, Math.PI / 2) }, Q = {}, F = HEFacade.create(T, { Std, keep }); for (const k in SH) keep(SH[k]);
+    const put = (k, w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => { (Q[k] ||= []).push([new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), V(w, h, d)), c]); };
     const box = (...a) => put('box', ...a), glass = (...a) => put('box:pane', ...a), glow = (...a) => put('box:bulb', ...a), LIT = 0xffffff, DARK = 0x54606c, tone = (c, f) => f < 0 ? new T.Color(c).multiplyScalar(1 + f).getHex() : new T.Color(c).lerp(new T.Color(0xffffff), f).getHex();
     const packBoards = [];
     const board = (w, h, draw, x, y, z, ry, basic) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; draw(c.getContext('2d'), c.width, c.height, () => t.needsUpdate = true); const m = new T.Mesh(keep(new T.PlaneGeometry(w, h)), keep(basic ? new T.MeshBasicMaterial({ map: t, toneMapped: false }) : new Std({ map: t }))); m.position.set(x, y, z); m.rotation.y = ry; sc.add(m); return m; };
@@ -25,12 +29,15 @@
 
     // ground: paving, a one-way street with parking on both sides, the crossing straight to the shop
     const floor = (k, w, d, x, z, y, c) => put('box:' + k, w, .1, d, x, y - .05, z, c);
-    floor('pave', 110, 3.2, 0, 1.6, .03, L.walk); floor('road', 110, 7, 0, 6.7, 0, L.road); floor('pave', 110, 14, 0, 17.2, .03, L.walk); floor('pave', 110, 14, 0, -7, .02, L.walk);
+    floor('pave', 110, 3.2, 0, 1.6, .03, L.walk); floor(L.way, 110, 7, 0, 6.7, 0, L.road); floor('pave', 110, 14, 0, 17.2, .03, L.walk); floor('pave', 110, 14, 0, -7, .02, L.walk);
     for (const z of [3.16, 10.24]) { for (let i = -45; i < 45; i++) box(1.18, .09, .2, i * 1.2, .015, z, tone(L.walk, i % 2 ? .22 : .16)); box(108, .012, .34, 0, .001, z + (z < 5 ? .26 : -.26), tone(L.road, -.22)); }
-    const PAINT = 0xe9e4d4; for (const z of [5.78, 8.02]) for (let x = -50; x < 50; x += 1.6) if (Math.abs(x + .4) > 4) box(.8, .012, .08, x, .004, z, PAINT); for (const x of [-8, -14, -20, 8, 14, 20]) for (const z of [4.4, 9.4]) box(.09, .012, 1.9, x, .004, z, PAINT);
-    for (let i = 0; i < 7; i++) box(.42, .012, 6.4, -2.4 + i * .8, .007, 6.7, 0xe8e4d8); for (const x of [16, -8.5, 34]) { box(1.5, .012, .13, x, .005, 6.9, PAINT); for (const s of [-1, 1]) box(.62, .012, .13, x - .55, .005, 6.9 + s * .2, PAINT, 0, s * .72); }
+    const PAINT = [0xe4d6b8, 0xe2ebf2, 0xfffaf0, 0xf4ddb4][city], line = (...a) => put('box:worn', ...a); for (const z of [5.78, 8.02]) for (let x = -50; x < 50; x += 1.6) if (Math.abs(x + .4) > 4) line(.8, .012, .08, x, .004, z, PAINT); for (const x of [-8, -14, -20, 8, 14, 20]) for (const z of [4.4, 9.4]) line(.09, .012, 1.9, x, .004, z, PAINT);
+    for (let i = 0; i < 6; i++) line([.52, .46, .55, .5, .44, .53][i], .012, 6.3, -2.35 + i * .94, .007, 6.7 + (i % 2 ? .08 : -.05), PAINT, 0, [.012, -.016, .008, -.01, .02, -.012][i]); for (const x of [16, -8.5, 34]) { line(1.5, .012, .13, x, .005, 6.9, PAINT); for (const s of [-1, 1]) line(.62, .012, .13, x - .55, .005, 6.9 + s * .2, PAINT, 0, s * .72); }
     for (const [x, z] of [[4.9, 6.9], [-13, 6.6]]) { put('cyl', .78, .014, .78, x, .004, z, 0x4b4f52); for (let i = 0; i < 4; i++) box(.5, .016, .05, x, .005, z - .2 + i * .13, 0x36393c); } for (const x of [-5.2, 11.5]) for (let i = 0; i < 6; i++) box(.05, .014, .3, x + i * .09, .004, 3.43, 0x202326);
 
+    // what the weather leaves on the road: ploughed snow and wheel tracks, or sand blown against the kerb
+    if (L.snow) { for (const z of [3.75, 9.65]) for (let i = 0; i < 46; i++) { const x = i * 1.9 - 43 + rnd(); if (Math.abs(x) > 3.1) put('ball', 1.7 + rnd() * 1.4, .34 + rnd() * .5, .9 + rnd() * .5, x, .02, z + (z < 5 ? -.14 : .14), 0xf4f9fd, 0, rnd()); } for (const [z, d] of [[4.35, .5], [5.35, .62], [6.7, .95], [8.05, .62], [9.05, .5]]) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) line(8.4, .01, d + rnd() * .1, s * (7.9 + i * 8.4), .003, z, 0xdfe8ef); }
+    if (city === 3) for (let i = 0; i < 40; i++) { const x = i * 2.2 - 44 + rnd(), z = i % 2 ? 3.7 : 9.7; if (Math.abs(x) > 3.2) put('ball', 2 + rnd() * 2, .12 + rnd() * .12, .9 + rnd() * .7, x, .01, z, 0xe6bf86, 0, rnd()); }
     // A contrasting soldier course and inset drain frames at the kerbs.
     for(const z of [2.91,10.49]) {
       for(let j=-40;j<=40;j++) box(.388,.018,.26,j*.4,.035,z,tone(L.walk,j%4===0?-.24:-.13));
@@ -42,37 +49,46 @@
     }
     // ---- house parts. dir is the way the front faces: 1 for our side, -1 across the road
     const snowOn = (w, d, x, y, z) => L.snow && box(w, .09, d, x, y, z, 0xf6fbff);
-    const win = (x, y, w, h, front, dir, o = {}) => { const t = o.trim ?? 0xefe9dc, on = o.on ?? rnd() > .42, Z = d => front + dir * d; box(w + .22, h + .2, .12, x, y, Z(.02), t); glass(w, h, .06, x, y, Z(.07), on ? LIT : DARK); box(.045, h, .08, x, y, Z(.075), t); box(w, .045, .08, x, y + h * .14, Z(.075), t); box(w + .4, .09, .3, x, y - h / 2 - .1, Z(.12), tone(t, -.08)); snowOn(w + .4, .3, x, y - h / 2 - .02, Z(.13));
-      if (o.arch) { put('cyl', w + .22, .12, w + .22, x, y + h / 2, Z(.02), t, Math.PI / 2); put('cyl:pane', w, .06, w, x, y + h / 2, Z(.07), on ? LIT : DARK, Math.PI / 2); box(w, .05, .08, x, y + h / 2, Z(.076), t); } else { box(w + .42, .16, .2, x, y + h / 2 + .16, Z(.07), tone(t, -.05)); if (o.key) box(.2, .26, .24, x, y + h / 2 + .18, Z(.08), t); }
+    const win = (x, y, w, h, front, dir, o = {}) => { const t = o.trim ?? 0xefe9dc, on = o.on ?? rnd() > .42, Z = d => front + dir * d; box(w + .24, h + .22, .1, x, y, Z(0), tone(t, -.5)); for (const s of [-1, 1]) box(.15, h + .24, .24, x + s * (w / 2 + .07), y, Z(.09), t); if (!o.arch) box(w + .29, .15, .24, x, y + h / 2 + .07, Z(.09), t); glass(w, h, .06, x, y, Z(.07), on ? LIT : DARK); box(.085, h, .1, x, y, Z(.08), t); box(w, .085, .1, x, y + h * .14, Z(.08), t); box(w, .14, .02, x, y + h / 2 - .07, Z(.105), tone(L.shade, -.45)); box(w + .5, .15, .42, x, y - h / 2 - .12, Z(.16), tone(t, -.08)); snowOn(w + .4, .3, x, y - h / 2 - .02, Z(.13));
+      if (o.arch) { put('arc', w + .32, .22, w + .32, x, y + h / 2, Z(-.02), t, Math.PI / 2); put('arc:pane', w, .06, w, x, y + h / 2, Z(.07), on ? LIT : DARK, Math.PI / 2); box(w, .05, .08, x, y + h / 2, Z(.076), t); } else { box(w + .42, .16, .2, x, y + h / 2 + .16, Z(.07), tone(t, -.05)); if (o.key) box(.2, .26, .24, x, y + h / 2 + .18, Z(.08), t); }
       if (o.shut) for (const s of [-1, 1]) { const X = x + s * (w / 2 + .33); box(.4, h + .1, .08, X, y, Z(.05), o.shut); for (let i = 0; i < 7; i++) box(.3, .035, .1, X, y - h / 2 + .12 + i * (h - .2) / 6, Z(.06), tone(o.shut, -.25)); }
       if (o.bloom) { box(w + .3, .24, .3, x, y - h / 2 + .04, Z(.3), 0x7a4a30); for (let i = 0; i < 6; i++) put('ball', .24, .22, .24, x - w / 2 + i * w / 5, y - h / 2 + .2, Z(.3 + (i % 2) * .07), L.snow ? 0xf6fbff : i % 2 ? 0x4f8a4a : [0xe2556a, 0xf2bd3d, 0xf4f0e6, 0xe58ad0][(i + (x * 3 | 0)) & 3]); } };
-    const rail = (x, y, z, w, dir, c) => { box(w, .05, .05, x, y + .92, z, c); box(w, .04, .04, x, y + .12, z, c); for (let i = 0, n = Math.round(w / .16); i <= n; i++) box(.025, .82, .025, x - w / 2 + i * w / n, y + .5, z, c); for (const s of [-1, 1]) { box(.05, .05, .8, x + s * w / 2, y + .92, z - dir * .4, c); for (let i = 0; i < 4; i++) box(.025, .82, .025, x + s * w / 2, y + .5, z - dir * (.12 + i * .19), c); } };
+    const winAt = win;
+    const rail = (x, y, z, w, dir, c) => { box(w, .09, .1, x, y + .92, z, c); box(w, .07, .07, x, y + .12, z, c); for (let i = 0, n = Math.round(w / .3); i <= n; i++) box(.06, .82, .05, x - w / 2 + i * w / n, y + .5, z, c); for (const s of [-1, 1]) { box(.09, .09, .8, x + s * w / 2, y + .92, z - dir * .4, c); for (let i = 0; i < 3; i++) box(.05, .82, .05, x + s * w / 2, y + .5, z - dir * (.12 + i * .26), c); } };
     const balcony = (x, y, w, front, dir, c, r) => { box(w, .14, .95, x, y, front + dir * .47, c); for (const s of [-1, 1]) box(.12, .36, .5, x + s * (w / 2 - .25), y - .22, front + dir * .22, tone(c, -.15)); rail(x, y + .06, front + dir * .9, w - .1, dir, r); snowOn(w, .95, x, y + .11, front + dir * .47); };
     const awning = (x, w, y, front, dir, c) => { const n = Math.round(w / .36) | 1; for (let i = 0; i < n; i++) { const X = x + (i + .5) * w / n - w / 2, k = i % 2 ? 0xf6f0e2 : c; box(w / n, .04, 1.1, X, y, front + dir * .52, k, dir * .42); box(w / n, .2, .03, X, y - .32, front + dir * 1.02, k); put('cyl', w / n, .03, .14, X, y - .42, front + dir * 1.02, k, Math.PI / 2); } for (const s of [-1, 1]) box(.03, .03, 1, x + s * w / 2, y - .24, front + dir * .5, 0x3a3f42); };
     const lampOn = (x, y, front, dir) => { box(.12, .22, .06, x, y, front + dir * .03, 0x23282b); box(.04, .04, .22, x, y + .08, front + dir * .14, 0x23282b); put('cone', .24, .16, .24, x, y + .1, front + dir * .26, 0x23282b); glow(.12, .16, .12, x, y - .04, front + dir * .26, 0xffe2a8); };
     const planter = (x, z) => { box(.46, .42, .46, x, .23, z, 0x8a5a3c); box(.52, .06, .52, x, .44, z, 0x6f452c); if (L.snow) { put('cone', .46, .9, .46, x, .9, z, L.leaf[0]); put('cone', .3, .34, .3, x, 1.24, z, 0xf6fbff); } else for (const [a, y, b, r] of [[0, .72, 0, .54], [.1, .95, .04, .36], [-.1, .84, -.06, .34]]) put('ball', r, r, r, x + a, y, z + b, L.leaf[r > .5 ? 0 : 1]); solid.push([x, z, .24, .24]); };
     const ac = (x, y, front, dir) => { box(.8, .52, .34, x, y, front + dir * .2, 0xdfe3e2); put('cyl', .4, .02, .4, x - .12, y, front + dir * .38, 0x4b535a, Math.PI / 2); for (let i = 0; i < 4; i++) box(.36, .015, .03, x - .12, y - .13 + i * .09, front + dir * .385, 0xaeb5b7); box(.5, .05, .3, x, y - .3, front + dir * .17, 0x7b8286); };
     const pipe = (x, h, front, dir, c) => { put('cyl', .1, h, .1, x, h / 2, front + dir * .09, c); for (let y = 1.4; y < h; y += 2.2) box(.18, .06, .14, x, y, front + dir * .07, c); };
-    const cornice = (x, w, y, front, dir, t, deep = 1) => { box(w + .16, .18, .34 * deep, x, y - .42, front + dir * .1, tone(t, -.12)); for (let i = 0, n = Math.round(w / .42); i < n; i++) box(.17, .2, .3 * deep, x - w / 2 + (i + .5) * w / n, y - .24, front + dir * .14 * deep, t); box(w + .3, .16, .62 * deep, x, y - .06, front + dir * .14, t); box(w + .4, .08, .74 * deep, x, y + .05, front + dir * .14, tone(t, .2)); snowOn(w + .4, .74 * deep, x, y + .13, front + dir * .14); };
+    const cornice = (x, w, y, front, dir, t, deep = 1) => { box(w + .16, .18, .34 * deep, x, y - .42, front + dir * .1, tone(t, -.12)); for (let i = 0, n = Math.round(w / .7); i < n; i++) box(.3, .26, .34 * deep, x - w / 2 + (i + .5) * w / n, y - .24, front + dir * .14 * deep, t); box(w + .3, .16, .62 * deep, x, y - .06, front + dir * .14, t); box(w + .4, .08, .74 * deep, x, y + .05, front + dir * .14, tone(t, .2)); snowOn(w + .4, .74 * deep, x, y + .13, front + dir * .14); };
     const gableRoof = (x, w, y, gh, zc, dir, wallK, c, tile, trim) => { put('gab:' + wallK, w, gh, 6, x, y + gh / 2, zc, c); const a = Math.atan2(gh, w / 2), l = Math.hypot(gh, w / 2) + .42;
       for (const s of [-1, 1]) { const X = x + s * (w / 4 + .19 * Math.cos(a)), Y = y + gh / 2 - .19 * Math.sin(a), n = o => [X + s * Math.sin(a) * o, Y + Math.cos(a) * o]; let [p, q] = n(.08); put('box:roof', l, .16, 6.7, p, q, zc + dir * .16, tile, 0, 0, -s * a); [p, q] = n(0); box(l, .22, .12, p, q, zc + dir * 3.5, trim, 0, 0, -s * a); if (L.snow) { [p, q] = n(.2); box(l - .04, .12, 6.74, p, q, zc + dir * .16, 0xf6fbff, 0, 0, -s * a); } }
       box(.24, .14, 6.7, x, y + gh + .2, zc + dir * .16, L.snow ? 0xf6fbff : tone(tile, -.2)); if (L.snow) for (let i = 0; i < 9; i++) { const u = (i + .5) / 9 * 2 - 1, r = .2 + rnd() * .3; put('cone', .07, r, .07, x + u * w / 2, y + gh * (1 - Math.abs(u)) - .06 - r / 2, zc + dir * 3.53, 0xe4f3fb, Math.PI); } };
     const chimney = (x, y, z, h) => { put('box:brick', .8, h, .7, x, y + h / 2, z, 0x93523c); box(.96, .14, .86, x, y + h, z, 0x6d3f30); for (const s of [-.2, .2]) put('cyl', .2, .34, .2, x + s, y + h + .2, z, 0xb4694a); snowOn(.96, .86, x, y + h + .11, z); };
     const shopM = [];
+    const INK = 0x2b2f38, WOOD = 0x8a5f3e, CLOTH = [L.wall[0], L.trim[0], L.tile[0], L.wall[3]], bird = (x, y, z, s = 1) => { put('ball', .3, .2, .19, x, y + .15, z, 0x8d93a3, 0, 0, s * .3); put('ball', .13, .14, .13, x + s * .13, y + .29, z, 0x6b7284); put('cone', .05, .09, .05, x + s * .22, y + .28, z, 0xe0a34a, 0, 0, -s * 1.57); box(.16, .05, .12, x - s * .17, y + .13, z, 0x6b7284, 0, 0, s * .35); };
+    const puss = (x, y, z, s, c = INK) => { put('ball', .42, .5, .34, x, y + .24, z, c); put('ball', .3, .27, .28, x + s * .1, y + .56, z, c); for (const q of [-.09, .09]) put('cone', .1, .15, .08, x + s * .1 + q, y + .72, z, c); put('cyl', .08, .6, .08, x - s * .34, y + .12, z, c, 0, 0, 1.2 * s); };
+    const ROOF = [
+      (x, y, z, d) => { for (const a of [-.62, .62]) for (const b of [-.62, .62]) box(.13, 1.5, .13, x + a, y + .75, z + b, INK, 0, 0, a * .16); for (const s of [-1, 1]) box(1.7, .07, .07, x, y + .8, z + d * .66, INK, 0, 0, s * .75); box(1.8, .12, 1.8, x, y + 1.5, z, INK); put('cyl:wood', 1.85, 1.9, 1.85, x, y + 2.5, z, WOOD); for (const q of [1.85, 2.5, 3.15]) put('cyl', 1.92, .07, 1.92, x, y + q, z, INK); put('cone', 2.25, .95, 2.25, x, y + 3.9, z, L.tile[0]); snowOn(1.2, 1.2, x, y + 4, z); for (let i = 0; i < 9; i++) box(.34, .04, .04, x + .5, y + .3 + i * .33, z + d * .98, INK); for (const s of [-.17, .17]) box(.04, 2.2, .04, x + .5 + s, y + 1.5, z + d * .98, INK); bird(x - .3, y + 3.72, z + d * .75); },
+      (x, y, z, d) => { box(2.4, .16, 1.8, x, y + .55, z, INK); for (const s of [-1, 1]) box(.12, .6, 1.5, x + s * .95, y + .3, z, INK); put('box:wood', 2.1, 1.25, 1.4, x, y + 1.25, z, L.wall[1]); put('gab:roof', 2.7, .95, 1.9, x, y + 2.35, z, L.tile[1 % L.tile.length]); for (let i = 0; i < 3; i++) { box(.44, .5, .05, x - .62 + i * .62, y + 1.35, z + d * .71, INK); box(.5, .05, .24, x - .62 + i * .62, y + 1.06, z + d * .8, L.trim[0]); } bird(x - .62, y + 1.08, z + d * .84, -1); bird(x + .2, y + 2.78, z + d * .2); bird(x + 1.5, y + .02, z + d * .5, -1); },
+      (x, y, z, d) => { for (const s of [-1, 1]) { box(.1, 1.9, .1, x + s * 1.9, y + .95, z, WOOD, 0, 0, s * -.09); box(.7, .08, .08, x + s * 1.86, y + 1.8, z, WOOD); } for (let i = 0; i < 6; i++) { const u = i / 5 * 2 - 1, q = y + 1.55 + u * u * .22, h = [.75, .5, .95, .62, .8, .45][i]; box(.62, .025, .025, x + u * 1.55, q + .02, z, 0xf4efe2, 0, 0, u * .22); box([.5, .3, .56, .44, .34, .5][i], h, .035, x + u * 1.5, q - h / 2, z + d * .02 * i, CLOTH[i % 4], d * .14, 0, u * .1); } },
+      (x, y, z, d) => { box(.07, 3.6, .07, x, y + 1.8, z, INK, 0, 0, .07); for (let i = 0; i < 5; i++) box(1.5 - i * .22, .045, .045, x - .13 - i * .02, y + 2.1 + i * .3, z, INK, 0, 0, .07); put('dome', .95, .7, .95, x + .95, y + .75, z, 0xd9d6cc, 0, 0, -d * .2 - 1); box(.08, .8, .08, x + .95, y + .4, z, INK); puss(x - .95, y, z + d * .3, 1); },
+      (x, y, z, d) => { put('box:wood', 2, .5, 1, x, y + .25, z, WOOD); for (let i = 0; i < 6; i++) put('ball', .5, .62 + i % 3 * .22, .5, x - .8 + i * .32, y + .72, z, L.snow ? 0xf6fbff : L.leaf[i % 3]); box(.09, 2, .09, x + 1.6, y + 1, z, WOOD); put('cone', 2.1, .6, 2.1, x + 1.6, y + 2.2, z, CLOTH[2], 0, 0, .12); box(.62, .06, .5, x + 1.5, y + .5, z + d * .2, WOOD); box(.62, .6, .06, x + 1.5, y + .8, z - d * .1, WOOD, d * -.25); }];
+    // flat roofs get one big thing and a small one, steep ones a weather vane or somebody on the ridge
+    const attic = (x, w, H, zc, dir, k, flat, ridge, trim) => { const z = zc + dir * 1.55; if (flat) { const side = k % 2 ? 1 : -1; ROOF[(k * 2 + city) % 5](x + side * w * .23, H + .1, z, dir); if (k % 2) ROOF[3](x - side * w * .27, H + .1, z - dir * .5, dir); else { box(.62, .8, .62, x - side * w * .3, H + .4, z, trim); put('cone', .9, .4, .9, x - side * w * .3, H + 1.05, z, INK); } }
+      else if (ridge) { const y = H + ridge + .26, f = zc + dir * 3.2; if (k % 2) { box(.07, 1.5, .07, x, y + .7, f, INK); box(1.15, .06, .06, x, y + 1.05, f, INK); put('cone', .3, .4, .1, x + .68, y + 1.05, f, 0xe0ae62, 0, 0, -1.57); box(.3, .3, .05, x - .52, y + 1.05, f, 0xe0ae62, 0, 0, .785); bird(x + .02, y + 1.42, f); } else puss(x, y - .02, f - dir * .6, k % 4 ? -1 : 1); }
+      else { box(.07, 2.1, .07, x - w * .2, H + 3.6, zc, INK, 0, 0, -.08); for (let i = 0; i < 4; i++) box(1.1 - i * .2, .045, .045, x - w * .2 + .1, H + 3.8 + i * .22, zc, INK); bird(x + w * .08, H + 2.92, zc + dir * 1.9, -1); } };
     // src/shops.js can draw the shop fronts and the card shop with the same helpers
     const shops = window.HEShops && window.HEShops.create({ T, sc, L, city, SHOP, HOME, rnd, put, box, glass, glow, LIT, DARK, tone, board, words, picture, snowOn, win, rail, awning, lampOn, planter, cornice, chimney, solid, own, keep, cat, shopM });
 
     // a neighbour: a shop at street level and flats above, built the way each city builds
     const house = (x, w, fl, side, c, name, k) => {
       const dir = side < 0 ? 1 : -1, setback = [.12, .58, .24, .88, .35][k % 5],
-        front = (side < 0 ? HOME : SHOP) - dir * setback, H = 3.5 + fl * 2.7, zc = front - dir * 3, mat = L.mat[k % L.mat.length], trim = L.trim[k % L.trim.length], aw = [
-          [0x993c36, 0x22665d, 0x325575, 0xb06432, 0x604050],
-          [0x225568, 0xa04337, 0x38544b, 0x795043, 0x45668c],
-          [0x008e95, 0xdb6355, 0x286d96, 0xee9650, 0x249b84],
-          [0x236e70, 0x994639, 0x825333, 0x316376, 0xb56034]][city][k % 5], deep = tone(aw, -.42), Z = d => front + dir * d, up = 3.5, style = k % 3;
+        front = (side < 0 ? HOME : SHOP) - dir * setback, FH = Array.from({ length: fl }, (_, i) => [2.95, 2.62, 2.35, 2.2][i] + (k * 7 % 5 - 2) * .06), up = 3.5, FY = j => FH.slice(0, j).reduce((a, b) => a + b, up), H = FY(fl), zc = front - dir * 3, mat = L.mat[k % L.mat.length], trim = L.trim[k % L.trim.length], aw = L.aw[k % 5], deep = tone(aw, -.42), Z = d => front + dir * d, style = k % 3;
       put('box:' + mat, w, H, 6, x, H / 2, zc, c);
       const gx = x - w * .15, gw = w * .52, dx = x + w * .32;
-      if (shops && shops.front) shops.front({ name, x, w, dir, side, front, Z, aw, deep, trim, k, style });
+      let crown = null; if (shops && shops.front) crown = shops.front({ name, x, w, dir, side, front, Z, aw, deep, trim, k, style });
       else {
       // shop front: posts, a board with the name, a low wall, glass with the goods behind it, and the door
       box(w - .1, .62, .22, x, 3.06, Z(.08), aw); box(w, .1, .42, x, 3.42, Z(.14), tone(aw, .25)); box(w, .06, .32, x, 2.72, Z(.12), deep); snowOn(w, .42, x, 3.5, Z(.14)); for (const X of [x - w / 2 + .19, gx + gw / 2 + .16, x + w / 2 - .19]) { box(.26, 2.74, .2, X, 1.37, Z(.08), aw); box(.32, .3, .26, X, .15, Z(.09), deep); box(.16, 1.7, .03, X, 1.5, Z(.19), tone(aw, .14)); }
@@ -89,14 +105,14 @@
         box(1.55,.1,.53,dx,.13,Z(.28),trim);
       }
       if (city === 1) {
-        for (let j=0;j<=fl;j++) box(w,.18,.22,x,up+j*2.7,Z(.08),0x633e32);
+        for (let j=0;j<=fl;j++) box(w,.18,.22,x,FY(j),Z(.08),0x633e32);
         for (const u of [-1,1]) for (let j=0;j<fl;j++)
-          box(.14,2.85,.16,x+u*(w/2-.58),up+1.35+j*2.7,Z(.09),0x744739,0,0,u*.32);
+          box(.14,FH[j]*1.05,.16,x+u*(w/2-.58),FY(j)+FH[j]/2,Z(.09),0x744739,0,0,u*.32);
       } else if (city === 2) {
         for (let j=0;j<3;j++) box(w+.12,.075,.32,x,H-.2-j*.14,Z(.12),j===1?aw:trim);
         if (style===2) for (const u of [-1,0,1]) box(.21,1.55-Math.abs(u)*.46,.24,x+u*.29,H+.88,Z(.17),trim);
       } else if (city === 3) {
-        for (let j=0;j<2;j++) box(w,.095,.2,x,3.56+j*.19,Z(.12),j?0x287778:trim);
+        for (let j=0;j<2;j++) box(w,.095,.2,x,3.56+j*.19,Z(.12),j?L.accent:trim);
         for(let j=0;j<13;j++) box(.17,.17,.08,x+(j-6)*w/14,3.67,Z(.23),j%2?0xe4a251:0xffe6af,0,0,.785);
       } else if (style!==1) balcony(x,3.63,w-.86,front,dir,trim,0x304448);
       if ((city===0 || city===2) && Math.abs(x)<18) {
@@ -107,22 +123,23 @@
         }
       }
       // flats
-      const n = Math.max(2, Math.round((w - 1) / (city === 2 ? 2.3 : 2))), shut = [0x2f6d62, 0x34597c, 0x7a3a34, 0x5c7a4a][k % 4], X = i => x + (i + .5) * (w - .9) / n - (w - .9) / 2;
-      for (let f = 0; f < fl; f++) { const y = up + 1.45 + f * 2.7; if (f) box(w + .06, .12, .12, x, up + f * 2.7, Z(.02), trim);
-        if (city === 2 && style !== 2) { for (let i = 0; i < n; i++) win(X(i), y - .18, .95, 1.9, front, dir, { trim, shut: style ? shut : 0 }); if (style) for (let i = 0; i < n; i++) balcony(X(i), up + .06 + f * 2.7, 1.75, front, dir, trim, 0xf6f4ec); else balcony(x, up + .06 + f * 2.7, w - .6, front, dir, trim, shut); }
-        else if (city === 3) { for (let i = 0; i < n; i++) if (style === 1 && i === (n >> 1)) { const q = X(i); box(1.5, 1.95, .7, q, y, Z(.35), 0x7a4a2c); glass(1.24, 1.5, .04, q, y, Z(.71), LIT); for (let a = 0; a < 7; a++) { box(.04, 1.5, .05, q - .6 + a * .2, y, Z(.73), 0x5f3820); box(1.24, .04, .05, q, y - .7 + a * .23, Z(.73), 0x5f3820); } box(1.7, .12, .86, q, y + 1.02, Z(.38), 0x5f3820); box(1.7, .12, .86, q, y - 1.02, Z(.38), 0x5f3820); } else win(X(i), y - .1, .86, 1.15, front, dir, { trim, arch: 1, bloom: !f && i === 0 }); }
+      const n = Math.max(2, Math.round((w - 1) / (city === 2 ? 2.3 : 2))), shut = [L.accent, L.tile[0], L.aw[1], L.aw[3]][k % 4], X = i => x + (i + .5) * (w - .9) / n - (w - .9) / 2;
+      for (let f = 0; f < fl; f++) { const b0 = FY(f), hh = FH[f], z0 = [1, .88, 1.13, .94][(k + f) % 4], y = b0 + hh * .53, win = (X, Y, W, G, ...r) => k % 8 === 4 && f === 1 - (fl < 2) && X < x - w / 5 ? (put('box:brick', W + .16, G + .1, .1, X, Y, Z(.02), tone(c, -.3)), box(W + .5, .16, .3, X, Y - G / 2 - .1, Z(.1), tone(trim, -.2))) : crown && X + W / 2 > crown.x0 && X - W / 2 < crown.x1 && Y - G / 2 < crown.top ? 0 : winAt(X, Y, W * z0, G * hh / 2.75, ...r); if (f) box(w + .06, .12, .12, x, b0, Z(.02), trim);
+        if (city === 2 && style !== 2) { for (let i = 0; i < n; i++) win(X(i), y - .18, .95, 1.9, front, dir, { trim, shut: style ? shut : 0 }); if (style) for (let i = 0; i < n; i++) balcony(X(i), b0 + .06, 1.75, front, dir, trim, 0xf6f4ec); else balcony(x, b0 + .06, w - .6, front, dir, trim, shut); }
+        else if (city === 3) { for (let i = 0; i < n; i++) if (style === 1 && i === (n >> 1) && f === fl - 1) { const q = X(i); box(1.5, 1.95, .7, q, y, Z(.35), 0x7a4a2c); glass(1.24, 1.5, .04, q, y, Z(.71), LIT); for (let a = 0; a < 7; a++) { box(.04, 1.5, .05, q - .6 + a * .2, y, Z(.73), 0x5f3820); box(1.24, .04, .05, q, y - .7 + a * .23, Z(.73), 0x5f3820); } box(1.7, .12, .86, q, y + 1.02, Z(.38), 0x5f3820); box(1.7, .12, .86, q, y - 1.02, Z(.38), 0x5f3820); } else win(X(i), y - .1, .86, 1.15, front, dir, { trim, arch: 1, bloom: !f && i === 0 }); }
         else for (let i = 0; i < n; i++) { if (city === 1 && style === 1 && i === 0 && f === 0) { balcony(X(i), up + .06, 1.9, front, dir, 0x8a5a36, 0x7a4a2c); win(X(i), y - .18, .95, 1.9, front, dir, { trim }); } else win(X(i), y, .92, 1.45, front, dir, { trim, key: city === 0 && mat === 'brick', shut: style === 0 ? shut : 0, bloom: (i + f + k) % 3 === 0 }); } }
       if (city > 1 && w > 7.2) ac(x + w / 2 - 1.1, up + .7, front, dir);
       // roofs
       const tile = L.tile[k % L.tile.length];
       if (city === 0) {
-        if (style === 0) { cornice(x, w, H, front, dir, trim); put('mans:roof', w, 2.1, 6, x, H + 1.15, zc, tile); box(w * .95 + .1, .14, 4.6, x, H + 2.24, zc, tone(tile, -.3)); for (let i = 0; i < n; i++) { const q = X(i); box(1.12, 1.35, 1, q, H + .95, Z(-.42), trim); glass(.72, .95, .05, q, H + .95, Z(.1), rnd() > .5 ? LIT : DARK); box(.04, .95, .07, q, H + .95, Z(.11), trim); put('gab', 1.4, .45, 1.2, q, H + 1.84, Z(-.4), tone(tile, -.2)); } chimney(x + w * .3, H + 1.8, zc, 1.5); }
+        if (style === 0) { cornice(x, w, H, front, dir, trim); put('mans:roof', w + .5, 2.7, 6.5, x, H + 1.45, zc, tile); box(w * .95 + .5, .18, 4.9, x, H + 2.84, zc, tone(tile, -.3)); for (let i = 0; i < n; i++) { const q = X(i); box(1.12, 1.35, 1, q, H + .95, Z(-.42), trim); glass(.72, .95, .05, q, H + .95, Z(.1), rnd() > .5 ? LIT : DARK); box(.04, .95, .07, q, H + .95, Z(.11), trim); put('gab', 1.4, .45, 1.2, q, H + 1.84, Z(-.4), tone(tile, -.2)); } chimney(x + w * .3, H + 2.2, zc, 1.9); }
         else if (style === 1) { cornice(x, w, H, front, dir, trim, 1.2); box(w, .6, .3, x, H + .35, Z(-.15), c); box(w + .1, .1, .42, x, H + .68, Z(-.15), trim); box(w * .34, .7, .34, x, H + .9, Z(-.15), c); put('gab', w * .4, .5, .42, x, H + 1.5, Z(-.15), trim); chimney(x - w * .3, H, zc, 1.9); }
-        else { gableRoof(x, w, H, w * .36, zc, dir, mat, c, tile, trim); win(x, H + w * .13, .8, 1, front, dir, { trim, arch: 1 }); chimney(x + w * .28, H + .3, zc, 2.4); } }
-      else if (city === 1) { if (style === 2) { cornice(x, w, H, front, dir, trim); snowOn(w, 6, x, H + .1, zc); chimney(x + w * .3, H, zc, 1.8); } else { gableRoof(x, w, H, w * .46, zc, dir, mat, c, tile, trim); win(x, H + w * .15, .9, 1.1, front, dir, { trim, shut: style ? 0 : shut, on: 1 }); chimney(x + w * .27, H + .7, zc, 2.8); } }
-      else if (city === 2) { if (style === 1) { put('mans:roof', w + .7, 1.3, 7, x, H + .7, zc, tile); box(w + .74, .12, 7.04, x, H + .02, zc, trim); } else { box(w + .3, .2, .7, x, H - .02, Z(.12), trim); box(w, .34, .24, x, H + .22, Z(-.1), c); for (let i = 0, m = Math.round(w / .5); i < m; i++) put('cyl', .16, .5, .16, x - w / 2 + (i + .5) * w / m, H + .62, Z(-.1), trim); box(w + .1, .12, .34, x, H + .9, Z(-.1), trim); if (style === 2) put('cyl', 2.4, .3, 2.4, x, H + .9, Z(-.12), c, Math.PI / 2); box(1.7, 1.2, 1.4, x + w * .2, H + .6, zc, tone(c, .2)); } }
+        else { gableRoof(x, w, H, w * .5, zc, dir, mat, c, tile, trim); winAt(x, H + w * .17, .8, 1, front, dir, { trim, arch: 1 }); chimney(x + w * .28, H + .3, zc, 2.4); } }
+      else if (city === 1) { if (style === 2) { cornice(x, w, H, front, dir, trim); snowOn(w, 6, x, H + .1, zc); chimney(x + w * .3, H, zc, 1.8); } else { gableRoof(x, w, H, w * .62, zc, dir, mat, c, tile, trim); winAt(x, H + w * .2, .9, 1.1, front, dir, { trim, shut: style ? 0 : shut, on: 1 }); chimney(x + w * .27, H + 1, zc, 3.4); } }
+      else if (city === 2) { if (style === 1) { put('mans:roof', w + 1.1, 1.9, 7.4, x, H + 1, zc, tile); box(w + .74, .12, 7.04, x, H + .02, zc, trim); } else { box(w + .3, .2, .7, x, H - .02, Z(.12), trim); box(w, .34, .24, x, H + .22, Z(-.1), c); for (let i = 0, m = Math.round(w / .5); i < m; i++) put('cyl', .16, .5, .16, x - w / 2 + (i + .5) * w / m, H + .62, Z(-.1), trim); box(w + .1, .12, .34, x, H + .9, Z(-.1), trim); if (style === 2) put('cyl', 2.4, .3, 2.4, x, H + .9, Z(-.12), c, Math.PI / 2); box(1.7, 1.2, 1.4, x + w * .2, H + .6, zc, tone(c, .2)); } }
       else { box(w + .1, .7, .4, x, H + .28, Z(-.16), c); box(w + .16, .1, .5, x, H + .66, Z(-.16), tone(c, .25)); for (let i = 0, m = Math.round(w / .9); i < m; i++) put('cyl', .17, .75, .17, x - w / 2 + (i + .5) * w / m, H - .35, Z(.22), 0x6b4327, Math.PI / 2);
-        if (style === 0) { put('cyl', 3.2, .7, 3.2, x, H + .5, zc, tone(c, .2)); put('dome', 3.2, 3.2, 3.2, x, H + .85, zc, L.tile[1]); put('cyl', .06, .7, .06, x, H + 2.7, zc, 0xe8c04a); put('ball', .2, .2, .2, x, H + 2.75, zc, 0xe8c04a); } else if (style === 1) { for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(.7 - i * .2, .24, .4, x + s * (w / 2 - .35 + i * .1), H + .8 + i * .24, Z(-.16), c); box(2, 1.5, 2, x + w * .2, H + .75, zc, tone(c, .15)); } else { put('cyl', 1.3, 1.5, 1.3, x - w * .25, H + 1.5, zc, 0x8a5a3c); put('cone', 1.6, .6, 1.6, x - w * .25, H + 2.55, zc, 0x6b4327); for (const [a, b] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) box(.1, .8, .1, x - w * .25 + a, H + .4, zc + b, 0x5a3a24); } } };
+        if (style === 0) { put('cyl', 3.2, .7, 3.2, x, H + .5, zc, tone(c, .2)); put('dome', 3.2, 3.2, 3.2, x, H + .85, zc, L.tile[1]); put('cyl', .06, .7, .06, x, H + 2.7, zc, 0xe8c04a); put('ball', .2, .2, .2, x, H + 2.75, zc, 0xe8c04a); } else if (style === 1) { for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(.7 - i * .2, .24, .4, x + s * (w / 2 - .35 + i * .1), H + .8 + i * .24, Z(-.16), c); box(2, 1.5, 2, x + w * .2, H + .75, zc, tone(c, .15)); } else { put('cyl', 1.3, 1.5, 1.3, x - w * .25, H + 1.5, zc, 0x8a5a3c); put('cone', 1.6, .6, 1.6, x - w * .25, H + 2.55, zc, 0x6b4327); for (const [a, b] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) box(.1, .8, .1, x - w * .25 + a, H + .4, zc + b, 0x5a3a24); } }
+      attic(x, w, H, zc, dir, k, city === 0 ? style === 1 : city === 1 ? style === 2 : city === 2 ? style !== 1 : true, city === 0 && style === 2 ? w * .5 : city === 1 && style !== 2 ? w * .62 : 0, trim); };
 
     // your own building
     const wide = [9, 11, 15, 13][stage];
@@ -133,12 +150,19 @@
       for (const s of [-1, 1]) { win(s * 3.05, 1.85, 1.05, 1.25, 0, 1, { trim: t, shut: 0x3f6f78, bloom: 1, on: s > 0 }); lampOn(s * 1.86, 2.2, .02, 1); planter(s * 1.95, .5); } box(1, .34, .05, 0, 2.86, .13, 0x23282b); board(.9, .26, words('No. 12', '#23282b', '#ffd98a'), 0, 2.86, .16, 0); chimney(-3, 3.5, -4, 1.9);
       const a = Math.atan2(1.9, wide / 2), up = L.snow ? .36 : .24; for (let i = 0; i < 6; i++) { const u = 1.1 + (i % 3) * 1.12, z = -1.3 - (i / 3 | 0) * 1.8; box(1.02, .06, 1.6, u, 5 - u * Math.tan(a) + up, z, 0x1d3350, 0, 0, -a); box(.03, .08, 1.6, u, 5 - u * Math.tan(a) + up, z, 0x6f8ba6, 0, 0, -a); }
     } else if (stage === 1) {
-      const c = [0xa14e38, 0x8a5a4a, 0xdf8f74, 0xb5613f][city], t = 0xd8cdb8, h = 13.4; put('box:brick', wide, h, 6, 0, h / 2, -3, c); put('box:brick', wide + .1, .7, 6.1, 0, .35, -3, tone(c, -.35)); cornice(0, wide, h + .3, 0, 1, t, 1.5); for (const X of [-5.3, -2.6, 0, 2.6, 5.3]) { put('box:brick', .42, h - 4, .22, X, (h + 4) / 2 - .2, .08, tone(c, -.12)); box(.52, .22, .32, X, h - .55, .1, t); } box(wide + .2, .34, .3, 0, 3.92, .08, t);
-      for (let f = 0; f < 3; f++) for (let i = 0; i < 4; i++) { const x = -3.95 + i * 2.63, y = 5.5 + f * 3; box(1.86, 2.2, .1, x, y, 0, 0x23282b); for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) glass(.55, .48, .05, x - .59 + a * .59, y - .8 + b * .53, .04, (i * 5 + f * 3) % 7 > 1 ? LIT : DARK); box(2.1, .16, .34, x, y - 1.2, .1, t); snowOn(2.1, .34, x, y - 1.08, .1); for (let q = -4; q <= 4; q++) box(.2, .36, .12, x + q * .235, y + 1.28, .05, q ? tone(c, q % 2 ? -.2 : -.08) : t, 0, 0, -q * .05);
-        if ((i + f) % 3 === 1) { box(1.7, .22, .26, x, y - 1.02, .26, 0x6f452c); for (let q = 0; q < 7; q++) put('ball', .27, .3, .27, x - .72 + q * .24, y - .84, .28, L.snow ? 0xf6fbff : L.leaf[q % 3]); } }
+      const c = [0xa9503a, 0xb03038, step(0xf4b93b, .3), step(0xf2d9b1, .1)][city], t = city === 3 ? L.accent : L.trim[0], h = 13.4, M = ['box:brick', 'box:wood', 'box:plast', 'box:plast'][city]; put(M, wide, h, 6, 0, h / 2, -3, c); put('box:brick', wide + .1, .7, 6.1, 0, .35, -3, tone(c, -.35)); box(wide + .2, .34, .3, 0, 3.92, .08, t);
+      if (city === 0) { cornice(0, wide, h + .3, 0, 1, t, 1.5); for (const X of [-5.3, -2.6, 0, 2.6, 5.3]) { put(M, .42, h - 4, .22, X, (h + 4) / 2 - .2, .08, tone(c, -.12)); box(.52, .22, .32, X, h - .55, .1, t); } }
+      else if (city === 1) { gableRoof(0, wide, h, 6.2, -3, 1, M.slice(4), c, L.tile[0], t); for (const X of [-5.35, 5.35]) box(.3, h - 4, .2, X, (h + 4) / 2, .06, t); for (const y of [7.05, 10.05, 13.2]) box(wide + .2, .26, .24, 0, y, .08, t); for (const s of [-1, 1]) box(.24, 5.6, .16, s * 1.55, h + 2.3, .12, t, 0, 0, s * .55); win(0, h + 2, 1.3, 1.7, 0, 1, { trim: t, on: 1 }); }
+      else if (city === 2) { box(wide + .2, .8, .4, 0, h + .3, -.12, c); for (const [w, q] of [[7.6, 1.1], [5, 1.8], [2.4, 2.5]]) box(w, .8, .36, 0, h + q, -.12, c); for (const [w, q] of [[wide + .4, .72], [7.9, 1.53], [5.3, 2.23], [2.7, 2.93]]) box(w, .16, .56, 0, h + q, -.1, t); put('cyl:pane', 1.1, .1, 1.1, 0, h + 1.5, .1, LIT, Math.PI / 2); put('cyl', 1.4, .2, 1.4, 0, h + 1.5, .02, t, Math.PI / 2); }
+      else { box(wide + .1, .5, .5, 0, h + .2, -.1, c); for (let i = 0; i < 8; i++) { box(.85, .8 + i % 2 * .25, .46, -5 + i * 1.43, h + .8, -.1, c); box(1, .14, .6, -5 + i * 1.43, h + 1.27 + i % 2 * .25, -.1, t); } for (let i = 0; i < 9; i++) put('cyl', .2, 1.1, .2, -5 + i * 1.25, h - .7, .3, WOOD, Math.PI / 2); put('box:plast', 2, 4.6, 2, -3.6, h + 2.3, -3, c); for (let i = -1; i < 2; i++) box(.36, 1.9, 2.1, -3.6 + i * .6, h + 3.2, -3, INK); box(2.4, .3, 2.4, -3.6, h + 4.6, -3, t); }
+      for (let f = 0; f < 3; f++) for (let i = 0; i < 4; i++) { const x = -3.95 + i * 2.63, y = 5.5 + f * 3, on = (i * 5 + f * 3) % 7 > 1, H = city > 1 ? 1.8 : 2.2; if (city === 3 && f === 1 && i === 2) { box(2.3, 2.5, .9, x, y, .45, WOOD); glass(2, 2, .04, x, y, .91, LIT); for (let a = 0; a < 7; a++) { box(.07, 2, .06, x - .9 + a * .3, y, .94, 0x4a2d1c); box(2, .07, .06, x, y - .9 + a * .3, .94, 0x4a2d1c); } box(2.6, .2, 1.1, x, y + 1.3, .5, 0x4a2d1c); box(2.6, .2, 1.1, x, y - 1.3, .5, 0x4a2d1c); continue; }
+        box(2, H + .14, .1, x, y, -.02, 0x1d2226); glass(1.72, H - .1, .05, x, y, .05, on ? LIT : DARK); for (const s of [-1, 1]) box(.17, H + .2, .26, x + s * .94, y, .09, 0x2a3035); for (const s of [-.29, .29]) box(.1, H, .1, x + s, y, .09, 0x2a3035); for (const s of [-.35, .35]) box(1.8, .1, .1, x, y + s, .09, 0x2a3035);
+        if (city > 1) { put('arc', 2.5, .2, 2.5, x, y + H / 2, -.02, t, Math.PI / 2); put('arc', 2.06, .24, 2.06, x, y + H / 2, .02, 0x2a3035, Math.PI / 2); put('arc:pane', 1.74, .06, 1.74, x, y + H / 2, .12, on ? LIT : DARK, Math.PI / 2); box(1.9, .13, .14, x, y + H / 2, .12, 0x2a3035); for (const a of [-1, 0, 1]) box(.08, .84, .08, x - Math.sin(a * .8) * .42, y + H / 2 + Math.cos(a * .8) * .42, .13, 0x2a3035, 0, 0, a * .8); } else { box(1.95, .17, .28, x, y + H / 2 + .02, .09, 0x2a3035); if (!city) for (let q = -3; q <= 3; q++) box(.28, .42, .16, x + q * .31, y + 1.33, .05, q ? tone(c, q % 2 ? -.2 : -.08) : t, 0, 0, -q * .06); else for (const s of [-1, 1]) box(.42, H, .1, x + s * 1.2, y, .06, t); }
+        box(2.25, .2, .5, x, y - H / 2 - .1, .16, t); snowOn(2.25, .5, x, y - H / 2 + .03, .16);
+        if ((i + f) % 3 === 1) { box(1.7, .28, .34, x, y - H / 2 + .1, .32, 0x6f452c); for (let q = 0; q < 6; q++) put('ball', .34, .34, .32, x - .7 + q * .28, y - H / 2 + .32, .34, L.snow ? 0xf6fbff : L.leaf[q % 3]); } }
       box(3.9, 3.5, .16, 0, 1.75, .02, t); box(3.5, 3.24, .12, 0, 1.62, .06, 0x23282b); for (const s of [-1, 1]) { box(1.62, 2.66, .1, s * .84, 1.36, .11, 0x7a5236); for (const y of [.62, 1.62]) box(1.24, .74, .04, s * .84, y, .165, 0x65422b); glass(1.24, .42, .04, s * .84, 2.36, .165, LIT); box(.05, .6, .1, s * .16, 1.3, .2, 0xe8d9a8); } board(3.3, .46, words('HASH EMPIRE', '#1b1f22', '#ffd24a'), 0, 3, .19, 0, true); box(4.4, .12, 1.3, 0, 3.6, .62, 0x23282b); glow(4.2, .03, .05, 0, 3.52, 1.22, 0xffd98a); snowOn(4.4, 1.3, 0, 3.7, .62);
       for (const s of [-1, 1]) { win(s * 3.75, 1.95, 1.7, 1.7, 0, 1, { trim: 0x23282b, on: 1 }); lampOn(s * 2.35, 2.5, .1, 1); planter(s * 2.5, .55); }
-      { const X = 4.35; for (let f = 0; f < 3; f++) { const y = 4.35 + f * 3; box(2, .07, 1, X, y, .62, 0x2b3136); rail(X, y, 1.1, 2, 1, 0x2b3136); if (f < 2) { for (let i = 0; i < 10; i++) box(.5, .04, .18, X - .6 + i * .13, y + .3 + i * .28, .62, 0x3a4146); for (const s of [-.27, .27]) box(.05, 3.3, .05, X - .02, y + 1.55, .62 + s, 0x2b3136, 0, 0, -.43); } } }
+      if (city === 1 || city === 2) balcony(0, 7.12, city === 1 ? wide - .4 : 5.2, 0, 1, city === 1 ? WOOD : t, city === 1 ? 0x5a3d2b : L.accent); if (!city) { const X = 4.35; for (let f = 0; f < 3; f++) { const y = 4.35 + f * 3; box(2, .07, 1, X, y, .62, 0x2b3136); rail(X, y, 1.1, 2, 1, 0x2b3136); if (f < 2) { for (let i = 0; i < 10; i++) box(.5, .04, .18, X - .6 + i * .13, y + .3 + i * .28, .62, 0x3a4146); for (const s of [-.27, .27]) box(.05, 3.3, .05, X - .02, y + 1.55, .62 + s, 0x2b3136, 0, 0, -.43); } } }
       box(.16, 3.6, .9, -5.2, 7, .6, 0x1b1f22); for (const s of [-1, 1]) [...'HASH'].forEach((l, i) => board(.72, .8, words(l, '#1b1f22', '#ffd24a'), -5.2 + s * .09, 8.3 - i * .86, .6, s * Math.PI / 2, true)); glow(.05, 3.6, .04, -5.2, 7, 1.07, 0xffd24a);
     } else if (stage === 2) {
       const c = [0x5c6a76, 0x7f97a8, 0x7fb4b6, 0xb98a64][city], h = 8.6, d = 0x2b343d; put('box:metal', wide, h, 6, 0, h / 2, -3, c); put('box:plast', wide + .1, 1.1, 6.1, 0, .55, -3, 0x8b9196); box(wide + .3, .5, 6.3, 0, h + .1, -2.9, d); snowOn(wide + .3, 6.3, 0, h + .4, -2.9); glow(wide - .4, .1, .06, 0, 6, .1, 0x7df9ff); for (const X of [-7.4, -2.95, 2.95, 7.4]) box(.24, h, .22, X, h / 2, .06, d);
@@ -157,13 +181,24 @@
     }
     box(1.8, .03, .9, 0, .045, .85, 0x54483c); box(1.6, .032, .7, 0, .046, .85, 0x7a6a58);
 
-    // neighbours on both sides
-    let k = 0; for (const s of [-1, 1]) { let x = s * wide / 2; for (const [w, f] of [[7, 2], [8.5, 1], [7.5, 3], [9, 2]]) { house(x + s * w / 2, w - .04, f, -1, L.wall[(k * 2 + 1) % 6], NAMES[city][k % 5], k); x += s * (w + (w===8 || w===8.5 ? 4.5 : 0)); k++; } }
-    for (const s of [-1, 1]) { let x = s * 4.4; for (const [w, f] of [[6.6, 2], [8, 3], [7, 1], [9, 2]]) { house(x + s * w / 2, w - .04, Math.max(1,f + (s>0 && w===6.6 ? 1 : city===2 ? -1 : 0)), 1, L.wall[(k + 2) % 6], NAMES[city][(k + 2) % 5], k + 1); x += s * (w + (w===8 || w===8.5 ? 4.5 : 0)); k++; } }
+    if (stage < 2) { if (!stage || city !== 1) attic(0, wide, [3.1, 13.4][stage], -3, 1, stage ? 2 + (city === 3) : 1, stage === 1, stage ? 0 : 1.9, 0xd8cdb8); }
+    // the rig blows its heat out here, and somebody found out
+    { const X = wide / 2 - [.42, .75, 1.1, 1][stage]; box(.78, .6, .1, X, .62, .05, INK); glow(.62, .44, .04, X, .62, .1, 0xff9a4a); for (let i = 0; i < 4; i++) box(.7, .07, .12, X, .46 + i * .12, .13, 0x7d868c, .5); if (L.snow) for (const [w, d, c, y] of [[2.3, 1.7, 0x8c8f92, .034], [1.8, 1.25, 0x6f7376, .037]]) put('cyl', w, .012, d, X, y, .62, c);
+      const Y = .05, Z = .72, c = [0xd8843a, 0xf2efe6, 0x8d8f96, 0x2b2a30][city]; put('ball', .62, .3, .44, X, Y + .14, Z, c); put('ball', .26, .23, .24, X + .27, Y + .15, Z + .13, c); for (const q of [-.06, .07]) put('cone', .09, .12, .07, X + .27 + q, Y + .28, Z + .12, c); put('cyl', .08, .5, .08, X - .05, Y + .06, Z + .24, c, 0, .35, 1.57);
+      if (!L.snow) { put('cyl', .34, .3, .34, X - .85, .2, .34, 0xb5653a); for (let i = 0; i < 3; i++) { put('cyl', .03, .8, .03, X - .95 + i * .1, .7, .34, L.leaf[2], 0, 0, .08 - i * .08); put('ball', .26, .2, .24, X - .97 + i * .12, .62 + i * .22, .38, L.leaf[1]); put('ball', .13, .13, .13, X - .9 + i * .08, .56 + i * .2, .5, 0xd8402e); } } }
 
+    // neighbours on both sides
+    let k = 0; for (const s of [-1, 1]) { let x = s * wide / 2; for (const [w, f] of [[7, 2], [8.5, 1], [7.5, 3], [9, 2]]) { house(x + s * w / 2, w - .04, f, -1, L.wall[(k * 2 + 1) % 6], NAMES[city][SPOT(k)], k); x += s * (w + (w===8 || w===8.5 ? 4.5 : 0)); k++; } }
+    for (const s of [-1, 1]) { let x = s * 4.4; for (const [w, f] of [[6.6, 2], [8, 3], [7, 1], [9, 2]]) { house(x + s * w / 2, w - .04, Math.max(1,f + (s>0 && w===6.6 ? 1 : city===2 ? -1 : 0)), 1, L.wall[(k + 2) % 6], NAMES[city][SPOT(k)], k + 1); x += s * (w + (w===8 || w===8.5 ? 4.5 : 0)); k++; } }
+
+    const LM = [
+      (x, z, y, s) => { put('cone', s * 3, 2.4, s * 3, x, y + 1.2, z, L.trim[0], Math.PI); put('cyl:brick', s * 3, 7, s * 3, x, y + 5.9, z, L.wall[1]); for (const q of [2.5, 5.7, 9.3]) put('cyl', s * 3.25, .28, s * 3.25, x, y + q, z, L.trim[0]); for (let i = 0; i < 8; i++) for (const q of [4.1, 7.5]) { const a = i * .785 + .2; put('box:pane', s * .7, 1.6, .1, x + Math.sin(a) * s * 1.5, y + q, z + Math.cos(a) * s * 1.5, (i * 3 + q | 0) % 3 ? LIT : DARK, 0, a); } put('cone:roof', s * 3.9, 5.4, s * 3.9, x, y + 12, z, L.tile[0], 0, 0, .04); put('ball', .34, .34, .34, x - .1, y + 14.8, z, 0xe0ae62); },
+      (x, z, y, s) => { for (let i = 0; i < 3; i++) { const w = s * [4.4, 3.2, 2.1][i], q = y + i * 3.1; put('box:wood', w, 3, w, x, q + 1.5, z, L.tile[i % 2]); for (const a of [0, 1]) put('gab', w + 1.5, 1.35, w + 1.5, x, q + 3.3, z, 0xf4f9fd, 0, a * Math.PI / 2); glass(w * .3, 1, w + .06, x, q + 1.5, z, LIT); } for (const a of [-1, 1]) for (const b of [-1, 1]) put('cyl', .2, 1.7, .2, x + a * .6 * s, y + 10.4, z + b * .6 * s, L.accent); glow(.6, .7, .6, x, y + 10.3, z, 0xffd28a); put('cone:roof', 2.4 * s, 4.2, 2.4 * s, x, y + 13.2, z, L.accent, 0, 0, -.05); put('cone', 1.3 * s, 2, 1.3 * s, x, y + 14.4, z, 0xf4f9fd, 0, 0, -.05); },
+      (x, z, y, s) => { for (let i = 0; i < 7; i++) put('cyl', s * (3.1 - i * .2), 2, s * (3.1 - i * .2), x, y + 1 + i * 1.95, z, i % 2 ? L.tile[0] : L.trim[0]); put('cyl', s * 2.9, .3, s * 2.9, x, y + 14, z, L.trim[1]); for (let i = 0; i < 10; i++) box(.09, .8, .09, x + Math.sin(i * .628) * s * 1.35, y + 14.5, z + Math.cos(i * .628) * s * 1.35, L.accent); put('cyl:bulb', s * 1.4, 1.6, s * 1.4, x, y + 15, z, 0xfff0b8); put('cone', s * 2.7, 1.4, s * 2.7, x, y + 16.5, z, L.tile[0], 0, 0, .05); },
+      (x, z, y, s) => { put('box:plast', s * 6, 5, s * 5, x, y + 2.5, z, L.wall[0]); put('cyl:plast', s * 3.6, 2.2, s * 3.6, x - s * .8, y + 6, z, L.wall[4]); put('dome', s * 4, 5.4, s * 4, x - s * .8, y + 7, z, L.accent); put('ball', .3, .9, .3, x - s * .8, y + 10, z, 0xe0ae62); const X = x + s * 2, w = s * 1.9; put('box:plast', w, 11, w, X, y + 5.5, z, L.wall[1]); for (let i = -1; i <= 1; i++) for (const a of [0, 1]) box(a ? w + .1 : w * .17, 2.4, a ? w * .17 : w + .1, X + (a ? 0 : i * w * .28), y + 9.2, z + (a ? i * w * .28 : 0), INK); for (const q of [7.7, 10.7]) box(w + .4, .3, w + .4, X, y + q, z, L.trim[0]); for (const a of [-1, 1]) put('cyl', .12, w + 1.4, .12, X + a * w * .3, y + 11.3, z, WOOD, Math.PI / 2); }][city];
     // Cross streets, return facades and a railway arcade beyond the traffic.
     sc.fog = new T.Fog(0xcddde5,15,80);
-    const accent=[0x286459,0x963e36,0x148693,0x257476][city];
+    const accent=L.accent;
     for (const s of [-1,1]) {
       const end=s*41;
       for (const side of [-1,1]) {
@@ -175,11 +210,12 @@
           glass(.09,1.7,1.17,end-s*3.15,y,a,(i+j)%3?DARK:LIT);
         }
         for(let j=0;j<4;j++) {
-          const h=11+((j*7+city*3+side*s+2)%13), X=s*(6+j*10);
-          box(8,h,6,X,h/2,6+side*20,L.wall[(j+city)%6]);
-          box(8.4,.4,6.4,X,h,6+side*20,L.trim[0]);
-          for(let a=-1;a<=1;a++) for(let b=2;b<h-1;b+=3)
-            glass(1.24,1.7,.12,X+a*2.25,b,6+side*17,(a+j+b)%3?DARK:LIT);
+          const h=10+((j*7+city*3+side*s+2)%7), X=s*(6+j*10), z=6+side*20, c=L.wall[(j+city)%6], m=L.mat[j%L.mat.length];
+          if(j===1 && s*side>0) { const q=city===3?8.5:j?7:5; LM(X,z,q,1.25); put('box:'+m,8,q,6,X,q/2,z,c); continue; }
+          put('box:'+m,8,h,6,X,h/2,z,c);
+          if(city<2) { put('gab:'+m,8,4.6,6,X,h+2.3,z,c); const a=Math.atan2(4.6,4); for(const u of [-1,1]) { put('box:roof',6.5,.24,6.8,X+u*2.05,h+2.2,z,L.tile[j%3],0,0,-u*a); if(L.snow) box(6.4,.16,6.7,X+u*2.1,h+2.42,z,0xf4f9fd,0,0,-u*a); } chimney(X+2,h+1,z,3.4); }
+          else { box(8.4,.6,6.4,X,h,z,L.trim[0]); if(city===2) put('mans:roof',9,2.2,7,X,h+1.4,z,L.tile[j%3]); else { put('box:plast',3.4,2.2,3.4,X+1.4,h+1.3,z,step(c,.12)); put(j%2?'dome':'cyl',2.4,2.4,2.4,X-2,h+(j%2?.2:1.2),z,j%2?L.accent:L.wall[0]); } }
+          for(let a=-1;a<=1;a++) for(let b=0;b<4;b++) if((a*3+b+j*2)%5) glass(b%2?1.1:1.3,b%2?1.3:1.8,.16,X+a*2.3,2.6+b*2.5,z-side*3,(a+j+b)%3?DARK:LIT);
         }
       }
       // Stepped masonry spandrels outline the tunnel mouth.
@@ -199,14 +235,7 @@
         box(.15,2.68,.09,end-s*3.2,8,a,accent);
       }
       for(let j=0;j<4;j++) glow(.15,.09,1.7,end+s*(j-1.5)*1.45,4.91,6.7,0xffd59a);
-      const z=6.7+s*4;
-      box(4,6,4,end,14.5,z,L.wall[1]);
-      box(4.5,.36,4.5,end,17.5,z,L.trim[0]);
-      if(city===3) put('dome',4.4,5,4.4,end,17.7,z,accent);
-      else if(city!==2) put('cone',5.8,6,5.8,end,20.6,z,L.snow?0xf1f9ff:0x385858);
-      else for(let j=0;j<3;j++) box(4-j,1,4-j,end,18+j,z,j%2?accent:L.trim[0]);
-      put('cyl:bulb',2.35,.1,2.35,end-s*2,15,z,0xffdc98,0,0,Math.PI/2);
-      for(const a of [-.72,1.1]) box(.12,.96,.1,end-s*2.09,15+.42*Math.cos(a),z+.42*Math.sin(a),0x273444,a);
+      LM(end,6.7+s*5,10.5,1);
     }
 
     // card shop: a hatch in the wall with a counter, shelves behind it and the owner on top
@@ -238,27 +267,26 @@
     }
     }
     // trees, lamps and small things on the pavement
-    const tree = (x, z) => { solid.push([x, z, .25, .25]); const g = L.leaf; if (L.tree === 'round') { put('cyl', .22, 1.9, .22, x, .95, z, 0x6b4a33); for (const [a, b, q, r, c] of [[0, 2.7, 0, 1.7, 0], [.5, 2.4, .3, 1.2, 1], [-.5, 2.5, -.2, 1.25, 2], [.1, 3.3, .1, 1.15, 1]]) put('ball', r, r * .92, r, x + a, b, z + q, g[c]); }
-      else if (L.tree === 'pine') { put('cyl', .24, .8, .24, x, .4, z, 0x5a3d2b); for (let i = 0; i < 4; i++) { put('cone', 1.9 - i * .4, 1.2, 1.9 - i * .4, x, 1.2 + i * .72, z, g[i % 3]); put('cone', 1.43 - i * .31, .84, 1.43 - i * .31, x, 1.47 + i * .72, z, 0xf4fafd); } }
+    const tree = (x, z) => { solid.push([x, z, .25, .25]); const g = L.leaf; if (L.tree === 'round') { const s = x > 0 ? 1 : -1; for (let i = 0; i < 4; i++) put('cyl', .34 - i * .05, .66, .32 - i * .05, x + s * [0, .05, .16, .2][i], .3 + i * .56, z, 0x6b4a33, 0, 0, -s * [.02, .16, .2, -.1][i]); for (const [a, b, q, w, h, d, c, r] of [[.1, 2.35, 0, 2.5, .8, 2.1, 2, .1], [-.55, 2.8, .2, 1.9, .85, 1.7, 0, -.22], [.75, 2.95, -.15, 1.8, .8, 1.6, 0, .25], [.05, 3.4, .05, 2, .8, 1.7, 1, .05], [.35, 3.85, 0, 1.15, .6, 1.1, 1, -.15]]) put('ball', w, h, d, x + s * (a + .2), b, z + q, g[c], 0, a * 3, s * r); }
+      else if (L.tree === 'pine') { const s = x > 0 ? 1 : -1; put('cyl', .26, .8, .26, x, .4, z, 0x5a3d2b); for (let i = 0; i < 4; i++) { const w = [2.05, 1.6, 1.25, .8][i], X = x + s * [0, .06, .02, .14][i], Y = [1.1, 1.85, 2.55, 3.2][i], r = s * [.05, -.07, .1, -.16][i]; put('cone', w, 1.15, w * .94, X, Y, z, g[i % 3], 0, i, r); put('cone', w * .8, .8, w * .74, X - s * .04, Y + .24, z, 0xf4fafd, 0, i * 2, r * 1.3); for (let q = 0; q < 4; q++) put('ball', .34, .2, .3, X + Math.sin(q * 1.57 + i) * w * .4, Y - .5, z + Math.cos(q * 1.57 + i) * w * .4, 0xf4fafd); } }
       else if (L.tree === 'palm') { for (let i = 0; i < 7; i++) put('cyl', .2 - i * .008, .6, .2 - i * .008, x + i * i * .012, .3 + i * .55, z, i % 2 ? 0x8a6a48 : 0x7a5b3c, 0, 0, -.03 * i); const X = x + .5, Y = 4.05; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, lift=.23*Math.sin(i*4+x);
           for(let j=0;j<4;j++) {
             const r=.23+j*.44, y=Y+[.14,.26,.18,-.1][j]+lift*r;
             put('box',.57,.055,[.26,.48,.4,.16][j],X+Math.cos(a)*r,y,z+Math.sin(a)*r,g[i%3],0,-a,[.54,.03,-.35,-.8][j]+lift);
           } } for (const a of [0, 2, 4]) put('ball', .22, .22, .22, X + Math.cos(a) * .16, Y - .1, z + Math.sin(a) * .16, 0x6b4327); }
-      else { put('cyl', .46, 2.1, .46, x, 1.05, z, g[0]); put('ball', .46, .46, .46, x, 2.1, z, g[0]); for (const [s, y] of [[1, 1.15], [-1, .85]]) { put('cyl', .26, .5, .26, x + s * .4, y, z, g[1], 0, 0, Math.PI / 2); put('cyl', .26, .7, .26, x + s * .62, y + .32, z, g[1]); put('ball', .27, .27, .27, x + s * .62, y, z, g[1]); put('ball', .26, .26, .26, x + s * .62, y + .67, z, g[1]); } put('ball', .16, .16, .16, x, 2.36, z, 0xe2556a); }
+      else { for (let i = 0; i < 8; i++) { const a = i * .785; put('cyl', .09, 2.15, .09, x + Math.cos(a) * .22, 1.08, z + Math.sin(a) * .22, g[1]); } put('cyl', .46, 2.1, .46, x, 1.05, z, g[0]); put('ball', .46, .46, .46, x, 2.1, z, g[0]); for (const [s, y] of [[1, 1.15], [-1, .85]]) { put('cyl', .26, .5, .26, x + s * .4, y, z, g[1], 0, 0, Math.PI / 2); put('cyl', .26, .7, .26, x + s * .62, y + .32, z, g[1]); put('ball', .27, .27, .27, x + s * .62, y, z, g[1]); put('ball', .26, .26, .26, x + s * .62, y + .67, z, g[1]); } put('ball', .16, .16, .16, x, 2.36, z, 0xe2556a); }
       box(1.2,.05,1.2,x,.035,z,L.snow?0xffffff:0x5c4a38);
       for (const s of [-1,1]) {
         box(1.28,.12,.09,x,.08,z+s*.59,L.trim[0]);
         box(.09,.12,1.1,x+s*.59,.08,z,L.trim[0]);
-        if(city===0) put('cyl',.13,1.25,.13,x+s*.27,1.76,z,0x684532,0,0,-s*.5);
       }
       for(let j=0;j<9;j++) {
         const a=j*2.4+x, f=Math.sin(a), b=Math.cos(a);
-        if (city===0) put('ball',1.24,1.12,1.17,x+.87*f,3.14+.46*Math.sin(3*a),z+.79*b,g[j%3]);
-        if (city===1) put('ball',.54,.34,.56,x+.4*f,.14,z+.4*b,0xf6fbff);
+                if (city===1) put('ball',.54,.34,.56,x+.4*f,.14,z+.4*b,0xf6fbff);
         if (city>1) put('ball',.14,.58,.19,x+.4*f,.24,z+.4*b,g[j%3],b*.69,0,-f*.69);
       } };
-    for (const x of [-8.6, 8.6]) tree(x, 2.4); for (const x of [-6.6, 6.6, -13]) tree(x, 11.1); for (const x of [-24, -18, 19, 26]) { tree(x, 2.4); tree(x + 2, 11.1); }
+    // trees stand between two shops, so that every sign can be read
+    for (const x of [-26.5, -21.6, -12.4, 12.4, 19.4, 25]) tree(x, 2.4); for (const x of [-25, -20.4, -13, 10.9, 19.6, 29]) tree(x, 11.1);
     const lamps = [[-5.4, 2.75, 1], [5.4, 2.75, 1], [-9.6, 10.7, -1], [9.6, 10.7, -1], [-20, 2.75, 1], [20, 2.75, 1]]; for (const [x, z, s] of lamps) { put('cyl', .12, 3.9, .12, x, 1.95, z, 0x2b3136); put('cyl', .26, .3, .26, x, .15, z, 0x2b3136); box(.07, .07, .8, x, 3.86, z + s * .34, 0x2b3136); box(.24, .1, .44, x, 3.86, z + s * .72, 0x2b3136); glow(.18, .04, .36, x, 3.8, z + s * .72, 0xffe2a8); solid.push([x, z, .1, .1]); }
     for(const [x,z,s] of lamps) {
       const a=z+s*.72;
@@ -287,9 +315,12 @@
     }
     const bench = (x, z, s) => { for (let i = 0; i < 3; i++) box(1.7, .05, .13, x, .46, z - .16 + i * .16, [0x9a6438,0x803e2b,0x299994,0xc27149][city]); for (let i = 0; i < 2; i++) box(1.7, .13, .05, x, .66 + i * .18, z - s * .26, [0x9a6438,0x803e2b,0x299994,0xc27149][city], s * .14); for (const k of [-.7, .7]) box(.06, .46, .42, x + k, .23, z, 0x2b3136); solid.push([x, z, .9, .3]); };
     bench(7.2, .75, 1); bench(-10.4, 11.9, -1);
-    put('cyl', .26, .62, .26, -7.2, .31, 2.8, 0xd23c2c); put('ball', .28, .24, .28, -7.2, .64, 2.8, 0xd23c2c); put('cyl', .38, .1, .38, -7.2, .05, 2.8, 0xa82c20); put('cyl', .14, .4, .14, -7.2, .42, 2.8, 0xe8d9a8, 0, 0, Math.PI / 2); solid.push([-7.2, 2.8, .2, .2]);
-    box(.5, .7, .44, 3.8, .85, 2.6, 0x2f5f96); put('cyl', .44, .5, .44, 3.8, 1.2, 2.6, 0x2f5f96, 0, 0, Math.PI / 2); box(.3, .04, .02, 3.8, 1.08, 2.37, 0xf4efe2); box(.08, .5, .08, 3.8, .25, 2.6, 0x2b3136); solid.push([3.8, 2.6, .28, .26]);
-    put('cyl', .46, .86, .46, -4.2, .43, 11.9, 0x3f5b4a); put('cyl', .5, .06, .5, -4.2, .88, 11.9, 0x2b3136); solid.push([-4.2, 11.9, .26, .26]);
+    if (city === 0) { put('cyl', .3, .62, .3, -7.2, .31, 2.8, 0xb8402e, 0, 0, .05); put('ball', .32, .26, .32, -7.22, .66, 2.8, 0xb8402e); put('cyl', .42, .1, .42, -7.2, .05, 2.8, 0x8c3024); put('cyl', .16, .46, .16, -7.2, .42, 2.8, 0xe0ae62, 0, 0, Math.PI / 2); put('cyl:brick', .62, 1.25, .62, 3.8, .63, 2.6, 0xb8402e); put('dome', .78, .4, .78, 3.8, 1.25, 2.6, 0x8c3024); box(.34, .06, .04, 3.8, 1.02, 2.28, INK); box(.36, .26, .03, 3.8, .74, 2.28, 0xf4efe2, 0, 0, .06); }
+    else if (city === 1) { for (const s of [-.2, .2]) box(1.3, .05, .06, -7.2, .1, 2.8 + s, L.accent, 0, 0, 0); for (const u of [-.4, 0, .4]) box(.07, .2, .46, -7.2 + u, .2, 2.8, WOOD); for (const u of [-.13, 0, .13]) box(1.2, .05, .11, -7.2, .32, 2.8 + u, 0xb98656); put('ball', .5, .24, .4, -7.1, .4, 2.8, 0xf6fbff); box(.1, 1.1, .1, 3.8, .55, 2.6, 0x5a3d2b, 0, 0, .07); put('box:wood', .56, .44, .5, 3.74, 1.2, 2.6, L.accent, 0, 0, .07); put('gab:roof', .78, .3, .66, 3.72, 1.56, 2.6, L.tile[0], 0, 0, .07); put('gab', .84, .22, .7, 3.71, 1.68, 2.6, 0xf6fbff, 0, 0, .07); box(.3, .05, .03, 3.74, 1.24, 2.34, INK, 0, 0, .07); }
+    else if (city === 2) { box(1, .62, .56, -7.2, .36, 2.8, 0x78cfc8); box(1.06, .12, .62, -7.2, .72, 2.8, 0xfffdf7, 0, 0, .04); for (let i = 0; i < 3; i++) put('ball', .2, .2, .2, -7.45 + i * .24, .84, 2.8, [0xe26d47, 0xf4b93b, 0xfffdf7][i]); put('cyl', .34, .5, .34, 3.8, .28, 2.6, L.tile[0]); put('ball', .56, .62, .56, 3.8, .74, 2.6, L.tile[0]); put('cyl', .58, .14, .58, 3.8, .74, 2.6, 0xfffdf7); put('cyl', .05, .5, .05, 3.82, 1.2, 2.6, INK, 0, 0, -.12); put('gab', .3, .3, .04, 3.98, 1.34, 2.6, L.accent, 0, 0, -1.6); }
+    else { for (const [x, z, s, c] of [[-7.2, 2.8, 1, L.wall[1]], [-6.72, 2.86, .66, L.wall[0]], [3.8, 2.6, 1.1, L.accent]]) { put('ball', .56 * s, .74 * s, .56 * s, x, .37 * s, z, c); put('cyl', .22 * s, .26 * s, .22 * s, x, .78 * s, z, c); put('cyl', .34 * s, .07, .34 * s, x, .92 * s, z, tone(c, .2)); put('cyl', .58 * s, .05, .58 * s, x, .46 * s, z, L.trim[0]); } }
+    solid.push([-7.2, 2.8, city === 1 || city === 2 ? .55 : .25, .25], [3.8, 2.6, .28, .28]);
+    put('cyl', .52, .86, .52, -4.2, .43, 11.9, L.aw[1], 0, 0, .03); put('cyl', .6, .08, .6, -4.2, .9, 11.9, INK, 0, 0, -.1); solid.push([-4.2, 11.9, .26, .26]);
     // Parked bicycle against the shop wall.
     {
       const x=5.53,z=12.46, iron=0x283440;
@@ -330,9 +361,13 @@
       sc.add(pads);
     }
 
+    let pool; { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#ffffff'); q.addColorStop(.45, '#5a5a5a'); q.addColorStop(1, '#000000'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); pool = keep(new T.MeshBasicMaterial({ map: keep(new T.CanvasTexture(c)), color: L.dusk, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+      const A = lamps.map(([x, z, s]) => [x, z + s * .72, 5.4, 4.6]).concat([-30, -23, -14.5, -9, 9, 14.5, 23, 30].flatMap(x => [[x, 1.3, 6.5, 2.8], [x, 11.7, 6.5, 2.8]]), [[0, 11.6, 9, 4]]), m = new T.InstancedMesh(keep(new T.PlaneGeometry().rotateX(-Math.PI / 2)), pool, A.length); A.forEach(([x, z, w, d], i) => m.setMatrixAt(i, new T.Matrix4().makeScale(w, 1, d).setPosition(x, .052, z))); m.frustumCulled = false; m.renderOrder = 1; keep(m); sc.add(m); }
+
     // build the instanced meshes
-    const wallM = keep(new Std({ color: 0xffffff })), glowM = keep(new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })), cc = new T.Color();
-    for (const n in Q) { const [g, s] = n.split(':'), lit = s === 'pane' || s === 'bulb', m = new T.InstancedMesh(SH[g], s === 'bulb' ? glowM : s ? F.mat(s) : wallM, Q[n].length); Q[n].forEach(([M, c], i) => { m.setMatrixAt(i, M); m.setColorAt(i, cc.set(c)); }); m.frustumCulled = false; if (!lit) m.castShadow = m.receiveShadow = true; own.push({ dispose: () => m.dispose() }); sc.add(m); }
+    const cc = new T.Color();
+    for (const n in Q) { const [g0, s] = n.split(':'), L0 = Q[n], lit = s === 'pane' || s === 'bulb', g = keep(new T.BufferGeometry()); g.index = SH[g0].index; for (const a in SH[g0].attributes) g.setAttribute(a, SH[g0].attributes[a]);
+      const m = new T.InstancedMesh(g, s === 'bulb' ? F.bulb : F.mat(s || 'plain'), L0.length); L0.forEach(([M, c], i) => { m.setMatrixAt(i, M); m.setColorAt(i, cc.set(c)); }); m.frustumCulled = false; if (!lit) { m.castShadow = m.receiveShadow = true; } own.push({ dispose: () => m.dispose() }); sc.add(m); }
 
     // the van pulls out of the lane to the kerb, and back into it when it leaves
     const vn = cars.van(), van = vn.g; van.position.set(60, 0, LANE); van.visible = false; sc.add(van); let tr = null, trT = 5, trN = 0, vv = 0;
@@ -355,7 +390,7 @@
 
     // people on the pavements. Lanes are [x, z] points around the trees, benches and barriers
     const LANES = [
-      [[-41, 1.5], [-17.2, 1.5], [-16, 2.9], [-14.6, 2.9], [-13.4, 1.6], [-12.4, 1.95], [-10, 1.95], [-9, 1.4], [6, 1.45], [6.4, 1.6], [8.2, 1.5], [13.4, 1.5], [14.6, 2.9], [16, 2.9], [17.2, 1.5], [41, 1.5]],
+      [[-41, 1.5], [-17.2, 1.5], [-16, 2.9], [-14.6, 2.9], [-13.4, 1.6], [-12.4, 1.6], [-11.6, 1.95], [-10, 1.95], [-9, 1.4], [6, 1.45], [6.4, 1.6], [8.2, 1.5], [13.4, 1.5], [14.6, 2.9], [16, 2.9], [17.2, 1.5], [41, 1.5]],
       [[-41, 12.1], [-17.4, 12.1], [-16.2, 10.35], [-14.4, 10.35], [-12.2, 10.9], [-9.4, 11.25], [-8, 12.15], [-5.4, 12.15], [-4.4, 11.2], [-2.2, 10.75], [2.4, 10.75], [4.2, 11.4], [5.6, 11.95], [7.6, 12.05], [9.4, 11.8], [13, 11.6], [14.4, 10.35], [16.2, 10.35], [17.4, 12.1], [41, 12.1]]];
     const laneZ = (n, x) => { const l = LANES[n]; for (let i = 1; i < l.length; i++) if (x <= l[i][0]) { const [a, b] = [l[i - 1], l[i]], u = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return l[l.length - 1][1]; };
     // still: [x, z, turn], otherwise lane, start, direction and speed
@@ -376,11 +411,13 @@
       solid: (x, z, r = .3) => Math.abs(x) > ENDX - r || z < HOME + r + .1 || z > SHOP - r - .1 || (van.visible && Math.abs(x - van.position.x) < 2.4 + r && Math.abs(z - van.position.z) < 1 + r) || (tr && Math.abs(x - tr.g.position.x) < tr.len / 2 + r && Math.abs(z - LANE) < .9 + r) || solid.some(b => Math.abs(x - b[0]) < b[2] + r && Math.abs(z - b[1]) < b[3] + r) || cast.some(c => c.g.visible && Math.hypot(x - c.g.position.x, z - c.g.position.z) < .26 + r && Math.hypot(at0.x - c.g.position.x, at0.z - c.g.position.z) >= .26 + r), cast,
       greet(w) { const c = cast.find(q => q.w === w); if (c) c.hi = 2.6; },
       // eta: seconds until the van is at the door, 0 when nothing is on its way
-      update(time, dt, { day, eta, at, busy }) {
+      update(time, dt, { day, eta, at, busy, hour = 13 }) {
         if (at) { at0.x = at.x; at0.z = at.z; } stroll(time, dt, day, at0, busy);
         const dk = 1 - day, low = 1 - Math.abs(day * 2 - 1);
         sc.fog.color.setHex(0x263353).lerp(cW.setHex([0xd1dce7,0xd4e6f5,0xb8e2ef,0xf2ceb0][city]),day).lerp(cW.setHex(0xfaa078),low*.45);
-         hemi.intensity = .9 + day * .87; hemi.color.copy(cN).lerp(cD, day); hemi.groundColor.setHex(0x3a3f55).lerp(cW.setHex(0xb09a80), day); sun.intensity = .55 + day * 2.1; sun.color.copy(cN).lerp(cW.set(0xffe0b0).lerp(cD, 1 - low), day); noon.forEach(m => m.opacity = day); const lit = Math.max(0, Math.min(1, (day - .4) * 2.4)); F.day(lit); cars.light(day); shopM.forEach(m => m.color.setScalar(1 - lit * .24)); P1.forEach((l, i) => l.intensity = dk * (i > 1 ? 16 : 22) + (i > 1 ? 4 : 0));
+        // the sun runs along the street: mornings light the shops across, afternoons your side. Shade is never grey
+        const h = Math.max(6.5, Math.min(18.5, hour)), u = (h - 12.5) / 6, side = Math.tanh((h - 12.6) * 2.2); sun.position.set(-(4 * Math.sign(u || 1) * Math.min(1, Math.abs(u) * 8) + 14 * u), 17 - 9 * u * u, 6 + 9 * side); if (day < .25) sun.position.set(-12, 18, 15);
+        hemi.intensity = .5 + day * 1.25; hemi.color.copy(cN).lerp(cW.setHex(0xe9ecff), day); hemi.groundColor.setHex(0x3a3f55).lerp(cW.setHex(L.shade), day); sun.intensity = .42 + day * 2.8; sun.color.copy(cN).lerp(cW.setHex(L.dusk).lerp(cD, 1 - low), day); noon.forEach(m => m.opacity = day); pool.opacity = dk * .55; pool.visible = dk > .05; const lit = Math.max(0, Math.min(1, (day - .4) * 2.4)); F.day(lit); cars.light(day); shopM.forEach(m => m.color.setScalar(1 - lit * .24)); P1.forEach((l, i) => l.intensity = dk * (i > 1 ? 16 : 22) + (i > 1 ? 4 : 0));
         if (eta > 0 && eta < 7) { const u = eta / 7; van.visible = true; van.position.x = 5.2 + 48 * u * u; van.position.y = Math.abs(Math.sin(time * 22)) * .012 * Math.min(1, u * 5); place(inZ); had = 1; park = 4; vv = 0; for (const w of vn.wheels) w.rotation.z += dt * u * 36; }
         else if (had) { park -= dt; if (park < 0) { const stop = ahead(van.position.x - 1, 3.4, 8.3, at) || (van.position.x > 5 && tr && tr.g.position.x > -4 && tr.g.position.x < 34); vv = stop ? Math.max(0, vv - dt * 14) : Math.min(11, vv + dt * 3.2); van.position.x -= vv * dt; van.position.y = 0; place(outZ); for (const w of vn.wheels) w.rotation.z += vv * dt * 2.7; } if (van.position.x < -54) { had = 0; van.visible = false; } }
         if (tr) { const p = tr.g.position, stop = ahead(p.x - 1, 5, 8.8, at) || (van.visible && van.position.z > 5.2 && van.position.x < p.x && van.position.x > p.x - 8.5); tr.v = stop ? Math.max(0, tr.v - dt * 13) : Math.min(8.5, tr.v + dt * 4); p.x -= tr.v * dt; for (const w of tr.wheels) w.rotation.z += tr.v * dt * 3; if (p.x < -54) { tr.g.visible = false; tr = null; trT = 7 + Math.random() * 9; } }
