@@ -21,6 +21,10 @@ The first page makes a character: face, hair, clothes, gear and a nickname. The 
 
 Touch screens get a joystick and drag-to-look, and play in landscape only.
 
+The character is made before the first game and can be changed any time in the Wardrobe on the in-game computer: sliders for the body and the face, 16 haircuts, 14 outfits, patterns, hats, shoes and any colour.
+
+Medals count the work of the whole career, in every city: 20 kinds in bronze, silver and gold, and six secret ones. They unlock four prizes in the wardrobe, and visitors see how many a player has.
+
 RigMart opens step by step: better cards, mystery boxes, rack upgrades and automation unlock with the goals and with each new place.
 
 Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players. Any rig on the board can be visited and walked through.
@@ -87,6 +91,7 @@ node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the loft
 node tests/gate.js       # character page, accounts, contracts, card lab, owner of a visited room
+node tests/medals.js     # medals, the wardrobe and its prizes
 node tests/street.js     # going outside, traffic, card packs, trades, the binder
 node tests/corner.js     # display case, customers, trading cards between two players
 node tests/homely.js     # decor shop, regular customers, people on the street
@@ -113,6 +118,7 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/shops.js` | Shop fronts shaped by what they sell, and Card Corner per city |
 | `src/people.js` | The player's character and the eight customers, also on the street |
 | `src/gate.js` | The page before the game: character, account, log in |
+| `src/medals.js` | Medal pictures, the card that slides in, the Medals page |
 | `src/lab.js` | The Card lab page |
 | `src/decor.js` | Decor and keepsakes, and where they stand in each room |
 | `src/corner.js` | The display case, the order bench, customers |
