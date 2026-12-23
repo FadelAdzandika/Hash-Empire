@@ -10,7 +10,7 @@
     const brown = buffer(3.7, (d, n) => { let v = 0; for (let i = 0; i < n; i++) { v = (v + (R() * 2 - 1) * .06) * .985; d[i] = v * 2.2; } for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[n - 4000 + i] * (1 - k); } });
     // room reverb, one impulse per place
     const conv = ctx.createConvolver(), send = ctx.createGain(); send.connect(conv).connect(wet);
-    const room = i => { const len = [.28, .8, 2.1][i], damp = [.55, .35, .22][i]; const b = ctx.createBuffer(2, len * sr | 0, sr); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let k = 0; k < d.length; k++) { const t = k / d.length; lp += ((R() * 2 - 1) - lp) * (1 - damp * t); d[k] = lp * Math.pow(1 - t, 3.2); } } conv.buffer = b; wet.gain.value = [.14, .24, .34][i]; };
+    const room = i => { const len = [.28, .8, 2.1, 1.1][i], damp = [.55, .35, .22, .4][i]; const b = ctx.createBuffer(2, len * sr | 0, sr); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let k = 0; k < d.length; k++) { const t = k / d.length; lp += ((R() * 2 - 1) - lp) * (1 - damp * t); d[k] = lp * Math.pow(1 - t, 3.2); } } conv.buffer = b; wet.gain.value = [.14, .24, .34, .22][i]; };
     const out = (pan, rev = 1) => { const p = ctx.createStereoPanner(); p.pan.value = pan || 0; p.connect(fx); if (rev) p.connect(fxs); return p; };
     const env = (g, t, a, d, v) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
     const fx = ctx.createGain(), fxs = ctx.createGain(); fx.gain.value = fxs.gain.value = 3.4; fx.connect(dry); fxs.connect(send);
@@ -37,9 +37,9 @@
         const load = Math.log2(1 + near) * .03 + cards * .0006;
         ease(fanG.gain, Math.min(.6, load * 3.2) * Math.min(1.5, .1 + speed) * (muffled ? .5 : 1) * (speed < .02 ? 0 : 1)); ease(fanPan.pan, Math.max(-.7, Math.min(.7, pan)), .1);
         ease(wash.frequency, (420 + 620 * speed) * (muffled ? .5 : 1), .15); ease(bladeA.frequency, 90 + 165 * speed, .15); ease(bladeB.frequency, 178 + 334 * speed, .15);
-        ease(mains.gain, speed > .3 ? Math.min(.02, .003 + near * .0005) * (speed > 1.3 ? 1.7 : 1) : 0, .1); ease(tone.gain, [.02, .035, .07][place], .3);
+        ease(mains.gain, speed > .3 ? Math.min(.02, .003 + near * .0005) * (speed > 1.3 ? 1.7 : 1) : 0, .1); ease(tone.gain, [.02, .035, .07, .035][place], .3);
       },
-      step(place, side) { const f = [150, 105, 95][place] * r(.9, 1.12); air({ f, q: 1, d: .07, v: .85, type: 'lowpass', pan: side * .12 }); air({ f: [900, 2300, 2600][place] * r(.8, 1.2), q: .7, d: .035, v: .1, pan: side * .12, t: .012 }); if (!place && R() < .08) glide(r(240, 330), r(300, 380), .12, .014, .05, 'triangle'); },
+      step(place, side) { const f = [150, 105, 95, 125][place] * r(.9, 1.12); air({ f, q: 1, d: .07, v: .85, type: 'lowpass', pan: side * .12 }); air({ f: [900, 2300, 2600, 1300][place] * r(.8, 1.2), q: .7, d: .035, v: .1, pan: side * .12, t: .012 }); if (!place && R() < .08) glide(r(240, 330), r(300, 380), .12, .014, .05, 'triangle'); },
       ui() { air({ f: 2600, q: 1.4, d: .014, v: .38 }); hit(1450, [[1, 1, .012]], .08); air({ f: 1900, q: 1.4, d: .01, v: .18, t: .055 }); },
       buy() { me.ui(); for (let i = 0; i < 2; i++) hit(r(2500, 3000) * (1 + i * .3), COIN, .035, .07 + i * .06); },
       no() { hit(135, WOOD, .3); hit(118, WOOD, .22, .11); },

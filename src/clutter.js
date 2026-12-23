@@ -15,7 +15,7 @@
       [[14, 18, '#f1dc6b', ['sell when', 'it doubles'], -.05], [182, 34, '#efb4a4', ['do NOT', 'overclock', 'while asleep'], .04], [348, 14, '#f1dc6b', ['rent', 'friday'], .07]].forEach(([x, y, col, t, a]) => { g.save(); g.translate(x + 70, y + 74); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 5; g.fillStyle = col; g.fillRect(-70, -70, 142, 142); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(-70, -70, 142, 24); g.fillStyle = '#25304a'; g.font = '25px "Segoe Print","Bradley Hand","Comic Sans MS",cursive'; g.textAlign = 'center'; t.forEach((s, i) => g.fillText(s, (i % 2) * 5 - 2, 14 + (i - (t.length - 1) / 2) * 34)); g.restore(); });
       noteT = new T.CanvasTexture(c); noteT.colorSpace = T.SRGBColorSpace; return noteT; };
     // spots for flattened delivery boxes: against a wall, facing the room
-    const LEAN = [{ x: .8, z: 2.6, ry: Math.PI }, { x: -6, z: 1.72, ry: Math.PI / 2 }, { x: -3.4, z: 8, ry: Math.PI }], WALL = [.45, .5, .6];
+    const LEAN = [{ x: .8, z: 2.6, ry: Math.PI }, { x: -6, z: 1.72, ry: Math.PI / 2 }, { x: -3.4, z: 8, ry: Math.PI }, { x: -4.1, z: 9, ry: Math.PI }], WALL = [.45, .5, .6, .6];
     let old = null, hands = null, day = '';
     // tear-off calendar with the in-game date
     const calC = document.createElement('canvas'); calC.width = 192; calC.height = 256; const calT = new T.CanvasTexture(calC); calT.colorSpace = T.SRGBColorSpace; const calM = new T.MeshLambertMaterial({ map: calT }), CAL = [[-.12, 1.5], [-.36, 1.7]], NAME = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };

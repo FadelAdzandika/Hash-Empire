@@ -1,6 +1,6 @@
 # Hash Empire
 
-A first-person tycoon game about building a mining rig empire. Start with one card in a garage workshop, order parts from the computer on your desk, move to a brick loft, and grow into a 24-rack data hall. The coins and the market are made up.
+A first-person tycoon game about building a mining rig empire. Start with one card in a garage workshop, order parts from the computer on your desk, move to a brick loft, grow into a 24-rack data hall, and end up on the top floor of a tower with 40 racks and the whole town below the glass. The coins and the market are made up.
 
 ## Play
 
@@ -91,6 +91,7 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | --- | --- |
 | `src/sim.js` | Economy and rules, no graphics |
 | `src/game.js` | Rendering, controls, HUD, in-game computer |
+| `src/heights.js` | The town far below the tower windows |
 | `src/world.js` | Rooms, lighting, textures |
 | `src/cities.js` | Views and colours of the cities |
 | `src/models.js` | Racks, cards, cat, props |

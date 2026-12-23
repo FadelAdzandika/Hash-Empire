@@ -655,6 +655,9 @@
       },
 
       // Night / dusk city skyline outside windows
+      // floor display over the elevator
+      floorNo() { const c = makeCanvas(256, 98), g = c.getContext('2d'); g.fillStyle = '#0d1012'; g.fillRect(0, 0, 256, 98); g.fillStyle = '#ffb347'; g.font = '700 70px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('42', 148, 53); g.beginPath(); g.moveTo(70, 26); g.lineTo(90, 62); g.lineTo(50, 62); g.fill(); return wrapTex(c); },
+
       skyline(kind, city) {
         return get('skyline_' + kind + (city || 0), () => {
           const c = makeCanvas(512, 256); window.HECity.paint(c.getContext('2d'), city || 0, makeRng(610 + (city || 0)), kind === 'dayA' || kind === 'dayB');
@@ -1084,7 +1087,7 @@
             root.add(sp);
 
             // Back-wall LED wash for wall-backed racks
-            if (L.id === 'kamar' || (L.id === 'garasi' ? r.ry : Math.abs(r.x) > 8)) {
+            if (L.id === 'kamar' || (L.id === 'garasi' ? r.ry : L.id === 'gudang' && Math.abs(r.x) > 8)) {
               const wsp = new THREE.Mesh(wallGeo.clone(), wallSpillMat);
               wsp.position.set(r.x - fx * 0.34, 1.12, r.z - fz * 0.34);
               wsp.rotation.set(0, r.ry, 0);
@@ -2188,6 +2191,78 @@
         };
       }
 
+      // ================================================================
+      // ROOM 3: THE TOWER (26 x 18 x 5.2 m, glass on three sides, the town far below)
+      // ================================================================
+      function buildMenara(root, L) {
+        const b = geomTools.createBatcher(), W = L.x, D = L.z, H = L.h, P = Math.PI, std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+        const mats = { matte: std({ roughness: 0.8 }), wood: std({ roughness: 0.6 }), metal: std({ roughness: 0.4, metalness: 0.6 }), gold: std({ roughness: 0.3, emissive: new THREE.Color(0xd8952a), emissiveIntensity: 0.35 }), line: std({ emissive: new THREE.Color(0x38bdf8), emissiveIntensity: 1.6 }), lamp: std({ emissive: new THREE.Color(0xffe2b4), emissiveIntensity: 1.6 }), alarm: std({ emissive: new THREE.Color(0xff3024), emissiveIntensity: 0.2 }) };
+        const far = track(window.HEHeights.create(THREE, { city, night: textures.skyline('dusk', city), noon: textures.skyline('dayA', city), rng: makeRng(900 + city) })); root.add(far.group);
+
+        // floor, ceiling and the only solid wall, where the elevator comes up
+        const floorMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0x8496a8, roughness: 0.4 }), wallMat = new THREE.MeshStandardMaterial({ map: textures.plaster(), color: 0xe2dbd0, roughness: 0.9 }), ceilMat = new THREE.MeshStandardMaterial({ color: 0xa8a39a, roughness: 0.9 });
+        { const f = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -P / 2, 0, 0, true), uv = f.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.6, uv.getY(i) * 2.2); }
+        addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, P / 2, 0, 0, false); panel(root, wallMat, W * 2, H, 0, H / 2, D, P, 2.6, 0, 0);
+
+        // glass on three sides: slim posts, a low sill, a deep head beam
+        const glassMat = new THREE.MeshBasicMaterial({ color: 0xbfe0f2, transparent: true, opacity: 0.045, depthWrite: false }), shineMat = new THREE.MeshBasicMaterial({ map: textures.shaft(), color: 0xffffff, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending });
+        const side = (len, n, place) => { for (let i = 0; i <= n; i++) { const [x, z, ry] = place(-len / 2 + i * len / n); b.box('metal', 0.07, H, 0.16, x, H / 2, z, 0x20262b, 0, ry, 0); } const [x, z, ry] = place(0); b.box('metal', len, 0.16, 0.26, x, 0.08, z, 0x262d33, 0, ry, 0); b.box('metal', len, 0.03, 0.34, x, 0.175, z, 0x3a434a, 0, ry, 0); b.box('metal', len, 0.42, 0.24, x, H - 0.21, z, 0x20262b, 0, ry, 0); b.box('metal', len, 0.035, 0.09, x, 3.3, z, 0x20262b, 0, ry, 0); b.box('lamp', len - 0.3, 0.02, 0.03, x * 0.985, H - 0.43, z * 0.985, 0xffffff, 0, ry, 0); addTexturedPlane(root, len, H, glassMat, x, H / 2, z, 0, ry, 0, false).renderOrder = 2; };
+        side(W * 2, 10, (u) => [u, -D + 0.08, 0]); side(D * 2, 7, (u) => [-W + 0.08, u, P / 2]); side(D * 2, 7, (u) => [W - 0.08, u, -P / 2]);
+        for (const [x, z, ry] of [[-7.8, -D + 0.2, 0], [5.2, -D + 0.2, 0], [-W + 0.2, 1.2, P / 2], [W - 0.2, -2.6, -P / 2]]) addTexturedPlane(root, 1.5, H, shineMat, x, H / 2, z, 0, ry, -0.12, false).renderOrder = 3;
+
+        // ceiling: oak slats and light bars over the aisles, rings over the front
+        for (const x of [-6.3, 0, 6.3]) { for (let k = -5; k <= 5; k++) b.box('wood', 0.07, 0.12, 8.8, x + k * 0.17, H - 0.07, -3.5, 0x8a5f3c); b.box('metal', 0.16, 0.05, 8.4, x, H - 0.34, -3.5, 0x20262b); b.box('lamp', 0.1, 0.02, 8.3, x, H - 0.372, -3.5, 0xffffff); for (const z of [-7, -3.5, 0]) b.cyl('metal', 0.008, 0.008, 0.3, 5, x, H - 0.2, z, 0x20262b); }
+        for (const [x, z, r, y] of [[0, 4.6, 1.25, 4.1], [0, 4.6, 0.8, 3.75], [-9.6, 5.4, 1.1, 3.9], [7, 5.4, 1.1, 3.9]]) { b.torus('metal', r, 0.035, 6, 44, x, y + 0.025, z, 0x20262b, P / 2); b.torus('lamp', r, 0.024, 6, 44, x, y - 0.008, z, 0xffffff, P / 2); for (let k = 0; k < 3; k++) { const a = k * P * 2 / 3; b.cyl('metal', 0.005, 0.005, H - y, 4, x + Math.cos(a) * r, (H + y) / 2, z + Math.sin(a) * r, 0x20262b); } }
+        for (const x of [-6.3, 6.3]) { b.cyl('matte', 0.21, 0.21, H, 20, x, H / 2, 2.9, 0xd9d2c6); b.cyl('gold', 0.225, 0.225, 0.05, 20, x, 0.03, 2.9, 0xc08a35); b.cyl('gold', 0.225, 0.225, 0.05, 20, x, H - 0.03, 2.9, 0xc08a35); }
+
+        // cable trays over the four islands, light lines beside the main aisle
+        for (const x of [-9.2, -3.41, 3.41, 9.2]) { for (const s of [-1, 1]) b.box('metal', 0.04, 0.09, 8.6, x + s * 0.3, 2.78, -3.4, 0x59646c); for (let z = -7.5; z < 1; z += 0.6) b.box('metal', 0.6, 0.02, 0.05, x, 2.75, z, 0x59646c); b.box('line', 0.05, 0.03, 8.3, x, 2.72, -3.4, 0xffffff);}
+        for (const x of [-1.95, 1.95]) b.box('line', 0.035, 0.008, 9.4, x, 0.006, -3.2, 0xffffff);
+
+        // the elevator, between walnut slats
+        { const dw = L.door.w, dh = L.door.h; for (let x = -3.05; x <= 3.06; x += 0.122) if (Math.abs(x) > dw / 2 + 0.14) b.box('wood', 0.062, H, 0.05, x, H / 2, D - 0.03, 0x5c3b27); b.box('wood', dw + 0.4, H - dh - 0.1, 0.05, 0, (H + dh + 0.1) / 2, D - 0.03, 0x4a2f20);
+          b.box('metal', dw + 0.3, 0.14, 0.14, 0, dh + 0.07, D - 0.08, 0x8b969d); for (const s of [-1, 1]) { b.box('metal', 0.14, dh, 0.14, s * (dw / 2 + 0.07), dh / 2, D - 0.08, 0x8b969d); b.box('metal', dw / 2 - 0.012, dh, 0.05, s * dw / 4, dh / 2, D - 0.04, 0xb9c2c7); b.box('metal', dw / 2 - 0.3, dh - 0.5, 0.012, s * dw / 4, dh / 2, D - 0.07, 0xcfd6da); }
+          b.box('matte', 0.62, 0.26, 0.05, 0, dh + 0.42, D - 0.06, 0x14181b); b.box('metal', 0.09, 0.2, 0.03, 1.62, 1.15, D - 0.06, 0xc6ced2); b.cyl('lamp', 0.022, 0.022, 0.02, 12, 1.62, 1.18, D - 0.08, 0xffffff, P / 2);
+          const fl = track(textures.floorNo()), m = addTexturedPlane(root, 0.52, 0.2, new THREE.MeshBasicMaterial({ map: fl, toneMapped: false }), 0, dh + 0.42, D - 0.088, 0, P, 0, false); m.name = 'floorno'; for (const s of [-1, 1]) b.bevel('alarm', 0.3, 0.08, 0.06, 0.012, s * 1.1, dh + 0.42, D - 0.07, 0xff3b30); }
+
+        // lounge on the left: a wall screen, a corner sofa, a low table
+        const sw = 4.1, sh = sw * 9 / 16, sx = -9.35, sy = 2.35; b.box('metal', sw + 0.12, sh + 0.12, 0.05, sx, sy, D - 0.03, 0x15191c); b.box('line', sw * 0.6, 0.02, 0.02, sx, sy - sh / 2 - 0.12, D - 0.05, 0xffffff);
+        const screen = addTexturedPlane(root, sw, sh, new THREE.MeshBasicMaterial({ map: textures.standbyScreen() }), sx, sy, D - 0.062, 0, P, 0, false); screen.name = 'he_wall_screen';
+        b.bevel('wood', 3.4, 0.34, 0.42, 0.02, sx, 0.4, D - 0.24, 0x6b452c); for (const s of [-1.5, 1.5]) b.box('metal', 0.05, 0.24, 0.36, sx + s, 0.12, D - 0.24, 0x20262b); for (let k = 0; k < 3; k++) b.box('wood', 1.06, 0.27, 0.012, sx - 1.12 + k * 1.12, 0.4, D - 0.455, 0x7d5335); plant(b, sx - 1.45, 0.57, D - 0.24, 0.15, 71); b.bevel('matte', 0.3, 0.05, 0.2, 0.01, sx + 1.2, 0.6, D - 0.26, 0x2d5b8f); b.bevel('matte', 0.27, 0.04, 0.19, 0.01, sx + 1.2, 0.645, D - 0.26, 0xc99a3c);
+        const rugM = new THREE.MeshStandardMaterial({ map: textures.rug(), roughness: 0.95 }); addTexturedPlane(root, 4.6, 3, rugM, -9.6, 0.012, 5.7, -P / 2, 0, 0, true).name = 'rug';
+        { const c = 0x3f5d66, c2 = 0x4c6e78, X = -9.6, Z = 4.35; b.bevel('matte', 3.2, 0.3, 0.92, 0.05, X, 0.27, Z, c); b.bevel('matte', 3.2, 0.5, 0.24, 0.06, X, 0.6, Z - 0.36, c); for (let k = 0; k < 3; k++) { b.bevel('matte', 0.92, 0.17, 0.66, 0.05, X - 0.96 + k * 0.96, 0.5, Z + 0.1, c2); b.bevel('matte', 0.86, 0.36, 0.16, 0.05, X - 0.96 + k * 0.96, 0.74, Z - 0.2, c2, -0.14); } for (const s of [-1, 1]) b.bevel('matte', 0.2, 0.46, 0.92, 0.05, X + s * 1.62, 0.42, Z, c);
+          b.bevel('matte', 0.92, 0.3, 1.5, 0.05, X - 1.9, 0.27, Z + 1.4, c); b.bevel('matte', 0.8, 0.17, 1.4, 0.05, X - 1.86, 0.5, Z + 1.4, c2); b.bevel('matte', 0.24, 0.5, 1.5, 0.05, X - 2.26, 0.6, Z + 1.4, c); b.bevel('matte', 0.4, 0.36, 0.14, 0.05, X + 1.22, 0.76, Z - 0.08, 0xd9a441, -0.2, -0.2, 0.1); b.bevel('matte', 0.4, 0.36, 0.14, 0.05, X - 1.3, 0.76, Z - 0.08, 0xc8674a, -0.2, 0.25, -0.1);
+          b.cyl('wood', 0.62, 0.62, 0.05, 28, X + 0.2, 0.4, Z + 1.55, 0x7d5335); for (let k = 0; k < 3; k++) b.cyl('metal', 0.018, 0.014, 0.38, 6, X + 0.2 + Math.cos(k * 2.1) * 0.4, 0.19, Z + 1.55 + Math.sin(k * 2.1) * 0.4, 0x20262b); b.cyl('matte', 0.04, 0.035, 0.09, 12, X + 0.4, 0.47, Z + 1.4, 0xe9e4da); b.bevel('matte', 0.3, 0.025, 0.22, 0.006, X + 0.05, 0.44, Z + 1.65, 0xb5321c, 0, 0.4); }
+
+        // coffee corner on the right, a telescope at the glass, plants, and a big coin at the end of the aisle
+        { const X = 10.2, Z = D - 0.34; b.bevel('wood', 2.6, 0.86, 0.56, 0.02, X, 0.45, Z, 0x6b452c); b.bevel('matte', 2.7, 0.05, 0.62, 0.012, X, 0.91, Z, 0xe6e0d4); for (let k = 0; k < 4; k++) { b.box('wood', 0.61, 0.74, 0.015, X - 0.96 + k * 0.64, 0.46, Z - 0.285, 0x7d5335); b.box('metal', 0.2, 0.012, 0.02, X - 0.96 + k * 0.64, 0.76, Z - 0.3, 0xc6ced2); }
+          b.bevel('metal', 0.36, 0.42, 0.34, 0.02, X - 0.8, 1.15, Z, 0x2a3035); b.box('metal', 0.28, 0.05, 0.14, X - 0.8, 1.2, Z - 0.2, 0xc6ced2); b.cyl('metal', 0.014, 0.014, 0.08, 6, X - 0.8, 1.14, Z - 0.22, 0xc6ced2); b.cyl('matte', 0.032, 0.026, 0.06, 10, X - 0.8, 0.97, Z - 0.22, 0xf4f0e6); b.box('lamp', 0.03, 0.012, 0.01, X - 0.72, 1.31, Z - 0.175, 0xffffff); for (let k = 0; k < 4; k++) b.cyl('matte', 0.036, 0.03, 0.075, 10, X - 0.38 + k * 0.1, 0.975, Z + 0.08, [0xc8674a, 0xe9e4da, 0x3f5d66, 0xd9a441][k]); plant(b, X + 0.95, 0.935, Z, 0.17, 72); b.sphere('matte', 0.16, 14, 7, X + 0.4, 0.98, Z, 0xd9d2c6, 1, 0.4, 1); for (let k = 0; k < 4; k++) b.sphere('matte', 0.045, 8, 6, X + 0.33 + k * 0.05, 1.05, Z + (k % 2 ? 0.04 : -0.04), [0xd9603b, 0xe0a63a, 0x8fae4a, 0xd9603b][k]);
+          b.box('wood', 1.9, 0.045, 0.22, X, 2.1, D - 0.12, 0x6b452c); for (let k = 0; k < 9; k++) b.bevel('matte', 0.05 + (k % 3) * 0.012, 0.24 + (k * 7 % 4) * 0.02, 0.17, 0.006, X - 0.8 + k * 0.078, 2.245, D - 0.13, [0xb5321c, 0x2d5b8f, 0xe0b63a, 0x3f6d4c, 0xe9e4da][k % 5]); plant(b, X + 0.45, 2.12, D - 0.14, 0.13, 73); }
+        { const X = 11.7, Z = 2.9; for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5; b.cyl('wood', 0.022, 0.016, 1.16, 8, X + Math.cos(a) * 0.2, 0.55, Z + Math.sin(a) * 0.2, 0x7d5335, -Math.sin(a) * 0.34, 0, Math.cos(a) * 0.34); } b.sphere('gold', 0.06, 12, 8, X, 1.12, Z, 0xc08a35); b.cyl('metal', 0.07, 0.055, 0.8, 16, X + 0.05, 1.24, Z, 0xe9e4da, 0, 0, -1.42); b.cyl('gold', 0.08, 0.08, 0.05, 16, X + 0.44, 1.3, Z, 0xc08a35, 0, 0, -1.42); b.cyl('gold', 0.035, 0.035, 0.14, 12, X - 0.4, 1.17, Z, 0xc08a35, 0, 0, -1.42); }
+        for (const [x, z, s] of [[-12.2, 8.2, 81], [12.2, 5.4, 82], [-12.2, 2.9, 83], [12.2, -8.2, 84], [-12.2, -8.2, 85]]) { b.cyl('matte', 0.3, 0.24, 0.5, 18, x, 0.25, z, 0xe6e0d4); b.cyl('matte', 0.27, 0.27, 0.02, 14, x, 0.5, z, 0x3a2a20); b.cyl('wood', 0.02, 0.03, 0.9, 6, x, 0.9, z, 0x6b4a33); const q = makeRng(s); for (let k = 0; k < 26; k++) { const a = q() * 6.28, r = 0.12 + q() * 0.42; b.sphere('matte', 0.17, 6, 4, x + Math.cos(a) * r, 0.95 + q() * 0.95, z + Math.sin(a) * r, [0x3f7d46, 0x4f9152, 0x356b3f, 0x68a55c][k % 4], 1, 0.35 + q() * 0.4, 1); } }
+        { const Z = -D + 0.95; b.cyl('matte', 0.36, 0.42, 0.5, 24, 0, 0.25, Z, 0x2a3035); b.cyl('gold', 0.375, 0.375, 0.03, 24, 0, 0.5, Z, 0xc08a35); b.cyl('metal', 0.03, 0.03, 0.14, 8, 0, 0.58, Z, 0x8b969d); b.cyl('gold', 0.46, 0.46, 0.09, 36, 0, 1.08, Z, 0xe0a63a, P / 2); b.torus('gold', 0.46, 0.055, 8, 40, 0, 1.08, Z, 0xf2c14e); for (const s of [-1, 1]) { b.box('gold', 0.085, 0.46, 0.14, s * 0.13, 1.08, Z, 0xffd972); } b.box('gold', 0.2, 0.085, 0.14, 0, 1.08, Z, 0xffd972); }
+
+        b.build(mats, root, { matte: { cast: true, receive: true }, wood: { cast: true, receive: true }, metal: { cast: false, receive: true }, gold: { cast: true, receive: true }, line: { receive: false }, lamp: { receive: false } });
+
+        const add = (o) => new THREE.MeshBasicMaterial({ map: textures.glow(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o }), spillMat = add({ color: 0x38bdf8, opacity: 0.2 }), sunMat = add({ color: 0xffdfae, opacity: 0 }), coinMat = add({ color: 0xffc560, opacity: 0.22 }); addRackMarkingsAndSpills(root, L, 'gudang', spillMat, spillMat);
+        for (const [x, z, w, h] of [[-W + 1.7, -1, 5, 17], [W - 1.7, -1, 5, 17], [0, -D + 1.4, 22, 4]]) addTexturedPlane(root, w, h, sunMat, x, 0.02, z, -P / 2, 0, 0, false); addTexturedPlane(root, 2.4, 2.4, coinMat, 0, 1.08, -D + 0.8, 0, 0, 0, false);
+        const dust = createDustSystem(root, L, 90, 911);
+
+        // one light with shadows and four without
+        const hemi = new THREE.HemisphereLight(0xdfe3f0, 0x4a3a30, 0.6); root.add(hemi);
+        const key = new THREE.SpotLight(0xffe9cc, 40, 34, 1.36, 0.8, 1.2); key.position.set(0, H - 0.4, 2.2); key.target.position.set(0, 0, 0.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 0.6; key.shadow.camera.far = 24; key.shadow.bias = -0.0008; root.add(key, key.target);
+        const lamp = (c, i, r, x, y, z) => { const l = new THREE.PointLight(c, i, r, 1.3); l.position.set(x, y, z); root.add(l); return l; }, left = lamp(0xffdcae, 12, 16, -9.6, 3.5, 4.6), right = lamp(0xffdcae, 12, 16, 8, 3.5, 4.6), back = lamp(0xffe6c8, 12, 20, 0, 4, -5), glowL = lamp(0x38bdf8, 8, 12, -6.3, 1.7, -3.4), glowR = lamp(0x38bdf8, 8, 12, 6.3, 1.7, -3.4);
+        const bg = scene.background = new THREE.Color(0x141a24), fog = scene.fog = new THREE.FogExp2(0x1a1f28, 0.006);
+        return { screen, update(time, dt, st) {
+          const { power: p, heat, moon, load, day } = st, dk = 1 - p, pulse = 0.6 + 0.4 * Math.sin(time * 4.4); cHue.set(st.hue); far.update(time, day);
+          key.intensity = 38 * p + moon * 18; key.color.setHex(0xffe9cc).lerp(cHeat, heat * 0.45).lerp(cGold, moon * 0.7); for (const l of [left, right, back]) { l.intensity = 23 * p + dk * 4 + moon * 14; l.color.setHex(0xffdcae).lerp(cMoonBlue, dk * 0.7).lerp(cGold, moon * 0.7); }
+          hemi.intensity = 0.34 + 0.75 * p + moon * 0.3; hemi.color.setHex(0xdfe3f0).lerp(cMoonBlue, dk * 0.7).lerp(cGold, moon * 0.6); hemi.groundColor.setHex(0x4a3a30).lerp(cHue, load * 0.2).lerp(cHeat, heat * 0.45);
+          for (const l of [glowL, glowR]) { l.color.copy(cHue).lerp(cGold, moon * 0.4).lerp(cRed, dk > 0.05 ? 0.3 : 0); l.intensity = (1.6 + load * 11) * (1 + dk * 0.8); }
+          mats.lamp.emissiveIntensity = 0.08 + 1.5 * p + moon; mats.lamp.emissive.setHex(0xffe2b4).lerp(cGold, moon * 0.7).lerp(cHeat, heat * 0.4); mats.line.emissive.copy(cHue).lerp(cRed, dk * 0.4).lerp(cGold, moon * 0.85); mats.line.emissiveIntensity = (0.7 + load * 1.6 + moon) * (0.86 + 0.14 * Math.sin(time * 3.2)); mats.alarm.emissiveIntensity = 0.15 + dk * 4 * pulse; mats.gold.emissiveIntensity = 0.3 + moon * 0.6;
+          spillMat.color.copy(cHue).lerp(cGold, moon * 0.4); spillMat.opacity = (0.05 + load * 0.26) * (1 + dk * 0.5) * (1 - day * 0.4); sunMat.opacity = day * 0.34; sunMat.color.copy(cDay); shineMat.opacity = 0.025 + day * 0.05; coinMat.opacity = 0.18 + moon * 0.4;
+          bg.copy(far.haze); fog.color.setHex(0x1a1f28).lerp(cHeat, heat * 0.25); fog.density = 0.004 + heat * 0.022; updateDust(dust, time, dt, heat, moon, p); } };
+      }
+
       // ---------------- Public API ----------------
       // the same pattern nearly without its own colour, so that paint keeps the tone it was sold with
       const plain = (map) => { const i = map.image, c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.88; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); const t = map.clone(); t.source = new THREE.Source(c); t.needsUpdate = true; return { map: t, avg: average(c) }; };
@@ -2211,12 +2286,13 @@
 
           if (idx === 0) currentCtrl = buildKamar(root, L);
           else if (idx === 1) currentCtrl = buildGarasi(root, L);
-          else currentCtrl = buildGudang(root, L);
+          else if (idx === 2) currentCtrl = buildGudang(root, L);
+          else currentCtrl = buildMenara(root, L);
 
           const look = window.HECity.CITY[city];
           { const t = (look.tint || [])[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor()], seen = new Set(), own = root.userData.paint = { wall: [], floor: [] }; root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? 'wall' : floors.includes(m.map) ? 'floor' : null; if (!k) return; seen.add(m); if (t) m.color.setRGB(m.color.r * t[k][0], m.color.g * t[k][1], m.color.b * t[k][2]); if (!m.userData.up) own[k].push([m, m.color.clone(), m.map]); }); }
           if (look.snow) { // flakes between the glass and the view
-            const n = idx === 2 ? 260 : 170, p = new Float32Array(n * 3), spot = (i) => { const u = Math.random(), v = Math.random(); if (idx === 0) { p[i] = -L.x - 0.2 - u * 1.1; p[i + 2] = 0.4 + v * 2.4; } else if (idx === 1) { p[i] = (u * 2 - 1) * L.x; p[i + 2] = -L.z - 0.3 - v * 1.7; } else { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.3 + u * 1.3); p[i + 2] = (v * 2 - 1) * 6.6; } }, lo = [0.8, 0.7, 4.5][idx], hi = [2.5, 4.3, 6.4][idx];
+            const n = [170, 170, 260, 900][idx], p = new Float32Array(n * 3), spot = (i) => { const u = Math.random(), v = Math.random(); if (idx === 0) { p[i] = -L.x - 0.2 - u * 1.1; p[i + 2] = 0.4 + v * 2.4; } else if (idx === 1) { p[i] = (u * 2 - 1) * L.x; p[i + 2] = -L.z - 0.3 - v * 1.7; } else if (idx === 2) { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.3 + u * 1.3); p[i + 2] = (v * 2 - 1) * 6.6; } else if (i % 9 < 3) { p[i] = (v * 2 - 1) * 16; p[i + 2] = -L.z - 0.4 - u * 5; } else { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.4 + u * 5); p[i + 2] = (v * 2 - 1) * 12; } }, lo = [0.8, 0.7, 4.5, -2.5][idx], hi = [2.5, 4.3, 6.4, 6.5][idx];
             for (let i = 0; i < n * 3; i += 3) { spot(i); p[i + 1] = lo + Math.random() * (hi - lo); }
             const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: textures.dot(), color: 0xf4f9ff, size: idx ? 0.06 : 0.035, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); pts.frustumCulled = false; root.add(pts);
             snow = (time, dt) => { for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.35 + (i % 7) * 0.05); p[i] += Math.sin(time + i) * dt * 0.08; if (p[i + 1] < lo) { spot(i); p[i + 1] = hi; } } geo.attributes.position.needsUpdate = true; };

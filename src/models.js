@@ -3,7 +3,7 @@
 window.HEModels = {create(T) {
   const pi=Math.PI, V=T.Vector3, iron=0x38424b, black=0x13191e, grey=0x89969f, white=0xe4e3d7,
     oak=0xb97f4b, walnut=0x67432d, orange=0xff8036, mint=0x43d9a3, brass=0xe6a03a,
-    colors=[0,0x8fd16a,0x38bdf8,0xff7a2f,0xe858c8,0x7df9ff,0xffd24a],
+    colors=[0,0x8fd16a,0x38bdf8,0xff7a2f,0xe858c8,0x7df9ff,0xa48bff,0xffd24a],
     matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.76}),
     metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.46,roughness:.36}),
     glow=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),
@@ -69,15 +69,15 @@ window.HEModels = {create(T) {
   function cardParts(t,gold=false){
     const v=+gold,sp=v>1?window.HESim.special(v-1):null,key='card'+t+'-'+v;gold=v===1;
     if(cache.has(key))return cache.get(key);
-    const a=batch(),l=batch(),n=t===1?1:t<4?2:3,r=[0,.088,.084,.09,.060,.061][t],
-      shell=sp?sp.shell:gold?0xedae37:[0,0x746b57,0x385370,0x922f20,0x49344e,0xc2d9db][t],
-      trim=sp?sp.trim:gold?0xffe598:[0,0xaca28d,0x93aebe,0xf37b37,0xd68dbd,0xf0ffff][t], pivots=[];
+    const a=batch(),l=batch(),n=t===1?1:t<4?2:3,r=[0,.088,.084,.09,.060,.061,.063][t],
+      shell=sp?sp.shell:gold?0xedae37:[0,0x746b57,0x385370,0x922f20,0x49344e,0xc2d9db,0x262440][t],
+      trim=sp?sp.trim:gold?0xffe598:[0,0xaca28d,0x93aebe,0xf37b37,0xd68dbd,0xf0ffff,0xcfc4ff][t], pivots=[];
     a.b(t===1?0x355738:black,0,0,-.041,.408,.213,.012);
     a.b(brass,-.032,-.112,-.041,.237,.016,.006);
     a.b(grey,-.205,0,-.003,.01,.224,.091);
     a.plate(iron,0,.005,-.023,.4,.21,.024,.012,0);
     for(let i=0;i<10;i++)a.b(t===1?0x8e8073:grey,-.17+i*.038,.109,-.012,.026,.009,.037);
-    a.plate(shell,0,.003,.008,.402,t===1?.18:.215,.04,[0,.009,.024,.039,.018,.032][t],.004);
+    a.plate(shell,0,.003,.008,.402,t===1?.18:.215,.04,[0,.009,.024,.039,.018,.032,.02][t],.004);
     for(let i=0;i<n;i++){
       const x=n===1?-.059:(i-(n-1)/2)*(n===2?.192:.13),y=t===4&&i===1?.021:.003;
       pivots.push({x,y,z:.041});
@@ -98,6 +98,15 @@ window.HEModels = {create(T) {
         l.wire(white,.004,path.map(([x,y,z])=>[x,y,z+.007]),12);
         for(const x of [-.1,.1])a.b(trim,x,s*.082,.036,.015,.023,.026);
       }
+    }else if(t===6){
+      // a prism frame: slanted light bars, a glowing spine on top, silver corners
+      for(const s of both){
+        a.b(black,0,s*.092+.003,.032,.36,.018,.008);
+        l.b(white,0,s*.094+.003,.037,.34,.006,.003);
+        for(const j of both){a.b(trim,s*.181,j*.078,.034,.034,.05,.012,s*j*-.6);l.b(white,s*.17,j*.058,.04,.028,.005,.003,s*j*.95);}
+        l.b(white,s*.065,.003,.038,.005,.15,.003,-.3);
+      }
+      a.b(trim,0,.113,-.002,.3,.012,.03);l.b(white,0,.12,-.002,.28,.006,.014);
     }else{
       for(const s of both){
         const y=s*(t===4?.092:.096)+.003;
@@ -110,7 +119,7 @@ window.HEModels = {create(T) {
     }
     if(sp){l.b(white,0,.112,.01,.37,.006,.02);l.b(white,.198,0,.012,.006,.17,.02);}
     for(const s of both)for(const j of both)a.cyl(grey,s*.185,j*.067,.034,.004,.004,6);
-    const parts={body:{geometry:a.geo(),material:metal},led:{geometry:l.geo()},fan:{geometry:rotor(r,trim,t===1?0x766e5a:t===5?0x537b8e:0x53616d),material:metal},pivots};
+    const parts={body:{geometry:a.geo(),material:metal},led:{geometry:l.geo()},fan:{geometry:rotor(r,trim,t===1?0x766e5a:t===5?0x537b8e:t===6?0x5a5488:0x53616d),material:metal},pivots};
     cache.set(key,parts);return parts;
   }
 
@@ -398,7 +407,7 @@ window.HEModels = {create(T) {
     const g=new T.Group(),h=group(g,0,-.312,-.75),p=cardParts(t,gold);
     h.rotation.x=-.19;
     add(h,new T.Mesh(p.body.geometry,p.body.material));
-    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:+gold>1?window.HESim.special(gold-1).led:colors[gold?6:t],toneMapped:false})));
+    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:+gold>1?window.HESim.special(gold-1).led:colors[gold?7:t],toneMapped:false})));
     for(const v of p.pivots)add(h,new T.Mesh(p.fan.geometry,p.fan.material),v.x,v.y,v.z);
     for(const s of both)glove(h,s,s*.237,-.111,.022);
     return g;

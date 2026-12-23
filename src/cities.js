@@ -4,9 +4,9 @@
   // wall, floor and ceiling tints per room, multiplied over the textures (values above 1 brighten)
   const CITY = [
     { n: 'Old Town' },
-    { n: 'Frostpeak', snow: 1, tint: [{ wall: [0.6, 1.05, 2.1], floor: [0.85, 1, 1.2] }, { wall: [1.25, 2.6, 3.7], floor: [1.15, 1.25, 1.4] }, { wall: [1.5, 1.75, 2.0], floor: [1.25, 1.4, 1.6] }] },
-    { n: 'Sunny Bay', tint: [{ wall: [0.45, 1.2, 2.1], floor: [1.1, 1.05, 0.95] }, { wall: [0.75, 2.6, 3.4], floor: [1.5, 1.4, 1.2] }, { wall: [0.9, 1.7, 1.7], floor: [1.1, 1.3, 1.3] }] },
-    { n: 'Dune City', tint: [{ wall: [1.12, 0.78, 0.66], floor: [1.2, 1.0, 0.8] }, { wall: [1.55, 1.9, 1.35], floor: [1.35, 1.05, 0.75] }, { wall: [2.3, 1.5, 1.0], floor: [1.5, 1.2, 0.95] }] }];
+    { n: 'Frostpeak', snow: 1, tint: [{ wall: [0.6, 1.05, 2.1], floor: [0.85, 1, 1.2] }, { wall: [1.25, 2.6, 3.7], floor: [1.15, 1.25, 1.4] }, { wall: [1.5, 1.75, 2.0], floor: [1.25, 1.4, 1.6] }, { wall: [0.72, 0.95, 1.25], floor: [1.15, 1.2, 1.3] }] },
+    { n: 'Sunny Bay', tint: [{ wall: [0.45, 1.2, 2.1], floor: [1.1, 1.05, 0.95] }, { wall: [0.75, 2.6, 3.4], floor: [1.5, 1.4, 1.2] }, { wall: [0.9, 1.7, 1.7], floor: [1.1, 1.3, 1.3] }, { wall: [0.62, 1.05, 1.2], floor: [1.45, 1.4, 1.25] }] },
+    { n: 'Dune City', tint: [{ wall: [1.12, 0.78, 0.66], floor: [1.2, 1.0, 0.8] }, { wall: [1.55, 1.9, 1.35], floor: [1.35, 1.05, 0.75] }, { wall: [2.3, 1.5, 1.0], floor: [1.5, 1.2, 0.95] }, { wall: [1.2, 0.86, 0.7], floor: [1.4, 1.1, 0.85] }] }];
   const fill = (g, c, a, h) => { const d = g.createLinearGradient(0, a, 0, h); c.forEach((x, i) => d.addColorStop(i / (c.length - 1), x)); g.fillStyle = d; };
   // a ridge line that starts and ends at the same height, so mirrored tiles meet
   const ridge = (g, rng, y, amp, col, step = 32) => { const P = []; for (let x = 0; x <= 512; x += step) P.push([x, x && x < 512 ? y - rng() * amp : y - amp * 0.4]); g.fillStyle = col; g.beginPath(); g.moveTo(0, 256); P.forEach(p => g.lineTo(...p)); g.lineTo(512, 256); g.fill(); return P; };
