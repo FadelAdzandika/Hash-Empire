@@ -36,10 +36,10 @@
     // a card in the frame; returns the fans so they can spin
     const seatCard = (b, t, i) => { const p = models.cardParts(t, 0), c = new T.Group(); c.add(new T.Mesh(p.body.geometry, p.body.material)); c.scale.setScalar(SC); c.position.copy(slot(i)); const fans = p.pivots.map(v => { const m = new T.Mesh(p.fan.geometry, p.fan.material); m.position.set(v.x, v.y, v.z); c.add(m); return m; }); b.userData.frame.add(c); if (b.userData.want[i]) b.userData.want[i].visible = false; return { c, fans }; };
 
-    const { person, pose } = window.HEPeople.create(T, { Std });
+    const { person, pose, drop } = window.HEPeople.create(T, { Std });
 
     // ---- the bubble over a customer: a picture of the card and how many
     const bubble = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); s.scale.set(.62, .3875, 1); s.renderOrder = 6; let k = ''; s.userData.set = (src, a, b) => { if (k === src.length + a + b) return; k = src.length + a + b; const g = c.getContext('2d'), i = new Image(), draw = () => { g.clearRect(0, 0, 320, 200); g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(6, 6, 308, 150, 26); g.fill(); g.beginPath(); g.moveTo(138, 150); g.lineTo(182, 150); g.lineTo(160, 190); g.fill(); g.drawImage(i, 14, 14, 172, 120); g.fillStyle = '#23282b'; g.textAlign = 'center'; g.font = '700 58px Bahnschrift, "Segoe UI", sans-serif'; g.fillText(a, 244, 84); g.font = '600 25px Bahnschrift, "Segoe UI", sans-serif'; g.fillStyle = '#6b6355'; g.fillText(b, 244, 122); t.needsUpdate = true; }; i.onload = draw; i.src = src; }; return s; };
-    return { showcase, shimmer, bench, seatCard, person, pose, bubble, CH, CW };
+    return { showcase, shimmer, bench, seatCard, person, pose, drop, bubble, CH, CW };
   } };
 })();

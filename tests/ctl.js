@@ -4,7 +4,7 @@ const T=path=>p.join(os.tmpdir(),path);
 (async()=>{
  const src=fs.readFileSync(p.join(__dirname,'../src/game.js'),'utf8'),cut=src.lastIndexOf('})();');fs.writeFileSync(T('game.tmp.js'),src.slice(0,cut)+'\nwindow.__P=P;window.__pc=()=>pc;window.__S=S;window.__soft=()=>soft;console.log("SIAP");\n'+src.slice(cut));
  // penghubung supaya bisa dibaca dari luar iframe
- fs.writeFileSync(T('ctl-hook.js'),'setInterval(()=>{if(window.__P)parent.postMessage({x:__P.x,z:__P.z,yaw:__P.yaw,pitch:__P.pitch,path:!!__P.path,pc:__pc(),soft:__soft(),hand:__S.hand.length,lock:!!document.pointerLockElement},"*")},30);addEventListener("message",e=>{if(e.data&&e.data.set)Object.assign(__P,e.data.set)});');
+ fs.writeFileSync(T('ctl-hook.js'),'window.HE_NOGATE=1;setInterval(()=>{if(window.__P)parent.postMessage({x:__P.x,z:__P.z,yaw:__P.yaw,pitch:__P.pitch,path:!!__P.path,pc:__pc(),soft:__soft(),hand:__S.hand.length,lock:!!document.pointerLockElement},"*")},30);addEventListener("message",e=>{if(e.data&&e.data.set)Object.assign(__P,e.data.set)});');
  execFileSync('node',[p.join(__dirname,'../build.js'),T('ctl.html'),T('ctl-hook.js')],{env:{...process.env,HE_GAME:T('game.tmp.js')}});
  fs.writeFileSync(T('ctl-f.html'),'<body style="margin:0"><script>addEventListener("message",e=>{if("yaw" in e.data)window.st=e.data})</script><iframe id=f sandbox="allow-scripts allow-forms allow-popups allow-downloads" style="position:absolute;left:100px;top:50px;width:750px;height:455px;border:0" src="ctl.html"></iframe>');
  for(const [nm,file,ox,oy,w,h] of [['LANGSUNG','ctl.html',0,0,1000,650],['PANEL','ctl-f.html',100,50,750,455]]){console.log('== '+nm);

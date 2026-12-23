@@ -6,6 +6,8 @@ A first-person tycoon game about building a mining rig empire. Start with one ca
 
 Open `index.html` in a desktop browser. It is one self-contained file, with no install and no network needed. Progress is saved in the browser.
 
+The first page makes a character: face, hair, clothes, gear and a nickname. The hosted version can add a password there, and then the nickname opens the same game on any device. The character stands in the player's room when friends visit and on the share picture.
+
 | Input | Action |
 | --- | --- |
 | Click | Lock the cursor, then use whatever you are looking at: boxes, racks, cables, sockets |
@@ -18,6 +20,8 @@ Open `index.html` in a desktop browser. It is one self-contained file, with no i
 | F3 | Show the frame rate |
 
 Touch screens get a joystick and drag-to-look, and play in landscape only.
+
+RigMart opens step by step: better cards, mystery boxes, rack upgrades and automation unlock with the goals and with each new place.
 
 Every rack needs a power cable and a network cable before it mines. RigTest on the in-game computer grades the rig from D to S, and Top rigs ranks it against the house rigs and other players. Any rig on the board can be visited and walked through.
 
@@ -43,6 +47,10 @@ Homely on the in-game computer sells wall colours, floors, rugs, neon signs, pos
 
 Mystery boxes can hold special graphics cards with twice the output.
 
+After the first nine goals, companies offer mining contracts: mine a number of one coin before a day in the game calendar. The coins stay with the player and the pay is extra. Missing the day costs nothing.
+
+The Card lab, also from the loft on, turns three equal cards into one Mk 2, and three Mk 2 into one Mk 3. They give a little less output than the three together, but use one slot and less power. The player picks paint, light colour and name.
+
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
 The cat that moves in after the second rack can be petted, and brings a present once a day. Its name is set in Save.
@@ -54,8 +62,9 @@ After $5 million in one city the company can be sold in BigSpace. Everything res
 The page works on its own. When it is hosted with the `api/` folder and a Redis database, it also saves online:
 
 - The game makes a random 16-character save code. Entering it on another device continues the game there.
-- A player appears on the Top rigs board only after choosing a name.
-- The database holds the save, the chosen name and a hash of the code. No email, no account. "Delete online save" removes all of it.
+- An account is a nickname and a password. There is no email, so a forgotten password cannot be reset; the save code still works. The password itself is not stored: the save code is encrypted (AES-GCM) with a key made from the password by scrypt.
+- Playing without an account works too. Then a player appears on the Top rigs board only after choosing a name in Save. Accounts show their nickname there.
+- The database holds the save, the character, the chosen name, a hash of the code and, with an account, the encrypted code. "Delete online save" removes all of it.
 - Visitors see the room, name, grade and total earned. They also see the display case and the decor. They never see cash, coins or the code. The "Copy link" button opens that player's rig directly.
 - Scores come from the player's browser, so a determined cheater can fake one. The server only checks that a save has a valid shape.
 
@@ -77,6 +86,7 @@ node tests/ctl.js        # mouse and keyboard controls in headless Chrome
 node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the loft
+node tests/gate.js       # character page, accounts, contracts, card lab, owner of a visited room
 node tests/street.js     # going outside, traffic, card packs, trades, the binder
 node tests/corner.js     # display case, customers, trading cards between two players
 node tests/homely.js     # decor shop, regular customers, people on the street
@@ -99,7 +109,9 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
 | `src/cars.js` | Cars and the delivery van |
 | `src/street.js` | The street outside: houses per city, Card Corner, traffic |
-| `src/people.js` | The eight customers, also on the street |
+| `src/people.js` | The player's character and the eight customers, also on the street |
+| `src/gate.js` | The page before the game: character, account, log in |
+| `src/lab.js` | The Card lab page |
 | `src/decor.js` | Decor and keepsakes, and where they stand in each room |
 | `src/corner.js` | The display case, the order bench, customers |
 | `src/layout.js` | Room sizes and object positions |

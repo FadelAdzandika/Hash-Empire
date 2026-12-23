@@ -67,7 +67,7 @@ window.HEModels = {create(T) {
     return a.geo();
   }
   function cardParts(t,gold=false){
-    const v=+gold,sp=v>1?window.HESim.special(v-1):null,key='card'+t+'-'+v;gold=v===1;
+    const v=+gold,sp=v>1?window.HESim.skin(v):null,key='card'+t+'-'+v;gold=v===1;
     if(cache.has(key))return cache.get(key);
     const a=batch(),l=batch(),n=t===1?1:t<4?2:3,r=[0,.088,.084,.09,.060,.061,.063][t],
       shell=sp?sp.shell:gold?0xedae37:[0,0x746b57,0x385370,0x922f20,0x49344e,0xc2d9db,0x262440][t],
@@ -78,6 +78,11 @@ window.HEModels = {create(T) {
     a.plate(iron,0,.005,-.023,.4,.21,.024,.012,0);
     for(let i=0;i<10;i++)a.b(t===1?0x8e8073:grey,-.17+i*.038,.109,-.012,.026,.009,.037);
     a.plate(shell,0,.003,.008,.402,t===1?.18:.215,.04,[0,.009,.024,.039,.018,.032,.02][t],.004);
+    if(sp&&sp.m){ // built by the player: a bright spine on top and one lit mark per part level
+      a.b(trim,0,.117,-.004,.35,.013,.036);l.b(white,0,.125,-.004,.31,.005,.012);
+      for(let i=0;i<=sp.m;i++)l.b(white,.186-i*.0,-.052+i*.03,.034,.008,.02,.004);
+      for(const s of both)a.b(trim,s*.194,.003,.028,.008,.2,.03);
+    }
     for(let i=0;i<n;i++){
       const x=n===1?-.059:(i-(n-1)/2)*(n===2?.192:.13),y=t===4&&i===1?.021:.003;
       pivots.push({x,y,z:.041});
@@ -407,7 +412,7 @@ window.HEModels = {create(T) {
     const g=new T.Group(),h=group(g,0,-.312,-.75),p=cardParts(t,gold);
     h.rotation.x=-.19;
     add(h,new T.Mesh(p.body.geometry,p.body.material));
-    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:+gold>1?window.HESim.special(gold-1).led:colors[gold?7:t],toneMapped:false})));
+    add(h,new T.Mesh(p.led.geometry,new T.MeshBasicMaterial({color:+gold>1?window.HESim.skin(+gold).led:colors[gold?7:t],toneMapped:false})));
     for(const v of p.pivots)add(h,new T.Mesh(p.fan.geometry,p.fan.material),v.x,v.y,v.z);
     for(const s of both)glove(h,s,s*.237,-.111,.022);
     return g;
