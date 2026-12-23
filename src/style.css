@@ -243,6 +243,23 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .places b { display: block; font-size: 16px; font-weight: 600; color: #f1eee8; }
 #pc .deal { display: flex; align-items: center; gap: 18px; flex: none; padding: 12px 18px; }
 #pc .deal .d { font-size: 14px; color: #cfd3d6; flex: 1; }
+/* toko dekorasi */
+#pc .cats { display: flex; flex: none; border-bottom: 1px solid #323b41; }
+#pc .cats button { flex: 1; padding: 10px 6px; border: 0; border-top: 3px solid transparent; background: #242b30; font-size: 14.5px; font-weight: 600; color: #a5abaf; white-space: nowrap; }
+#pc .cats button:hover { background: #2c343a; }
+#pc .cats button.on { background: #1a1f23; border-top-color: var(--c); color: #f1eee8; }
+#pc .its { display: flex; flex: none; gap: 10px; padding: 12px 18px 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #4a555c transparent; }
+#pc .its button { flex: 0 0 104px; padding: 5px 5px 7px; border: 2px solid transparent; border-radius: 8px; background: #252d32; text-align: left; font-size: 13.5px; }
+#pc .its button:hover { background: #2f383e; }
+#pc .its button.on { border-color: var(--gold); }
+#pc .its .pv { display: block; height: 58px; border-radius: 5px; background: repeating-linear-gradient(45deg, #333c42 0 6px, #2c343a 6px 12px); overflow: hidden; }
+#pc .its .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#pc .its .pv.seat, #pc .its .pv.extra { background: #39444b; }
+#pc .its .pv.neon { background: #14151c; }
+#pc .its .pv.seat img, #pc .its .pv.extra img, #pc .its .pv.neon img { object-fit: contain; }
+#pc .its b { display: block; margin: 6px 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pc .its .s { display: block; margin: 0 3px; color: #a5abaf; font: 13px var(--num); }
+#pc .its .s.use { color: #5cc998; }
 
 /* layar utama komputer */
 #pc[data-on=home] .page { display: grid; color: #fff; }
@@ -318,7 +335,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #pc .fwd { display: none; position: absolute; right: 14px; bottom: 12px; height: 52px; padding: 0 24px; border: 0; border-radius: 6px; background: rgba(21, 24, 27, .88); color: #fff !important; font-size: 14px !important; font-weight: 600 !important; touch-action: none; }
 @media (pointer: coarse) { #pc .fwd { display: block; } }
 #pc[data-on=tamu], #pc[data-on=papan] { --c: #f1eee8; }
-#pc[data-on=tamu] .page { display: flex; flex-direction: column; overflow: hidden; }
+#pc[data-on=tamu] .page, #pc[data-on=dekor] .page { display: flex; flex-direction: column; overflow: hidden; }
 #pc .deal b { display: block; font-size: 16px; color: #f1eee8; overflow-wrap: anywhere; }
 #pc .top10 .hd { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #pc .top10 .vis { height: 26px; min-width: 0; padding: 0 11px; margin-left: 14px; font-size: 13px; background: none; color: #f1eee8; box-shadow: inset 0 0 0 1px #6b757b; }
@@ -440,6 +457,12 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #dlg .cust { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; }
 #dlg .cust img { margin: 0; }
 #dlg .cust h3 { margin-bottom: 4px; }
+#dlg .vis5 { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 13px; color: #a5abaf; }
+#dlg .vis5 i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3d474d; }
+#dlg .vis5 i.on { background: var(--gold); }
+#dlg .vis5 i.now { background: none; box-shadow: inset 0 0 0 2px var(--gold); }
+#dlg .vis5 span { margin-left: 5px; line-height: 1.25; }
+#dlg .tro.rg { margin-top: 10px; }
 #dlg dl { margin: 14px 0 10px; }
 #dlg dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #323b41; }
 #dlg dt { color: #a5abaf; }
@@ -542,6 +565,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .store nav button { border-left: 0; border-bottom: 3px solid transparent; padding: 9px 10px 7px; }
   #pc section { padding-top: 14px; }
 }
+@container (max-width: 710px) { #pc .tabs .tm { display: none; } }
 @container (max-width: 640px) {
   #full { display: none !important; }
   #rank { left: 92px; }
@@ -630,6 +654,17 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
   #pc .res { padding: 14px; }
   #pc .let { font-size: 88px; }
   #pc .row { min-height: 42px; }
+  #pc[data-on=dekor] .page { display: grid; grid-template: auto 1fr auto / minmax(0, 43%) minmax(0, 1fr); }
+  #pc[data-on=dekor] .visit { grid-row: 1 / 4; }
+  #pc .cats { overflow-x: auto; scrollbar-width: none; }
+  #pc .cats button { flex: 1 0 auto; padding: 9px 11px 10px; font-size: 13.5px; }
+  #pc[data-on=dekor] .its { flex-wrap: wrap; align-content: flex-start; overflow: hidden auto; }
+  #pc[data-on=dekor] .deal { padding: 8px 12px 10px; }
+  #pc .its { padding: 8px 12px 4px; gap: 7px; }
+  #pc .its button { flex-basis: 86px; padding: 4px 4px 5px; font-size: 12.5px; }
+  #pc .its .pv { height: 38px; }
+  #pc .its b { margin-top: 3px; }
+  #pc .its .s { font-size: 12px; }
 }
 @media (pointer: coarse) and (max-width: 720px) {
   #rank { padding: 0 9px; gap: 8px; font-size: 13px; }

@@ -657,85 +657,7 @@
       // Night / dusk city skyline outside windows
       skyline(kind, city) {
         return get('skyline_' + kind + (city || 0), () => {
-          const noon = kind === 'dayA' || kind === 'dayB';
-          if (city) { const c = makeCanvas(512, 256); window.HECity.paint(c.getContext('2d'), city, makeRng(610 + city), noon); return wrapTex(c, 1, 1); } if (noon) kind = kind === 'dayA' ? 'dusk' : 'night';
-          const rng = makeRng(kind === 'dusk' ? 601 : 602);
-          const c = makeCanvas(512, 256);
-          const g = c.getContext('2d');
-
-          const sky = g.createLinearGradient(0, 0, 0, 256);
-          if (kind === 'dusk') {
-            sky.addColorStop(0, '#0f182c');
-            sky.addColorStop(0.48, '#233558');
-            sky.addColorStop(0.76, '#5c465c');
-            sky.addColorStop(0.95, '#b86c52');
-            sky.addColorStop(1, '#d9935a');
-          } else {
-            sky.addColorStop(0, '#060c18');
-            sky.addColorStop(0.55, '#10203a');
-            sky.addColorStop(0.86, '#1c3354');
-            sky.addColorStop(1, '#263f5e');
-          }
-          if (noon) { const d = g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, '#5f97c9'); d.addColorStop(0.7, '#b4d0df'); d.addColorStop(1, '#e3e2d2'); g.fillStyle = d; } else g.fillStyle = sky;
-          g.fillRect(0, 0, 512, 256);
-
-          // Stars
-          for (let i = 0; i < 75; i++) {
-            g.fillStyle = `rgba(235,244,255,${(0.25 + rng() * 0.65) * (noon ? 0 : 1)})`;
-            const sz = rng() > 0.85 ? 2 : 1.2;
-            g.fillRect(rng() * 512, rng() * 110, sz, sz);
-          }
-
-          // Crescent / soft moon
-          const mx = kind === 'dusk' ? 390 : 120;
-          const my = 46;
-          const mg = g.createRadialGradient(mx, my, 4, mx, my, 42);
-          mg.addColorStop(0, 'rgba(255,245,214,0.85)');
-          mg.addColorStop(0.35, 'rgba(210,228,255,0.22)');
-          mg.addColorStop(1, 'rgba(0,0,0,0)');
-          if (noon) { // clouds instead of the moon
-            for (let i = 0; i < 26; i++) { const k = i % 4, x = [70, 210, 330, 460][k] + (i * 37 % 70) - 35, y = [44, 74, 34, 88][k] + (i * 13 % 18); g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(x, y, 26 + i % 5 * 5, 7 + i % 3 * 3, 0, 0, Math.PI * 2); g.fill(); }
-          } else {
-          g.fillStyle = mg;
-          g.beginPath();
-          g.arc(mx, my, 42, 0, Math.PI * 2);
-          g.fill();
-          g.fillStyle = '#fff5d6';
-          g.beginPath();
-          g.arc(mx, my, 11, 0, Math.PI * 2);
-          g.fill();
-          }
-
-          // Distant silhouette buildings
-          let bx = 0;
-          while (bx < 512) {
-            const bw = 20 + Math.floor(rng() * 34);
-            const bh = (kind === 'dusk' ? 50 : 65) + Math.floor(rng() * (kind === 'dusk' ? 95 : 125));
-            const by = 256 - bh;
-            g.fillStyle = noon ? ['#7f8d98', '#93897f', '#6f8190', '#a09b92'][(bx * 7 | 0) % 4] : kind === 'dusk' ? '#161b29' : '#0b1220';
-            g.fillRect(bx, by, bw - 2, bh);
-
-            // Lit windows
-            for (let wy = by + 8; wy < 246; wy += 10) {
-              for (let wx = bx + 4; wx < bx + bw - 8; wx += 7) {
-                if (rng() > 0.52) {
-                  const warm = rng() > 0.3;
-                  g.fillStyle = noon ? 'rgba(52,70,86,0.55)' : warm ? 'rgba(255,208,125,0.85)' : 'rgba(125,215,255,0.72)';
-                  g.fillRect(wx, wy, 4, 5);
-                }
-              }
-            }
-            bx += bw;
-          }
-
-          // Foreground low silhouettes
-          g.fillStyle = noon ? '#4c5650' : '#090d14';
-          for (let i = 0; i < 14; i++) {
-            const fx = i * 40 - 10;
-            const fh = 24 + rng() * 36;
-            g.fillRect(fx, 256 - fh, 46, fh);
-          }
-
+          const c = makeCanvas(512, 256); window.HECity.paint(c.getContext('2d'), city || 0, makeRng(610 + (city || 0)), kind === 'dayA' || kind === 'dayB');
           return wrapTex(c, 1, 1);
         });
       },
@@ -1274,7 +1196,7 @@
         });
         const ceilMat = new THREE.MeshStandardMaterial({
           map: textures.woodFloor(), color: 0x9a7a5c, roughness: 0.94, metalness: 0.0
-        });
+        }); ceilMat.userData.up = true;
 
         // Helper to apply seamless world-scale UVs to split wall segments
         function addWallPanel(w, h, x, y, z, ry, uOff, vOff) {
@@ -1637,7 +1559,7 @@
         // --- Shell: plank floor, brick walls, three tall windows in the back wall ---
         const floorMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0xb9a898, roughness: 0.62, metalness: 0.05 });
         const wallMat = new THREE.MeshStandardMaterial({ map: textures.brick(), roughness: 0.92, metalness: 0.0 }); wallMat.color.setRGB(1.12, 1.2, 1.2);
-        const ceilMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0x6f5a49, roughness: 0.94 });
+        const ceilMat = new THREE.MeshStandardMaterial({ map: textures.woodFloor(), color: 0x6f5a49, roughness: 0.94 }); ceilMat.userData.up = true;
         const flo = addTexturedPlane(root, W * 2, D * 2, floorMat, 0, 0, 0, -Math.PI / 2, 0, 0, true), fuv = flo.geometry.attributes.uv;
         for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) * 1.6, fuv.getY(i) * 1.3);
         addTexturedPlane(root, W * 2, D * 2, ceilMat, 0, H, 0, Math.PI / 2, 0, 0, false);
@@ -1700,7 +1622,7 @@
         b.bevel('metal', 0.20, 0.16, 0.16, 0.02, wbX - 0.72, 0.99, wbZ - 0.14, 0x36648a); b.cyl('metal', 0.015, 0.015, 0.20, 8, wbX - 0.72, 0.97, wbZ - 0.26, 0xa8b4be, 0, 0, Math.PI / 2);
         b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 0.92, wbZ + 0.04, 0x9b6b3e); b.cyl('matte', 0.10, 0.10, 0.11, 14, wbX - 0.24, 0.99, wbZ + 0.04, 0xe0701f); b.cyl('wood', 0.13, 0.13, 0.03, 14, wbX - 0.24, 1.06, wbZ + 0.04, 0x9b6b3e);
         plant(b, wbX + 0.70, 0.905, wbZ + 0.04, 0.24, 31); plant(b, wbX + 0.28, 0.905, wbZ + 0.08, 0.14, 32);
-        for (const [x, t] of [[wbX - 0.42, 'sunset'], [wbX + 0.42, 'hash']]) { b.bevel('wood', 0.62, 0.80, 0.03, 0.01, x, 1.85, D - 0.016, 0x1f1a16); addTexturedPlane(root, 0.54, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster(t), roughness: 0.75 }), x, 1.85, D - 0.034, 0, Math.PI, 0, false); }
+        for (const [x, t] of [[wbX - 0.42, 'sunset'], [wbX + 0.42, 'hash']]) { b.bevel('wood', 0.62, 0.80, 0.03, 0.01, x, 1.85, D - 0.016, 0x1f1a16); addTexturedPlane(root, 0.54, 0.72, new THREE.MeshStandardMaterial({ map: textures.poster(t), roughness: 0.75 }), x, 1.85, D - 0.034, 0, Math.PI, 0, false).name = 'poster'; }
 
         // --- Front-left corner: leather chair and a tall plant ---
         const lx = -5.22, lz = 3.42;
@@ -1718,10 +1640,10 @@
         }
 
         // Rug in the middle, conduit along the brick, neon over the desk
-        const rug = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.012, 2.5), new THREE.MeshStandardMaterial({ map: textures.rug(), color: 0xb8aea6, roughness: 0.94 })); rug.position.set(0.2, 0.006, 0.5); rug.receiveShadow = true; root.add(rug);
+        const rug = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.012, 2.5), new THREE.MeshStandardMaterial({ map: textures.rug(), color: 0xb8aea6, roughness: 0.94 })); rug.position.set(0.2, 0.006, 0.5); rug.receiveShadow = true; rug.name = 'rug'; root.add(rug);
         b.cyl('metal', 0.022, 0.022, 2.1, 8, -W + 0.04, 2.95, 2.5, 0x8f9aa0); b.cyl('metal', 0.022, 0.022, 7.9, 8, -W + 0.04, 3.95, 0, 0x8f9aa0, Math.PI / 2, 0, 0); outlet(b, 1.56, 1.2, D - 0.008); b.cyl('metal', 0.016, 0.016, 3.1, 8, 1.56, 2.8, D - 0.03, 0x8f9aa0);
         const neonMat = new THREE.MeshBasicMaterial({ map: textures.neon(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-        addTexturedPlane(root, 2.6, 0.65, neonMat, 2.4, 2.86, D - 0.05, 0, Math.PI, 0, false);
+        addTexturedPlane(root, 2.6, 0.65, neonMat, 2.4, 2.86, D - 0.05, 0, Math.PI, 0, false).name = 'neon';
 
         // Red fire extinguisher mounted on +x wall beside workbench
         b.cyl('metal', 0.075, 0.075, 0.44, 10, W - 0.11, 1.15, 3.05, 0xc83428);
@@ -2267,6 +2189,9 @@
       }
 
       // ---------------- Public API ----------------
+      // the same pattern nearly without its own colour, so that paint keeps the tone it was sold with
+      const plain = (map) => { const i = map.image, c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.88; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); const t = map.clone(); t.source = new THREE.Source(c); t.needsUpdate = true; return { map: t, avg: average(c) }; };
+      const average = (img) => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data, s = [0, 0, 0], k = new THREE.Color(); for (let i = 0; i < d.length; i += 4) { k.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace); s[0] += k.r; s[1] += k.g; s[2] += k.b; } return s.map((v) => Math.max(0.004, v / 256)); }; // mean colour in linear light
       const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
       return {
@@ -2289,7 +2214,7 @@
           else currentCtrl = buildGudang(root, L);
 
           const look = window.HECity.CITY[city];
-          if (look.tint) { const t = look.tint[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor()], seen = new Set(); root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? t.wall : floors.includes(m.map) ? t.floor : null; if (!k) return; seen.add(m); m.color.setRGB(m.color.r * k[0], m.color.g * k[1], m.color.b * k[2]); }); }
+          { const t = (look.tint || [])[idx], walls = [textures.plaster(), textures.brick(), textures.warehouseWall()], floors = [textures.garageFloor(), textures.woodFloor(), textures.warehouseFloor()], seen = new Set(), own = root.userData.paint = { wall: [], floor: [] }; root.traverse((o) => { const m = o.material; if (!m || !m.map || seen.has(m)) return; const k = walls.includes(m.map) ? 'wall' : floors.includes(m.map) ? 'floor' : null; if (!k) return; seen.add(m); if (t) m.color.setRGB(m.color.r * t[k][0], m.color.g * t[k][1], m.color.b * t[k][2]); if (!m.userData.up) own[k].push([m, m.color.clone(), m.map]); }); }
           if (look.snow) { // flakes between the glass and the view
             const n = idx === 2 ? 260 : 170, p = new Float32Array(n * 3), spot = (i) => { const u = Math.random(), v = Math.random(); if (idx === 0) { p[i] = -L.x - 0.2 - u * 1.1; p[i + 2] = 0.4 + v * 2.4; } else if (idx === 1) { p[i] = (u * 2 - 1) * L.x; p[i + 2] = -L.z - 0.3 - v * 1.7; } else { p[i] = (i % 2 ? 1 : -1) * (L.x + 0.3 + u * 1.3); p[i + 2] = (v * 2 - 1) * 6.6; } }, lo = [0.8, 0.7, 4.5][idx], hi = [2.5, 4.3, 6.4][idx];
             for (let i = 0; i < n * 3; i += 3) { spot(i); p[i + 1] = lo + Math.random() * (hi - lo); }
@@ -2301,6 +2226,13 @@
           this.update(0, 0.016, { power: 1, heat: 0, moon: 0, hue: '#38bdf8', load: 0.35 });
 
           return { screen: currentCtrl ? currentCtrl.screen : null };
+        },
+
+        // what the decor shop changes: colours of walls and floor (null keeps the room's own), and which built-in things give way
+        decor({ wall, floor, rug, neon, poster }) {
+          if (!currentRoot) return; const own = currentRoot.userData.paint;
+          for (const [k, hex] of [['wall', wall], ['floor', floor]]) for (const [m, base, map] of own[k]) { if (hex == null) { m.color.copy(base); m.map = map; continue; } const q = m.userData.plain ||= plain(map), a = q.avg; m.map = q.map; const t = new THREE.Color(hex); m.color.setRGB(Math.min(9, t.r / a[0]), Math.min(9, t.g / a[1]), Math.min(9, t.b / a[2])); }
+          currentRoot.traverse((o) => { if (o.name === 'rug') o.visible = !rug; if (o.name === 'neon') o.visible = !neon; if (o.name === 'poster') o.visible = !poster; });
         },
 
         update(time, dt, state) {

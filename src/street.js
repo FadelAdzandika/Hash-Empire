@@ -10,7 +10,7 @@
     { mat: ['plast'], trim: [0xf0d9b0, 0xe6c48e], tile: [0x8f4a34, 0x2f8a8f], wall: [0xd59a63, 0xc27248, 0xe8c08a, 0xb5613f, 0xdcae78, 0xcf8a5a], tree: 'cactus', walk: 0xd8ac76, road: 0x5a4a42, leaf: [0x4d7a48, 0x5b8a52, 0x426b3f] }];
   const NAMES = [['BAKERY', 'LAUNDRY', 'HARDWARE', 'NOODLES', 'BOOKS'], ['COCOA', 'SKI HIRE', 'HARDWARE', 'SOUP', 'WOOL'], ['SURF', 'ICE POPS', 'DIVE SHOP', 'JUICE', 'KITES'], ['TEA', 'RUGS', 'HARDWARE', 'DATES', 'LAMPS']];
 
-  window.HEStreet = { ENDX, create(T, { Std, sky, city, stage, cat, day0 = .5 }) {
+  window.HEStreet = { ENDX, create(T, { Std, sky, city, stage, cat, people, day0 = .5 }) {
     const L = LOOK[city], sc = new T.Scene(), V = (x, y, z) => new T.Vector3(x, y, z), solid = [], hits = [], own = [], keep = x => (own.push(x), x);
     let sd = 40 + city * 7 + stage; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd % 10000) / 10000; };
     // everything still is collected per shape and surface and drawn as a few instanced meshes. put('box:brick', ...)
@@ -338,11 +338,31 @@
     const hit = (w, h, d, x, y, z, o) => { const m = new T.Mesh(keep(new T.BoxGeometry(w, h, d)), keep(new T.MeshBasicMaterial({ visible: false }))); m.position.set(x, y, z); m.userData = o; sc.add(m); m.updateMatrixWorld(true); hits.push(m); };
     hit([2.6, 3.4, 4.6][stage], [2.4, 2.8, 4.2][stage], .4, 0, [1.2, 1.4, 2.1][stage], .1, { k: 'home', st: { x: 0, z: 1.3 }, at: V(0, 1.4, 0) }); hit(4.8, 1.7, .7, 0, 1.75, SHOP - .1, { k: 'shop', st: { x: 0, z: SHOP - 1.6 }, at: V(0, 1.55, SHOP - .6) });
 
-    const cD = new T.Color(0xfff3dc), cN = new T.Color(0xa9bafa), cW = new T.Color(); let park = 0, had = 0;
+    // people on the pavements. Lanes are [x, z] points around the trees, benches and barriers
+    const LANES = [
+      [[-41, 1.5], [-17.2, 1.5], [-16, 2.9], [-14.6, 2.9], [-13.4, 1.6], [-12.4, 1.95], [-10, 1.95], [-9, 1.4], [6, 1.45], [6.4, 1.6], [8.2, 1.5], [13.4, 1.5], [14.6, 2.9], [16, 2.9], [17.2, 1.5], [41, 1.5]],
+      [[-41, 12.1], [-17.4, 12.1], [-16.2, 10.35], [-14.4, 10.35], [-12.2, 10.9], [-9.4, 11.25], [-8, 12.15], [-5.4, 12.15], [-4.4, 11.2], [-2.2, 10.75], [2.4, 10.75], [4.2, 11.4], [5.6, 11.95], [7.6, 12.05], [9.4, 11.8], [13, 11.6], [14.4, 10.35], [16.2, 10.35], [17.4, 12.1], [41, 12.1]]];
+    const laneZ = (n, x) => { const l = LANES[n]; for (let i = 1; i < l.length; i++) if (x <= l[i][0]) { const [a, b] = [l[i - 1], l[i]], u = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return l[l.length - 1][1]; };
+    // still: [x, z, turn], otherwise lane, start, direction and speed
+    const cast = people ? [{ still: [1.75, 11.75, .25] }, { still: [-11.5, .95, 1.75] }, { still: [-10.75, .95, -1.6] }, { lane: 0, x: -5.5, dir: 1, v: 1.05 }, { lane: 1, x: 10, dir: -1, v: 1.2 }, { lane: 0, x: 24, dir: -1, v: .95 }, { lane: 1, x: -22, dir: 1, v: 1.12 }].map((c, i) => { const w = (i * 3 + city * 2 + 1) % 8, g = people.person(w); if (people.blob) g.add(people.blob(.8)); if (c.still) { g.position.set(c.still[0], .03, c.still[1]); g.rotation.y = c.still[2]; } else { g.position.set(c.x, .03, laneZ(c.lane, c.x)); g.rotation.y = c.dir * Math.PI / 2; } sc.add(g); return { ...c, i, w, g, wave: 0, hi: 0, wait: 0, go: 1 }; }) : [];
+    for (const c of cast) { hit(.62, 1.75, .62, c.g.position.x, .9, c.g.position.z, { k: 'walker', w: c.w, st: { x: 0, z: 0 }, at: V(0, 1.45, 0) }); c.hit = hits[hits.length - 1]; }
+    const turn = (g, a, k) => { g.rotation.y += Math.atan2(Math.sin(a - g.rotation.y), Math.cos(a - g.rotation.y)) * Math.min(1, k); };
+    const stroll = (time, dt, day, at, busy) => { for (const c of cast) { const p = c.g.position, on = c.w !== busy && (day > .3 || c.i % 3 === 0 || c.i === 4); c.g.visible = on; c.hit.visible = on; if (!on) { c.hit.position.y = -9; continue; }
+        const dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz), face = Math.atan2(dx, dz); let walk = 0, look = 0; if (c.hi > 0) c.hi -= dt; c.wave += ((c.hi > 1 ? 1 : 0) - c.wave) * Math.min(1, dt * 7);
+        if (c.still) { turn(c.g, c.hi > 0 ? face : c.still[2] + (c.i ? 0 : Math.sin(time * .23) * .3), dt * 4); if (c.i && c.hi <= 0) look = Math.sin(time * .5 + c.i * 2) * .25; }
+        else { const ax = p.x + c.dir * .5, ahead = c.dir * dx > -.2 && Math.abs(dx) < 1.15 && Math.abs(dz) < .75, other = cast.some(o => o !== c && !o.still && o.g.visible && o.lane === c.lane && o.dir === c.dir && c.dir * (o.g.position.x - p.x) > 0 && Math.abs(o.g.position.x - p.x) < 1); c.go += ((ahead || other || c.hi > 0 ? 0 : 1) - c.go) * Math.min(1, dt * 6); walk = c.go < .05 ? 0 : c.go; const side = c.dir * .2, z1 = laneZ(c.lane, ax) + side, a = Math.atan2(ax - p.x, z1 - p.z); p.x += Math.sin(a) * c.v * walk * dt; p.z += Math.cos(a) * c.v * walk * dt; turn(c.g, c.hi > 0 ? face : a, dt * 5);
+          if (Math.abs(p.x) > 40.5) { c.dir = -c.dir; c.lane = 1 - c.lane; p.x = Math.sign(p.x) * 40.4; p.z = laneZ(c.lane, p.x); c.g.rotation.y = c.dir * Math.PI / 2; } }
+        if (d < 3.2 && c.hi <= 0) { const r = Math.atan2(Math.sin(face - c.g.rotation.y), Math.cos(face - c.g.rotation.y)); if (Math.abs(r) < 1.7) look = Math.max(-.85, Math.min(.85, r)); }
+        c.look = (c.look || 0) + (look - (c.look || 0)) * Math.min(1, dt * 4); if (d < 30 || (Math.floor(time * 30) + c.i) % 3 === 0) people.pose(c.g, time * (c.still ? 1 : c.v * .82), { walk, wave: c.wave, look: c.look });
+        c.hit.position.set(p.x, .9, p.z); const o = c.hit.userData; o.at.set(p.x, 1.45, p.z); o.st.x = p.x - dx / (d || 1) * -1.1; o.st.z = p.z - dz / (d || 1) * -1.1; } };
+
+    const cD = new T.Color(0xfff3dc), cN = new T.Color(0xa9bafa), cW = new T.Color(); let park = 0, had = 0; const at0 = { x: 0, z: 0 };
     const me = { sc, hits, van, spawn: { x: 0, z: 1.5, yaw: Math.PI },
-      solid: (x, z, r = .3) => Math.abs(x) > ENDX - r || z < HOME + r + .1 || z > SHOP - r - .1 || (van.visible && Math.abs(x - van.position.x) < 2.4 + r && Math.abs(z - van.position.z) < 1 + r) || (tr && Math.abs(x - tr.g.position.x) < tr.len / 2 + r && Math.abs(z - LANE) < .9 + r) || solid.some(b => Math.abs(x - b[0]) < b[2] + r && Math.abs(z - b[1]) < b[3] + r),
+      solid: (x, z, r = .3) => Math.abs(x) > ENDX - r || z < HOME + r + .1 || z > SHOP - r - .1 || (van.visible && Math.abs(x - van.position.x) < 2.4 + r && Math.abs(z - van.position.z) < 1 + r) || (tr && Math.abs(x - tr.g.position.x) < tr.len / 2 + r && Math.abs(z - LANE) < .9 + r) || solid.some(b => Math.abs(x - b[0]) < b[2] + r && Math.abs(z - b[1]) < b[3] + r) || cast.some(c => c.g.visible && Math.hypot(x - c.g.position.x, z - c.g.position.z) < .26 + r && Math.hypot(at0.x - c.g.position.x, at0.z - c.g.position.z) >= .26 + r), cast,
+      greet(w) { const c = cast.find(q => q.w === w); if (c) c.hi = 2.6; },
       // eta: seconds until the van is at the door, 0 when nothing is on its way
-      update(time, dt, { day, eta, at }) {
+      update(time, dt, { day, eta, at, busy }) {
+        if (at) { at0.x = at.x; at0.z = at.z; } stroll(time, dt, day, at0, busy);
         const dk = 1 - day, low = 1 - Math.abs(day * 2 - 1);
         sc.fog.color.setHex(0x263353).lerp(cW.setHex([0xd1dce7,0xd4e6f5,0xb8e2ef,0xf2ceb0][city]),day).lerp(cW.setHex(0xfaa078),low*.45);
          hemi.intensity = .9 + day * .87; hemi.color.copy(cN).lerp(cD, day); hemi.groundColor.setHex(0x3a3f55).lerp(cW.setHex(0xb09a80), day); sun.intensity = .55 + day * 2.1; sun.color.copy(cN).lerp(cW.set(0xffe0b0).lerp(cD, 1 - low), day); noon.forEach(m => m.opacity = day); const lit = Math.max(0, Math.min(1, (day - .4) * 2.4)); F.day(lit); cars.light(day); shopM.forEach(m => m.color.setScalar(1 - lit * .24)); P1.forEach((l, i) => l.intensity = dk * (i > 1 ? 16 : 22) + (i > 1 ? 4 : 0));

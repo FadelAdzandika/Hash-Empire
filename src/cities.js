@@ -11,7 +11,24 @@
   // a ridge line that starts and ends at the same height, so mirrored tiles meet
   const ridge = (g, rng, y, amp, col, step = 32) => { const P = []; for (let x = 0; x <= 512; x += step) P.push([x, x && x < 512 ? y - rng() * amp : y - amp * 0.4]); g.fillStyle = col; g.beginPath(); g.moveTo(0, 256); P.forEach(p => g.lineTo(...p)); g.lineTo(512, 256); g.fill(); return P; };
   const glowDot = (g, x, y, r, c) => { const m = g.createRadialGradient(x, y, 1, x, y, r); m.addColorStop(0, c); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const PAINT = [null,
+  const PAINT = [
+    (g, rng, noon) => { // terraces, chimneys, a clock tower and a dome over the river haze
+      fill(g, noon ? ['#6ba3cf', '#b9d8e4', '#f6e9cf'] : ['#0b1226', '#27315a', '#7b4a63', '#e0905f'], 0, 214); g.fillRect(0, 0, 512, 256);
+      if (!noon) { for (let i = 0; i < 80; i++) { g.fillStyle = `rgba(255,242,226,${0.2 + rng() * 0.6})`; g.fillRect(rng() * 512, rng() * 100, 1.4, 1.4); } g.fillStyle = '#fff1cf'; g.beginPath(); g.arc(398, 46, 12, 0, TAU); g.fill(); glowDot(g, 398, 46, 60, 'rgba(255,238,200,0.35)'); }
+      else for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(255,255,255,0.24)'; g.beginPath(); g.ellipse([80, 230, 420][i % 3] + rng() * 54, [46, 76, 34][i % 3] + rng() * 12, 20 + rng() * 22, 6 + rng() * 5, 0, 0, TAU); g.fill(); }
+      const gable = (x, w, y, k, wall, roof, lit) => { g.fillStyle = wall; g.fillRect(x, y, w, 256 - y); g.fillStyle = roof; g.beginPath();
+        if (k === 0) { g.moveTo(x - 2, y + 1); g.lineTo(x + w / 2, y - w * 0.5); g.lineTo(x + w + 2, y + 1); } else if (k === 1) { g.moveTo(x - 2, y + 1); g.lineTo(x + 4, y - 12); g.lineTo(x + w - 4, y - 12); g.lineTo(x + w + 2, y + 1); } else { g.moveTo(x - 2, y + 1); g.lineTo(x - 2, y - 4); g.lineTo(x + w + 2, y - 4); g.lineTo(x + w + 2, y + 1); } g.fill();
+        g.fillStyle = wall; g.fillRect(x + w * 0.7, y - (k ? 20 : w * 0.36 + 6), 5, 14); g.fillStyle = roof; g.fillRect(x + w * 0.7 - 1, y - (k ? 21 : w * 0.36 + 7), 7, 2.5);
+        const n = Math.max(2, Math.floor(w / 10)), s = w / n; for (let r = y + 6; r < 250; r += 13) for (let i = 0; i < n; i++) { const on = rng(); g.fillStyle = noon ? (on > 0.3 ? lit : '#dfeaf0') : on > 0.5 ? '#ffd48a' : on > 0.42 ? '#ffb765' : 'rgba(10,14,30,0.55)'; g.fillRect(x + i * s + s / 2 - 2, r, 4, 7); } };
+      const row = (y0, a, walls, roofs, lit, w0) => { let x = 0, i = 0; while (x < 512) { let w = w0 + Math.floor(rng() * w0 * 0.7); if (512 - x - w < w0 * 0.7) w = 512 - x; gable(x, w, y0 - rng() * a, Math.floor(rng() * 3), walls[i % walls.length], roofs[Math.floor(rng() * roofs.length)], lit); x += w; i++; } };
+      const haze = (y, c) => { fill(g, ['rgba(' + c + ',0)', 'rgba(' + c + ',0.5)'], y - 40, y + 50); g.fillRect(0, y - 40, 512, 256); };
+      row(166, 26, noon ? ['#a9b4bd', '#b9b0aa', '#a4adb0'] : ['#3a3553', '#413a58', '#352f4c'], noon ? ['#8a94a0', '#a18f8a'] : ['#2b2844', '#33294a'], '#8b9aa6', 22); haze(170, noon ? '246,233,207' : '190,110,96');
+      { const w = noon ? '#b08a72' : '#3b2c42', r = noon ? '#5d8a80' : '#263550'; g.fillStyle = w; g.fillRect(122, 104, 24, 152); g.fillRect(118, 100, 32, 5); g.fillStyle = r; g.beginPath(); g.moveTo(118, 100); g.lineTo(134, 62); g.lineTo(150, 100); g.fill(); g.fillRect(133, 52, 2, 12); g.fillStyle = noon ? '#fbf3de' : '#ffdf9c'; g.beginPath(); g.arc(134, 118, 8, 0, TAU); g.fill(); if (!noon) glowDot(g, 134, 118, 24, 'rgba(255,214,140,0.4)'); g.strokeStyle = '#2b2430'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(134, 118); g.lineTo(134, 112.5); g.moveTo(134, 118); g.lineTo(138, 120); g.stroke();
+        g.fillStyle = noon ? '#c2a68c' : '#43324a'; g.fillRect(318, 142, 62, 114); g.fillRect(328, 128, 42, 16); g.fillStyle = r; g.beginPath(); g.arc(349, 129, 21, Math.PI, TAU); g.fill(); g.fillRect(346, 96, 6, 14); g.beginPath(); g.moveTo(345, 97); g.lineTo(349, 86); g.lineTo(353, 97); g.fill(); g.fillStyle = noon ? '#7f97a3' : '#ffcf86'; for (let i = 0; i < 4; i++) g.fillRect(331 + i * 10, 133, 5, 8); }
+      row(206, 24, noon ? ['#b0664a', '#d6b78c', '#8f9d94', '#c07f5e', '#7e8fa0'] : ['#2c2136', '#33273a', '#262338', '#382838'], noon ? ['#7a4234', '#566270', '#8a4e3c'] : ['#1a1728', '#211b2e'], '#40566a', 30); haze(216, noon ? '246,233,207' : '150,80,80');
+      for (let i = 0; i < 30; i++) { const x = i * 17.6 + rng() * 6, r = 9 + rng() * 9; g.fillStyle = noon ? ['#4f8a4a', '#63a057', '#3f743f'][i % 3] : ['#141a22', '#192028', '#10161d'][i % 3]; g.beginPath(); g.arc(x, 246 - rng() * 6, r, 0, TAU); g.fill(); }
+      g.fillStyle = noon ? '#40703f' : '#0f141b'; g.fillRect(0, 246, 512, 10); if (!noon) for (let i = 0; i < 6; i++) { const x = 40 + i * 86; g.fillStyle = '#ffdf9c'; g.fillRect(x - 1.5, 234, 3, 4); glowDot(g, x, 236, 16, 'rgba(255,205,120,0.5)'); }
+    },
     (g, rng, noon) => { // mountains, pines, northern lights
       fill(g, noon ? ['#6fa6d6', '#bcd9ea', '#eef4f5'] : ['#050b1a', '#0d2140', '#24476a'], 0, 256); g.fillRect(0, 0, 512, 256);
       if (!noon) { for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(235,244,255,${0.3 + rng() * 0.6})`; g.fillRect(rng() * 512, rng() * 130, 1.4, 1.4); }
@@ -44,7 +61,7 @@
     }];
   // A pocket of town at the waterline, foot of the mountain or edge of the dunes.
   const paint = (g, city, rng, noon) => {
-    PAINT[city](g,rng,noon);
+    PAINT[city](g,rng,noon); if(!city) return;
     const y=[0,215,161,202][city], x=[0,317,99,353][city];
     const palette=[null,['#97524a','#507386','#69463d'],['#f4b288','#ffefcc','#64b9b4'],['#d38450','#e7ae72','#b76645']][city];
     const roof=noon?['','#eef8ff','#287e88','#206d72'][city]:'#273047';

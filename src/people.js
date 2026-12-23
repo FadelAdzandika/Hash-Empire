@@ -20,7 +20,7 @@ window.HEPeople = { create(T, { Std }) {
   const tint=(c,k)=>new T.Color(c).multiplyScalar(k).getHex();
   const V=(x,y,z)=>new T.Vector3(x,y,z);
   // Bake each joint into one indexed mesh. Keep separate normals at garment seams.
-  function bake(draw) {
+  function bake(draw, lo) {
     const p=[], n=[], colors=[], index=[];
     function append(g,c,x=0,y=0,z=0,rz=0,ry=0) {
       g.rotateZ(rz).rotateY(ry).translate(x,y,z);
@@ -29,16 +29,16 @@ window.HEPeople = { create(T, { Std }) {
       for(let i=0;i<g.attributes.position.count;i++) colors.push(col.r,col.g,col.b);
       for(const i of g.index.array) index.push(i+base);
     }
-    const oval=(c,x,y,z,a,b,d,r=0,m=10,h=6,ry=0)=>append(new T.SphereGeometry(1,Math.round(m*1.7),Math.round(h*1.7)).scale(a,b,d),c,x,y,z,r,ry);
+    const oval=(c,x,y,z,a,b,d,r=0,m=10,h=6,ry=0)=>append(new T.SphereGeometry(1,lo?Math.max(6,Math.round(m*.8)):Math.round(m*1.7),lo?Math.max(4,Math.round(h*.8)):Math.round(h*1.7)).scale(a,b,d),c,x,y,z,r,ry);
     const box=(c,x,y,z,a,b,d,r=0,ry=0)=>append(new T.BoxGeometry(a,b,d),c,x,y,z,r,ry);
     function line(c,r,points,count=6) {
       append(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>V(...a))),count,r,5,false),c);
     }
     // Horizontal sections from bottom to top: height, lateral/depth radii, centre z/x.
     function cut(c,rows,m=12) {
-      const g=new T.BufferGeometry(), a=[], ix=[]; m*=2;
+      const g=new T.BufferGeometry(), a=[], ix=[]; if(!lo) m*=2;
       // round off tall profiles: two extra sections between each pair, on a Catmull-Rom curve
-      if(rows.length===5||rows.length>6) rows=rows.flatMap((r,j)=>j===rows.length-1?[r]:[0,1/3,2/3].map(t=>[0,1,2,3,4].map(k=>{
+      if(!lo&&(rows.length===5||rows.length>6)) rows=rows.flatMap((r,j)=>j===rows.length-1?[r]:[0,1/3,2/3].map(t=>[0,1,2,3,4].map(k=>{
         const at=i=>rows[Math.max(0,Math.min(rows.length-1,i))][k]||0, p=at(j-1), q=at(j), v=at(j+1), w=at(j+2);
         return k?.5*(2*q+(v-p)*t+(2*p-5*q+4*v-w)*t*t+(3*q-p-3*v+w)*t*t*t):q+(v-q)*t;
       })));
@@ -58,13 +58,13 @@ window.HEPeople = { create(T, { Std }) {
     for(const [key,a] of Object.entries({position:p,normal:n,color:colors})) g.setAttribute(key,new T.Float32BufferAttribute(a,3));
     g.setIndex(index); return g.scale(.001,.001,.001);
   }
-  function person(w) {
+  function person(w, lo) {
     w%=cast.length;
     const [skin,hair,top,pants,trim,shoulder,waist,hip,width]=cast[w];
     const beard=w===0||w===4, specs=[3,5,7].includes(w), dark=tint(top,.57), warm=tint(skin,.74);
-    const root=new T.Group(), parts=cache[w] ||= {}, u=root.userData={w,arms:[],legs:[]};
+    const root=new T.Group(), parts=cache[lo?w+20:w] ||= {}, u=root.userData={w,arms:[],legs:[]};
     function joint(parent,key,x,y,z,draw) {
-      const mesh=new T.Mesh(parts[key] ||= bake(draw),mat);
+      const mesh=new T.Mesh(parts[key] ||= bake(draw,lo),mat);
       mesh.position.set(x/1000,y/1000,z/1000); parent.add(mesh); return mesh;
     }
     const hem=Math.max(waist,beard?220:204), D=beard?156:w===7?148:130, chest=shoulder-9;

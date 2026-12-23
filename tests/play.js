@@ -21,7 +21,8 @@ const { run } = require('./cdp.js'), fs = require('fs'), p = require('path'), os
       if (s.busy) { await sleep(150); continue; } const smoke = s.racks.findIndex(r => r[2]), loose = s.racks.findIndex(r => r[0] < 2);
       if (s.trip) { act = 'breaker'; await go('breaker'); continue; } if (smoke >= 0) { act = 'cool'; await go('rack', smoke); await sleep(900); continue; }
       if (s.hand) { act = 'install'; const i = s.racks.findIndex(r => r[1] < 6), j = i >= 0 ? i : s.racks.findIndex(r => r[3] < s.best); await go('rack', Math.max(0, j)); await sleep(500); continue; }
-      if (s.boxes) { act = 'box'; if (!await go('box')) await sleep(200); if (clicks < 6) await snap('box-open'); if (s.goal === 7) { await sleep(350); const m = (await st()).msg; if (!/^Special card/.test(m)) { bad++; console.log('GAGAL no special in the first mystery box:', m); } await snap('special'); } continue; }
+      if (s.boxes) { act = 'box'; if (!await go('box')) await sleep(200); if (clicks < 6) await snap('box-open'); if (s.goal === 7) { await sleep(350); const q = await st(), m = q.msg; if (q.goal === 7) continue; // a box of plain cards, the mystery box is still on the way
+        if (!/^Special card/.test(m)) { bad++; console.log('GAGAL no special in the first mystery box:', m); } await snap('special'); } continue; }
       if (loose >= 0) { act = 'cable'; if (!s.cab) { await go('rack', loose); if (s.goal < 3) await snap('cable'); } else { await go('port', loose); if (s.goal < 3) await snap('plugged'); } continue; }
       if (s.goal === 9 && s.up >= 0) { act = 'follow'; await tap('c', 'KeyC'); await sleep(300); await tap(String(s.up + 1), 'Digit' + (s.up + 1)); await sleep(300); continue; }
       if (s.coins * s.price > 6 && (s.goal === 9 ? s.rel > 2.2 : s.rel > .85 && s.ev !== 'moon')) { act = 'sell'; await tap('q', 'KeyQ'); await sleep(150); }
