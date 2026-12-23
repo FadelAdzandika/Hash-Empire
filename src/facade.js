@@ -9,7 +9,7 @@
     wood: 'float q=u.y/.2,f=fract(q);c*=.93+.1*h1(vec2(floor(q),floor(u.x*.35+h1(vec2(floor(q),3.))*9.)));c*=1.-.34*(1.-smoothstep(0.,.16+fwidth(q),f))*clamp(1.4-fwidth(q)*2.4,0.,1.);c*=.97+.06*ns(u*vec2(2.,24.));',
     roof: GRID('.34', '.26') + 'c*=mix(1.,.76+.4*h1(id),far);c*=mix(1.,.62+.5*smoothstep(0.,.35,f.y),far);c*=1.-.25*(1.-smoothstep(.0,.015+px,d.x))*far;',
     metal: 'float q=u.x/.3,s=sin(q*6.2832);float far=clamp(1.5-fwidth(q)*3.,0.,1.);if(abs(vN.y)<.5)c*=1.+far*.16*s;c*=.95+.08*ns(u*vec2(3.,.4));',
-    pave: 'vec2 b=u/vec2(.8,.8),f=fract(b),d=min(f,1.-f)*.8;float px=fwidth(u.x)+fwidth(u.y),far=clamp(1.2-px*7.,0.,1.);c*=mix(1.,.91+.16*h1(floor(b)),far);c*=1.-.28*(1.-smoothstep(.006,.014+px,min(d.x,d.y)))*far;c*=.95+.1*ns(u*3.);',
+    pave: 'vec2 b=u/vec2(.76,.48);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b),d=min(f,1.-f)*vec2(.76,.48);float px=fwidth(u.x)+fwidth(u.y),far=clamp(1.2-px*7.,0.,1.);c*=mix(1.,.91+.16*h1(floor(b)),far);c*=1.-.28*(1.-smoothstep(.006,.014+px,min(d.x,d.y)))*far;c*=.95+.1*ns(u*3.);c*=.71+.29*smoothstep(.0,1.15,min(abs(u.y),abs(u.y-13.)));',
     road: 'c*=.86+.16*ns(u*.55)+.12*ns(u*vec2(.25,3.))*.6;c*=1.+(h1(floor(u*45.))-.5)*.16*clamp(1.3-(fwidth(u.x)+fwidth(u.y))*30.,0.,1.);'
   };
   // Shop goods, painted once per kind of shop
@@ -36,7 +36,7 @@
     const wall = k => { const m = keep(new Std({ color: 0xffffff })); m.onBeforeCompile = s => { vs(s); s.fragmentShader = vary + NOISE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 c=diffuseColor.rgb;vec3 n=abs(vN);vec2 u=n.x>.7?vP.zy:n.y>.9?vP.xz:vP.xy;${k === 'roof' ? 'if(n.x>.1&&n.x<.98&&n.y>.1)u=vec2(vP.z,vP.x/n.y);' : ''}${FAC[k]}diffuseColor.rgb=c;}`); }; m.customProgramCacheKey = () => 'he-' + k; return m; };
     // white panes are rooms with the light on, others are dark. By day they all mirror the sky
     const pane = keep(new T.MeshBasicMaterial({ color: 0xffffff })); pane.onBeforeCompile = s => { s.uniforms.uD = uD; vs(s); s.fragmentShader = vary + NOISE + 'uniform float uD;\nvec3 S(float r,float g,float b){return pow(vec3(r,g,b),vec3(2.2));}\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      {vec2 q=vL.xy+.5;float h=h1(floor(vI.xy*7.)),lit=step(.8,vColor.r),cur=1.-smoothstep(0.,.06,abs(abs(q.x-.5)-.5)-.17-.03*sin(q.y*9.+h*6.)-.04*h);vec3 on=mix(S(1.,.74,.42),S(1.,.9,.66),h)*(.78+.45*q.y);on=mix(on,on*S(.93,.72,.6),cur*step(.3,h));on*=1.-.35*step(.72,h)*step(.45,q.y)*(.75+.25*step(.5,fract(q.y*14.)));
+      {vec2 q=vL.xy+.5;float h=h1(floor(vI.xy*7.)),lit=step(.8,vColor.r),cur=1.-smoothstep(0.,.06,abs(abs(q.x-.5)-.5)-.09-.03*sin(q.y*9.+h*6.)-.04*h);vec3 on=mix(S(1.,.74,.42),S(1.,.9,.66),h)*(.78+.45*q.y);on=mix(on,on*S(.93,.72,.6),cur*step(.3,h));on*=1.-.35*step(.72,h)*step(.45,q.y)*(.75+.25*step(.5,fract(q.y*14.)));
       vec3 off=S(.13,.17,.27)+S(.3,.38,.5)*.25*q.y;float d=vP.x+vP.z+vP.y*.55,st=smoothstep(.0,.02,fract(d*.42+h*.3)-.62)*(1.-smoothstep(.28,.3,fract(d*.42+h*.3)-.62));vec3 dy=mix(S(.3,.4,.5),S(.68,.82,.93),smoothstep(.0,1.1,q.y))+.1*st;dy=mix(dy,S(.86,.84,.78),cur*.55*step(.35,h));dy=mix(dy,on*.8,lit*.12);diffuseColor.rgb=mix(mix(off,on,lit),dy,uD);}`); }; pane.customProgramCacheKey = () => 'he-pane';
     const mats = {}; return { mat: k => k === 'pane' ? pane : mats[k] ||= wall(k), day: d => uD.value = d };
   } };

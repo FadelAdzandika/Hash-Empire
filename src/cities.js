@@ -42,5 +42,34 @@
       [[196, 20], [214, 16], [234, 12]].forEach(([y, a], i) => { const c = (noon ? [['#e8b878', '#d59a5c'], ['#efc789', '#dba769'], ['#f5d59c', '#e2b577']] : [['#7b3a3c', '#552838'], ['#5a2a36', '#3c1c2e'], ['#381a2a', '#261220']])[i]; fill(g, c, y - a, 256); g.beginPath(); g.moveTo(0, 256); g.lineTo(0, y); for (let x = 0; x <= 512; x += 8) g.lineTo(x, y - a * Math.sin(x / 512 * TAU * (i + 1) + i) * Math.sin(x / 512 * Math.PI)); g.lineTo(512, 256); g.fill(); });
       g.strokeStyle = noon ? '#4d7a48' : '#1a0d1a'; g.lineCap = 'round'; for (const [x, y, s] of [[76, 246, 1.3], [214, 226, 0.8], [330, 250, 1.6], [452, 236, 1]]) { g.lineWidth = 9 * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 44 * s); g.stroke(); g.lineWidth = 6 * s; g.beginPath(); g.moveTo(x, y - 16 * s); g.lineTo(x + 13 * s, y - 16 * s); g.lineTo(x + 13 * s, y - 32 * s); g.moveTo(x, y - 24 * s); g.lineTo(x - 12 * s, y - 24 * s); g.lineTo(x - 12 * s, y - 37 * s); g.stroke(); }
     }];
-  window.HECity = { CITY, paint: (g, city, rng, noon) => PAINT[city](g, rng, noon) };
+  // A pocket of town at the waterline, foot of the mountain or edge of the dunes.
+  const paint = (g, city, rng, noon) => {
+    PAINT[city](g,rng,noon);
+    const y=[0,215,161,202][city], x=[0,317,99,353][city];
+    const palette=[null,['#97524a','#507386','#69463d'],['#f4b288','#ffefcc','#64b9b4'],['#d38450','#e7ae72','#b76645']][city];
+    const roof=noon?['','#eef8ff','#287e88','#206d72'][city]:'#273047';
+    g.save(); g.translate(x,y);
+    for(let i=-3;i<=3;i++){
+      const X=i*15,H=i===0?43:10+((i+4)*7)%16;
+      g.fillStyle=noon?palette[(i+3)%3]:['#322737','#473043','#25243c'][(i+3)%3];
+      g.fillRect(X-8,-H,16,H);
+      g.fillStyle=roof;
+      if(city===1){
+        g.beginPath(); g.moveTo(X-10,-H+1);g.lineTo(X,-H-(i?8:17));g.lineTo(X+10,-H+1);g.fill();
+      } else if(city===3 && i%2===0){
+        g.beginPath(); g.arc(X,-H,8,Math.PI,TAU);g.fill();
+      } else {
+        g.fillRect(X-9,-H-2,18,3);
+        if(!i) for(let j=0;j<3;j++) g.fillRect(X-7+j*2,-H-5-j*3,14-j*4,3);
+      }
+      for(let j=5;j<H-2;j+=7) for(const u of [-4,2]){
+        g.fillStyle=noon?'#41586a':(i+j+u)%3?'#ffd896':'#191e31';
+        g.fillRect(X+u,-j,2.6,3.5);
+      }
+    }
+    g.fillStyle='#ffdda0';g.beginPath();g.arc(0,-35,5,0,TAU);g.fill();
+    g.strokeStyle='#413743';g.lineWidth=1.2;g.beginPath();g.moveTo(-2,-37);g.lineTo(0,-35);g.lineTo(3,-37);g.stroke();
+    g.restore();
+  };
+  window.HECity = { CITY, paint };
 })();

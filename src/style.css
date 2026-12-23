@@ -18,7 +18,7 @@ body.solo #app, body.full #app { position: fixed; inset: 0; width: auto; height:
 #cash { position: relative; }
 #cash.bill::after { content: attr(data-b); position: absolute; left: 0; bottom: 100%; font-size: 16px; color: #ff9c8a; opacity: 0; animation: bill 1.5s ease-out; }
 @keyframes bill { 0% { opacity: 0; transform: translateY(8px); } 20%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
-#rate { font-size: 15px; font-weight: 600; color: #7be0b3; }
+#rate { font-size: 15px; font-weight: 600; color: #7be0b3; text-shadow: 0 0 2px #0d1a15, 0 0 3px #0d1a15, 0 1px 5px #0d1a15; }
 #rate.off { color: #ff9c8a; }
 .plate { padding: 8px 10px 10px 12px; border-radius: 6px; background: rgba(21, 24, 27, .9); }
 .sale { display: flex; align-items: center; font-size: 14px; white-space: nowrap; }

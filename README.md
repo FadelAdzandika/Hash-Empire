@@ -93,6 +93,7 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
 | `src/cars.js` | Cars and the delivery van |
 | `src/street.js` | The street outside: houses per city, Card Corner, traffic |
+| `src/people.js` | The eight customers |
 | `src/corner.js` | The display case, the order bench, customers |
 | `src/layout.js` | Room sizes and object positions |
 | `src/sound.js` | Synthesized sound |
