@@ -29,13 +29,15 @@ Cards and mystery boxes come by van and take a minute. Anything ordered while th
 
 Racks overheat only while the cards make more than 80% of the heat the cooling can take, so enough cooling ends the problem. The rack mister cools overheated racks without a click.
 
-Mystery boxes can hold special cards with twice the output. There are four sets of four, and the set in the boxes changes every game day. Each full set in the Album gives a lasting bonus, even after the cards are replaced: better sale prices, lower power use, more output or a slower overclock. All 16 add another 25% output.
+Click the door to go outside. The street looks different in every city, and the delivery van really pulls up there. Card Corner, across the road, sells packs of three trading cards. There are 24 to collect, in four sets of six, and some are rare or holo. A full set gives a lasting bonus: better sale prices, lower power use, more output or a slower overclock. All 24 add another 25% output. Five spares can be swapped for any missing card, and the Binder on the computer shows the collection.
+
+Mystery boxes can hold special graphics cards with twice the output.
 
 After $5 million the game goes on without an end: Tuning has no last level and the goals keep coming. While the game is closed the rig runs on low power and pays out up to two minutes of income.
 
 The cat that moves in after the second rack can be petted, and brings a present once a day. Its name is set in Save.
 
-After $5 million in one city the company can be sold in BigSpace. Everything restarts in a new city with other views and colours, and each star earned adds 50% output for good. The album, the cat and the place on the board stay.
+After $5 million in one city the company can be sold in BigSpace. Everything restarts in a new city with other views and colours, and each star earned adds 50% output for good. The trading cards, the cat and the place on the board stay.
 
 ## Online saves
 
@@ -65,6 +67,7 @@ node tests/ctl.js        # mouse and keyboard controls in headless Chrome
 node tests/phone.js      # landscape layout on emulated phones
 node tests/social.js     # time away, settings, visiting, share picture
 node tests/play.js       # a first session with real clicks, from the first box to the loft
+node tests/street.js     # going outside, traffic, card packs, trades, the binder
 node tests/city.js       # selling the company and moving to a new city
 node tests/api.js        # save API and online saving, with an in-memory database
 node tests/server.js     # run the online version locally on port 5180
@@ -79,6 +82,10 @@ The browser tests look for Chrome at its default Windows path. Set `CHROME` to u
 | `src/world.js` | Rooms, lighting, textures |
 | `src/cities.js` | Views and colours of the cities |
 | `src/models.js` | Racks, cards, cat, props |
+| `src/cards.js` | The 24 trading cards, drawn in SVG |
+| `src/facade.js` | Brick, plaster, roof and window shaders, shop interiors |
+| `src/cars.js` | Cars and the delivery van |
+| `src/street.js` | The street outside: houses per city, Card Corner, traffic |
 | `src/layout.js` | Room sizes and object positions |
 | `src/sound.js` | Synthesized sound |
 | `src/clutter.js` | Cables, boxes, mugs and notes that grow with the rig |

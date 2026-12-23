@@ -5,7 +5,7 @@ window.HE_DEMO = a => {
     if (st) { S.cash = 1e8; while (S.racks.length < sim.slots()) sim.buy('rack'); S.goal = 99; sim.buy('move'); ok('pindah ke ' + HELayout[S.stage].id, S.stage === st); }
     S.cash = 1e9; while (S.racks.length < sim.slots() && sim.buy('rack')); for (const k of ['power', 'cooler', 'robot', 'autosell', 'racklv', 'desk']) for (let i = 0; i < 8 && !sim.locked(k) && sim.cost(k) !== null; i++) if (!sim.buy(k)) break;
     S.robot = 0; const sp = { x: HELayout[st].spawn.x, z: HELayout[st].spawn.z }; S.boxes = []; sim.buy('card1'); sim.land(); a.furnish(); let bad = [], long = 0;
-    for (const o of hits.map(h => h.userData)) { a.closePC(); P.x = sp.x; P.z = sp.z; P.goal = null; S.coins = 5; const H = o.k === 'box' ? S.boxes.length : 0; a.go(o); let n = 0; while (P.path && n++ < 1500) step(1 / 60); long = Math.max(long, n); if (!a.reach(o)) bad.push(o.k + (o.i ?? '')); }
+    for (const o of hits.map(h => h.userData)) { a.closePC(); P.x = sp.x; P.z = sp.z; P.goal = null; S.coins = 5; const H = o.k === 'box' ? S.boxes.length : 0; a.go(o); let n = 0; while (P.path && n++ < 1500) step(1 / 60); long = Math.max(long, n); if (o.k === 'exit') { if (!/Go inside/.test($('pcb').textContent)) bad.push('exit'); $('pcb').click(); if (/Go inside/.test($('pcb').textContent)) bad.push('home'); continue; } if (!a.reach(o)) bad.push(o.k + (o.i ?? '')); }
     ok(HELayout[st].id + ': ' + hits.length + ' objek terjangkau, terlama ' + (long / 60).toFixed(1) + ' dtk ' + bad.join(','), !bad.length);
     P.x = sp.x; P.z = sp.z; let nan = false; for (let i = 0; i < 600; i++) { step(1 / 60); if (!isFinite(S.cash + S.coins + P.x)) nan = true; } ok('angka aman', !nan);
   }

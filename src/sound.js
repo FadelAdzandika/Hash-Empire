@@ -71,6 +71,10 @@
       rally() { [587, 659, 784].forEach((f, i) => hit(f, BELL, .055, i * .1)); },
       crash() { [494, 415, 330].forEach((f, i) => hit(f, BELL, .055, i * .15)); },
       build() { [0, .13, .22].forEach((t, i) => { hit([310, 260, 180][i], STEEL, .16, t); air({ f: 1400, d: .02, v: .2, t }); }); me.thud(.7, .3); },
+      // outside: a bird by day, a cricket by night
+      chirp(day) { const p = r(-.7, .7); if (day) { const f = r(2300, 3300), n = 2 + R() * 3 | 0; for (let i = 0; i < n; i++) glide(f * r(.95, 1.1), f * r(1.15, 1.35), .06, .012, i * r(.09, .13)); } else for (let i = 0; i < 9; i++) air({ f: 4300, q: 30, d: .018, a: .006, v: .1, t: i * .045 + (i / 3 | 0) * .12, pan: p }); },
+      door() { air({ f: 300, type: 'lowpass', d: .3, a: .06, v: .4 }); hit(120, WOOD, .3, .05); hit(260, STEEL, .06, .3); },
+      flip() { air({ f: 1300, to: 2600, q: .8, d: .07, a: .02, v: .2 }); hit(900, WOOD, .05, .07); },
       drive() { me.thud(.6); air({ b: brown, f: 260, type: 'lowpass', a: .15, d: 1.1, v: .12 }); }
     };
     room(0); return me;

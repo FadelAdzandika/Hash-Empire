@@ -12,7 +12,7 @@
     { n: 'Pebble', p: .5, y: 40, e: .45, sd: .05, d: 'Hardly moves, light on power' },
     { n: 'Comet', p: 250, y: .08, e: .95, sd: .55, d: 'Wild swings, heavy on power' },
     { n: 'Moth', p: 4, y: 5, e: .6, sd: .07, d: 'High at night, low by day' }], GAIN = 1.5;
-  // special cards from mystery boxes: 4 sets of 4, each found card stays in the album. [name, shell, trim, light]
+  // special cards from mystery boxes: 4 looks of 4. [name, shell, trim, light]
   const SETS = [
     { n: 'Sweet Shop', b: 'Coins sell for 10% more', c: [['Mint Chip', 0x8fdcc0, 0x5a3a2a, '#8fffd9'], ['Bubblegum', 0xf08bb8, 0xfff1f6, '#ff9fd0'], ['Caramel', 0xc27a34, 0xf7dcae, '#ffc06a'], ['Blueberry', 0x4a55b8, 0xcdd3ff, '#8c9bff']] },
     { n: 'Deep Sea', b: 'Cards use 20% less power', c: [['Coral', 0xf26d5b, 0xffd9cc, '#ff8f7a'], ['Kelp', 0x2f6b45, 0xa8d08a, '#7fe08a'], ['Pearl', 0xe9e4da, 0xb9c9d6, '#f3f0ff'], ['Abyss', 0x0f2740, 0x2a9fb8, '#25d5f2']] },
@@ -57,12 +57,13 @@
   const short = n => { const U = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No']; let i = 0; while (n >= 999.5 && i < U.length - 1) { n /= 1000; i++; } return n >= 1e4 ? n.toExponential(1) + U[i] : +n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + U[i]; };
   // a believable rig for each house player, from what they earned
   const house = i => { const [n, e] = RIVALS[i], stage = e < 5e3 ? 0 : e < 26e4 ? 1 : 2, lo = [60, 5e3, 26e4][stage], hi = [5e3, 26e4, 1e8][stage], u = Math.min(1, Math.log(e / lo) / Math.log(hi / lo)), racks = Math.max(1, Math.round(SLOTS[stage] * (.25 + .75 * u))), top = stage ? 2 + stage + Math.round(u) : 1 + Math.round(2 * u); return { name: n, stage, earned: e, grade: 2 + Math.round(3 * u), house: 1, rackLv: stage + 1, desk: stage + 1, cool: stage * 2 + 1, robot: stage, tune: 0, racks: Array.from({ length: racks }, (_, r) => ({ c: Array.from({ length: 6 }, (_, j) => r === racks - 1 && j > 3 ? null : { t: Math.max(1, top - ((r * 3 + j * 2 + i) % 5 === 0 ? 1 : 0)), g: (r * 7 + j + i) % 23 === 0 ? 1 : 0, ...((r * 5 + j * 3 + i) % 19 === 7 && { s: 1 + (r * 3 + j + i) % 16 }) }) })) }; };
-  const fresh = () => ({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], ways: [], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], alb: [], news: [], tune: 0, mine: 0, clk: 0, runs: 0, stars: 0, base: 0, cat: null, v: 3 });
+  const fresh = () => ({ cash: 30, coins: 0, price: 20, stage: 0, racks: [{ p: 0, c: [{ t: 1 }, null, null, null, null, null] }], boxes: [{ k: 'card', t: 1, g: 0, n: 1 }], ways: [], hand: [], pow: 0, cool: 0, rackLv: 1, desk: 1, robot: 0, auto: 0, earned: 0, goal: 0, gr: [0, 0, 0], col: {}, news: [], tune: 0, mine: 0, clk: 0, runs: 0, stars: 0, base: 0, cat: null, v: 3 });
   function create(saved, on = () => {}, rnd = Math.random) {
     const S = Object.assign(fresh(), saved || {});
     // two goals were added in version 2, one more in version 3
     if (saved && !(saved.v >= 2)) { const g = saved.goal || 0; S.goal = g + (g >= 2) + (g >= 9); } if (saved && !(saved.v >= 3)) S.goal += S.goal >= 8; S.v = 3;
-    if (!COIN[S.mine]) S.mine = 0; if (!Array.isArray(S.px) || S.px.length !== COIN.length || !S.px.every(v => v > 0 && isFinite(v))) { S.px = COIN.map(c => c.p); if (!S.mine && S.price > 0) S.px[0] = S.price; } S.price = S.px[S.mine]; S.ways = Array.isArray(S.ways) ? S.ways.filter(w => w && w.eta >= 0 && w.d > 0 && Array.isArray(w.b)) : []; if (!S.led) S.led = { in: 0, pw: 0 }; S.alb = Array.isArray(S.alb) ? [...new Set(S.alb.filter(x => Number.isInteger(x) && x > 0 && x < 17))] : []; S.news = Array.isArray(S.news) ? S.news.filter(n => n && n.r && STORY[n.c] && SRC[n.s]).slice(0, 5) : [];
+    if (!COIN[S.mine]) S.mine = 0; if (!Array.isArray(S.px) || S.px.length !== COIN.length || !S.px.every(v => v > 0 && isFinite(v))) { S.px = COIN.map(c => c.p); if (!S.mine && S.price > 0) S.px[0] = S.price; } S.price = S.px[S.mine]; S.ways = Array.isArray(S.ways) ? S.ways.filter(w => w && w.eta >= 0 && w.d > 0 && Array.isArray(w.b)) : []; if (!S.led) S.led = { in: 0, pw: 0 }; { // trading cards: id to how many. The old album had 16 entries in sets of 4; full sets stay full
+      const c = {}; for (const k in S.col || {}) if (+k > 0 && +k <= 24 && S.col[k] > 0) c[+k] = Math.floor(S.col[k]); const A = Array.isArray(S.alb) ? S.alb.filter(x => x > 0 && x < 17) : []; for (const x of A) { const g = (x - 1) >> 2, all = [1, 2, 3, 4].every(k => A.includes(g * 4 + k)); for (let j = 1; j <= (all ? 6 : 0); j++) c[g * 6 + j] ||= 1; c[g * 6 + (x - 1) % 4 + 1] ||= 1; } S.col = c; delete S.alb; } S.news = Array.isArray(S.news) ? S.news.filter(n => n && n.r && STORY[n.c] && SRC[n.s]).slice(0, 5) : [];
     const st = { open: 0, inst: 0, sold: 0, myst: 0, high: 0, swap: 0, trips: 0, smokes: 0, booms: 0, moons: 0 }, hists = COIN.map((c, k) => Array(90).fill(S.px[k]));
     let trip = false, over = 0, oc = 0, ocOn = false, ocLock = 0, temp = 0, ev = null, nx = null, evT = 70, ht = 0, smokeT = 45, robT = 0, autoT = 0, boot = 0, swT = 0, due = 0; const noise = COIN.map(() => 0);
     const me = { S, st, hists, get hist() { return hists[S.mine]; }, CARD, GOALS };
@@ -70,15 +71,15 @@
     const slots = () => SLOTS[S.stage], rack = () => S.racks;
     const each = f => S.racks.forEach((r, i) => r.c.forEach((c, j) => c && f(c, r, i, j)));
     const hashOf = c => CARD[c.t].h * (c.g ? 4 : c.s ? 2 : 1);
-    const done = me.setDone = i => [1, 2, 3, 4].every(k => S.alb.includes(i * 4 + k)), thrift = () => done(1) ? .8 : 1; me.today = () => me.day() % SETS.length;
-    const collect = b => { if (!b.s) return; const isNew = !S.alb.includes(b.s), set = (b.s - 1) >> 2; if (isNew) S.alb.push(b.s); on('special', b, isNew, isNew && done(set) ? set : -1, S.alb.length === 16); };
+    const done = me.setDone = i => [1, 2, 3, 4, 5, 6].every(k => S.col[i * 6 + k]), thrift = () => done(1) ? .8 : 1; me.got = () => Object.keys(S.col).length;
+    const collect = b => { if (!b.s) return; on('special', b); };
     me.cards = () => { let n = 0; each(() => n++); return n; }; me.rackN = () => S.racks.length; me.slots = slots;
     me.has = t => { let v = false; each(c => v = v || c.t >= t); return v; };
     me.load = () => { let w = 0; each((c, r) => { if (live(r)) w += CARD[c.t].w; }); return w * thrift() * (ocOn ? 1.4 : 1); };
     me.hash = () => { if (trip) return 0; let h = 0; each((c, r) => { if (live(r)) h += hashOf(c); }); return h * boost() * (ocOn ? 3 : 1); };
     me.live = () => S.racks.filter(r => live(r) && r.c.some(Boolean)).length;
     // endless part: tuning has no last level, and goals keep coming after the written ones
-    const boost = () => (1 + (S.rackLv - 1) * .25) * Math.pow(1.25, S.tune || 0) * (done(2) ? 1.2 : 1) * (S.alb.length === 16 ? 1.25 : 1) * (1 + STAR * S.stars), calm = () => { let h = 0; each((c, r) => { if (live(r)) h += hashOf(c); }); return h * boost() * .05 * 20 * me.bonus(); };
+    const boost = () => (1 + (S.rackLv - 1) * .25) * Math.pow(1.25, S.tune || 0) * (done(2) ? 1.2 : 1) * (me.got() === 24 ? 1.25 : 1) * (1 + STAR * S.stars), calm = () => { let h = 0; each((c, r) => { if (live(r)) h += hashOf(c); }); return h * boost() * .05 * 20 * me.bonus(); };
     me.goal = () => { const n = S.goal - GOALS.length; if (n < 0) return GOALS[S.goal]; const m = n >> 1, pay = Math.round(calm() * 60);
       if (n % 2) return ['Reach tuning level ' + (m + 1) * 3, () => (S.tune || 0) >= (m + 1) * 3, pay, 'RigMart, in the Racks section', () => [S.tune || 0, (m + 1) * 3]];
       const x = [1e7, 2.5e7, 5e7][m % 3] * Math.pow(10, m / 3 | 0); return ['Earn $' + short(x) + ' in this city', () => me.run() >= x, pay, 'Sell coins at a high price', () => [me.run(), x]]; };
@@ -106,8 +107,8 @@
     me.buy = (k, gift) => { const c = cost(k); if (c === null || me.locked(k) || S.cash < c) { on('no', k); return false; }
       if (k.startsWith('card')) { const t = +k[4]; if (!joins(t) && boxN() >= 8) { on('full'); return false; } load1({ k: 'card', t, g: 0, n: 1 }, c); }
       else if (k === 'mystery') { if (boxN() >= 8) { on('full'); return false; } const m = me.best(), r = rnd(); let t = m, g = 0; if (r < .25) t = Math.max(1, m - 1); else if (r < .37) t = Math.min(5, m + 1); else if (r < .43) g = 1;
-        // a special from today's set: about one box in three, never three misses in a row, and mostly ones you still need
-        let s = 0; const have = [...S.alb, ...S.boxes.map(b => b.s), ...S.ways.flatMap(w => w.b.map(b => b.s))], ids = [1, 2, 3, 4].map(x => me.today() * 4 + x), miss = ids.filter(x => !have.includes(x)); if (rnd() < .35 || S.pty >= 2 || !have.some(Boolean)) { const from = miss.length && rnd() < .7 ? miss : ids; s = from[Math.floor(rnd() * from.length)]; g = 0; t = Math.max(t, m); } S.pty = s ? 0 : (S.pty || 0) + 1;
+        // a special card with twice the output: about one box in three, always in the first one, never three misses in a row
+        let s = 0; if (rnd() < .35 || S.pty >= 2 || S.pty === undefined) { s = 1 + Math.floor(rnd() * 16); g = 0; t = Math.max(t, m); } S.pty = s ? 0 : (S.pty || 0) + 1;
         const b = { k: 'mystery', t, g, s, n: 1 }; gift ? S.boxes.push(b) : load1(b, c); }
       else if (k === 'rack') S.racks.push({ p: 0, c: Array(6).fill(null) });
       else if (k === 'power') S.pow++; else if (k === 'cooler') S.cool++; else if (k === 'racklv') S.rackLv++; else if (k === 'tune') S.tune = (S.tune || 0) + 1; else if (k === 'desk') S.desk++; else if (k === 'robot') S.robot = 1; else if (k === 'autosell') S.auto = 1; else if (k === 'autoswitch') S.swt = 1; else if (k === 'mist') S.mist = 1; else if (k === 'move') { S.stage++; }
@@ -148,10 +149,17 @@
       const g = me.goal(); if (g[1](me)) { S.goal++; S.cash += g[2]; on('goal', g, S.goal === GOALS.length); } };
     // the cat moves in after the second rack. Petting it brings a present once a day
     me.pet = () => { const c = S.cat; if (!c) return null; c.p++; if (c.d === me.day()) return null; c.d = me.day(); if (c.p > 1 && boxN() < 8 && rnd() < .3) { const cash = S.cash; S.cash = Infinity; me.buy('mystery', true); S.cash = cash; return { box: 1 }; } const v = Math.max(25, Math.round(calm() * 15)); S.cash += v; S.earned += v; return { cash: v }; };
-    // selling the company: everything goes except the album, the cat, the rank and the stars. One star at $5M, one more for every ten times that
+    // selling the company: everything goes except the trading cards, the cat, the rank and the stars. One star at $5M, one more for every ten times that
     me.run = () => S.earned - S.base; me.worth = () => me.run() < WIN ? 0 : 1 + Math.floor(Math.log10(me.run() / WIN) + 1e-9); me.cityOf = n => n % 4;
-    me.sellUp = () => { const n = me.worth(); if (!n) return 0; const k = { px: S.px, price: S.price, mine: S.mine, clk: S.clk, led: S.led, yd: S.yd, log: S.log, news: S.news, alb: S.alb, pty: S.pty, cat: S.cat, sec: S.sec, at: S.at, earned: S.earned, base: S.earned, stars: S.stars + n, runs: S.runs + 1 }; for (const x in S) delete S[x]; Object.assign(S, fresh(), k, { cash: 200, goal: 4, boxes: [], racks: [{ p: 2, c: [{ t: 1 }, null, null, null, null, null] }] });
+    me.sellUp = () => { const n = me.worth(); if (!n) return 0; const k = { px: S.px, price: S.price, mine: S.mine, clk: S.clk, led: S.led, yd: S.yd, log: S.log, news: S.news, col: S.col, pk: S.pk, pty: S.pty, cat: S.cat, sec: S.sec, at: S.at, earned: S.earned, base: S.earned, stars: S.stars + n, runs: S.runs + 1 }; for (const x in S) delete S[x]; Object.assign(S, fresh(), k, { cash: 200, goal: 4, boxes: [], racks: [{ p: 2, c: [{ t: 1 }, null, null, null, null, null] }] });
       for (const x in st) st[x] = 0; trip = ocOn = false; over = oc = ocLock = temp = boot = due = 0; smokeT = 60; on('sold', n); return n; };
+    // packs of three from the card shop: two common, the third may be rare or holo. Five spares buy any missing card
+    const rar = id => Math.max(0, (id - 1) % 6 - 3), fin = (f, id) => { const g = (id - 1) / 6 | 0; if (!f.includes(g) && done(g)) f.push(g); };
+    me.packCost = () => [0, 30, 150, 800, 5000, 30000][me.best()]; me.spares = () => Object.values(S.col).reduce((a, n) => a + n - 1, 0);
+    me.pack = () => { const c = me.packCost(); if (S.cash < c) { on('no'); return null; } S.cash -= c; const first = !S.pk; S.pk = (S.pk || 0) + 1; const out = [], sets = [], was = [0, 1, 2, 3].map(done), full = me.got() === 24;
+      for (let i = 0; i < 3; i++) { const u = rnd(), q = i < 2 ? 0 : first ? 1 : u < .1 ? 2 : u < .4 ? 1 : 0, ids = []; for (let k = 1; k <= 24; k++) if (rar(k) === q && !out.some(o => o.id === k)) ids.push(k); const miss = ids.filter(k => !S.col[k]), from = miss.length && rnd() < .5 ? miss : ids, id = from[Math.floor(rnd() * from.length)]; out.push({ id, fresh: !S.col[id] }); S.col[id] = (S.col[id] || 0) + 1; }
+      out.forEach(o => { if (!was[(o.id - 1) / 6 | 0]) fin(sets, o.id); }); on('pack'); return { cards: out, sets, all: !full && me.got() === 24 }; };
+    me.trade = id => { if (!(id >= 1 && id <= 24) || S.col[id] || me.spares() < 5) return null; for (let i = 0; i < 5; i++) { const k = Object.keys(S.col).reduce((a, b) => S.col[b] > S.col[a] ? b : a); S.col[k]--; } S.col[id] = 1; const sets = []; fin(sets, id); on('pack'); return { sets, all: me.got() === 24 }; };
     me.news = () => S.news[0] && !S.news[0].r ? S.news[0] : null; // the story still waiting to come true
     me.plug = i => { const r = S.racks[i]; if (!r || plugged(r)) return false; r.p = (r.p || 0) + 1; on('plug', i, r.p); return true; };
     // five checks, one grade step each

@@ -2270,6 +2270,7 @@
       const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
       return {
+        sky: (noon) => textures.skyline(noon ? 'dayA' : 'dusk', city), // the painted view, for the street
         stage(index, where) {
           city = where || 0; snow = null; clearRoom();
           if (daySky) { daySky.dispose(); daySky = null; }
